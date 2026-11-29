@@ -178,7 +178,7 @@ npx prisma studio
 To seed the database with sample data, run the following command:
 
 ```bash
-npx tsx ./db/seed
+npm run db:seed
 ```
 
 ## Demo

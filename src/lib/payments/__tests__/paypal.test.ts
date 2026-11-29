@@ -1,4 +1,4 @@
-import { generateAccessToken, paypal } from '../src/lib/payments/paypal';
+import { generateAccessToken, paypal } from '../paypal';
 
 // Test to generate access token from paypal
 test('generates token from paypal', async () => {

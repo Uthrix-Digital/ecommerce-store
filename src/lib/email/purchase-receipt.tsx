@@ -14,7 +14,7 @@ import {
 } from '@react-email/components';
 import { Order } from '@/features/orders/types';
 import { formatCurrency } from '@/lib/utils';
-import sampleData from '@/db/sample-data';
+import sampleData from '../../../prisma/seed/sample-data';
 require('dotenv').config();
 
 PurchaseReceiptEmail.PreviewProps = {

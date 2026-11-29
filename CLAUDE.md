@@ -3,46 +3,75 @@
 Prostore — full-stack e-commerce app. Next.js 16 (App Router, RSC) + React 19 + TypeScript (strict) + Prisma 6 on Neon Postgres + NextAuth v5 (beta) + Tailwind 3 / shadcn/ui.
 
 ## Commands
-- `npm run dev` / `npm run build` / `npm run lint` / `npm test` (Jest + ts-jest, tests in `tests/`)
+- Next 16 needs **Node ≥ 20.9**. The Bash tool's `node` is 18, so run `npm run build` and `npm run dev` from PowerShell, which has Node 24 via nvm.
+- `npm run dev` · `npm run build` · `npm run lint` (`eslint src`) · `npm test` (Jest + ts-jest, tests in `src/**/__tests__`)
 - `npx prisma migrate dev --name <name>` after editing `prisma/schema.prisma` (`postinstall` runs `prisma generate`)
-- `npx tsx ./db/seed` — **wipes** products/users/accounts/sessions, then reseeds from `db/sample-data.ts`
-- `npx prisma studio`; `npm run email` previews React Email templates on :3001
-- Both `package-lock.json` and `bun.lock` exist; use npm unless told otherwise.
+- `npm run db:seed` — **wipes** products/users/accounts/sessions, then reseeds from `prisma/seed/sample-data.ts`
+- `npx prisma studio` · `npm run email` previews React Email templates on :3001
+- Both `package-lock.json` and `bun.lock` exist. Use npm.
 
-## Layout (path alias `@/*` → repo root)
-- `app/(root)/` storefront: home, `product/[slug]`, `search`, `cart`, checkout flow `shipping-address → payment-method → place-order → order/[id]` (PayPal/Stripe/COD)
-- `app/(auth)/` sign-in, sign-up · `app/user/` profile, orders · `app/admin/` overview, products, orders, users
-- `app/api/`: `auth/[...nextauth]`, `uploadthing` (image uploads, `utfs.io` whitelisted in `next.config.ts`), `webhooks/stripe` (`charge.succeeded` → `updateOrderToPaid`)
-- `lib/actions/*.actions.ts` — **all data access/mutations** as `'use server'` functions (product, cart, order, user, review)
-- `lib/validators.ts` — Zod schemas (single source of truth); `types/index.ts` derives types via `z.infer`
-- `lib/constants/index.ts` — env-backed constants + form default values (PAGE_SIZE, PAYMENT_METHODS, USER_ROLES…)
-- `lib/utils.ts` — `cn`, `convertToPlainObject`, `formatError`, `round2`, `formatCurrency`, `formatId`, `formatDateTime`, `formUrlQuery`
-- `lib/paypal.ts`, `lib/encrypt.ts` (HMAC-SHA256 password hash using `ENCRYPTION_KEY`, Edge-compatible), `lib/auth-guard.ts` (`requireAdmin()`)
-- `db/prisma.ts` — Prisma client with Neon adapter + `$extends` that converts Decimal fields to strings
-- `components/ui/` shadcn primitives (add via shadcn CLI, don't hand-edit heavily) · `components/shared/` app components · `components/admin/`
-- `email/` Resend + React Email (`sendPurchaseReceipt`)
+## Layout (alias `@/*` → `src/*`)
+```
+src/
+  app/                    routes only: pages, layouts, route handlers
+    (storefront)/         / · /product/[slug] · /search · /cart   (header+footer layout)
+    (checkout)/           /shipping-address · /payment-method · /place-order · /order/[id]
+    (account)/user/       /user/orders · /user/profile
+    (auth)/               /sign-in · /sign-up
+    admin/                /admin/* (overview, products, orders, users)
+    api/                  auth/[...nextauth] · uploadthing · webhooks/stripe
+  features/<domain>/      products · cart · orders · reviews · users · auth · checkout
+    queries.ts            reads; `import 'server-only'`; call from server components
+    actions.ts            'use server' mutations (+ reads that client components need)
+    service.ts            server-only internals (orders: updateOrderToPaid)
+    schemas.ts            Zod schemas · types.ts → z.infer types
+    components/           that domain's components (client forms, tables, cards)
+  components/ui/          shadcn primitives (add via shadcn CLI)
+  components/layout/      header/*, footer, admin-search
+  components/shared/      pagination, delete-dialog, deal-countdown, icon-boxes…
+  lib/auth/               index.ts (NextAuth: auth/signIn/signOut) · config.ts (edge-safe) · guards.ts
+  lib/db/prisma.ts        Prisma + Neon adapter; $extends turns Decimals into strings
+  lib/payments/           paypal.ts · stripe.ts (getStripe(), lazy)
+  lib/email/              Resend + React Email (sendPurchaseReceipt)
+  lib/utils/              cn, format (currency/date/round2), errors (formatError), serialize, url
+  lib/validation.ts       shared Zod primitives (currency)
+  config/                 constants.ts (env-backed) · defaults.ts (form defaults); import from '@/config'
+  middleware.ts           NextAuth edge middleware (protected paths + guest cart cookie)
+prisma/                   schema.prisma, migrations/, seed/
+```
 
-## Conventions (follow these when adding features)
+## Adding a feature: where things go
+- New page → `src/app/<group>/...`. Keep it thin: fetch via `features/x/queries.ts` and render components from `features/x/components`.
+- Read used only by server components → `queries.ts`. Never put reads in `actions.ts`: every export of a `'use server'` file is a public endpoint.
+- Mutation, or a read a `'use client'` file must call → `actions.ts`.
+- Code that must never be client-callable (payment confirmation, etc.) → `service.ts` with `import 'server-only'`.
+- Cross-feature imports are fine (`orders` uses `cart/queries`, `checkout/schemas`). Import by full path, e.g. `@/features/cart/queries`. There are no feature barrels.
+
+## Conventions
 - **Server action shape**: `try { schema.parse(data); prisma...; revalidatePath(...); return { success: true, message } } catch (e) { return { success: false, message: formatError(e) } }`.
-- Return Prisma results through `convertToPlainObject()` before passing to client components.
-- Money: Decimal(12,2) in DB, **strings** in app code (`price: '19.99'`); compute with `round2`, display with `formatCurrency`. New Decimal columns need a matching `compute` entry in `db/prisma.ts`.
-- Cart pricing (`calcPrice` in `cart.actions.ts`): free shipping over $100 else $10, tax 15%.
-- Pages are async server components; `params`/`searchParams` are **Promises** (`await props.searchParams`). Interactive bits go in sibling `'use client'` files (e.g. `cart-table.tsx`, `*-form.tsx`).
-- Forms: react-hook-form + `zodResolver(schema)`, defaults from `lib/constants`; submit via `useTransition` + server action, feedback via `useToast` (`hooks/use-toast.ts`). Auth forms use `useActionState`.
-- Lists use `PAGE_SIZE` pagination + `components/shared/pagination.tsx`; filters live in URL search params.
-- Admin pages and admin server actions call `await requireAdmin()` at the top.
-- Style: Prettier — single quotes, JSX single quotes, semicolons, 2 spaces, trailing commas es5, 80 cols. Tailwind with CSS vars in `assets/styles/globals.css` (custom utilities like `flex-between`, `wrapper`, `h2-bold` are defined there). Icons: `lucide-react`.
+- **Guards** (`@/lib/auth/guards`): admin pages and admin actions call `await requireAdmin()` first, **outside the try**. It redirects by throwing, and `formatError` would otherwise swallow that. `requireUser()` returns `{ session, userId }` or throws.
+- Pass Prisma results through `convertToPlainObject()` before handing them to client components.
+- Money: Decimal(12,2) in the DB, **strings** in app code (`'19.99'`). Compute with `round2`, display with `formatCurrency`. A new Decimal column needs a `compute` entry in `lib/db/prisma.ts`.
+- Cart pricing lives in `features/cart/pricing.ts` (`calcPrice`): free shipping over $100, else $10; tax 15%.
+- Pages are async server components, and `params`/`searchParams` are **Promises**.
+- Forms: react-hook-form + `zodResolver(schema)`, defaults from `@/config`. Submit through `useTransition` + a server action, and give feedback with `useToast` (`@/hooks/use-toast`). Auth forms use `useActionState`.
+- Lists paginate with `PAGE_SIZE` and `components/shared/pagination.tsx`. Filters live in URL search params.
+- Style: Prettier — single quotes (also in JSX), semicolons, 2 spaces, trailing commas es5, 80 columns. Tailwind CSS vars and custom utilities (`flex-between`, `flex-center`, `wrapper`, `h1-bold`…) are in `src/assets/styles/globals.css`. Icons come from `lucide-react`.
 
 ## Auth
-- `auth.config.ts` (Edge-safe, used by `middleware.ts`): protected path regexes + sets `sessionCartId` cookie for guest carts.
-- `auth.ts`: Credentials provider, JWT sessions (30d), `session.user.{id,role,name}`; on sign-in merges guest session cart into user cart. Types extended in `types/next-auth.d.ts`.
-- Roles: `'admin' | 'user'` stored as string on `User.role`. Seeded admin: `admin@example.com` / `123456`.
+- `lib/auth/config.ts` (used by middleware) defines the protected-path regexes and sets the `sessionCartId` cookie for guest carts.
+- `lib/auth/index.ts`: Credentials provider, 30-day JWT sessions, `session.user.{id,role,name}`. On sign-in it merges the guest cart into the user's cart. Types extend in `src/types/next-auth.d.ts`.
+- Roles are `'admin' | 'user'`, stored as a string. The seeded admin is `admin@example.com` / `123456`.
 
 ## Data model (prisma/schema.prisma)
-Product, User, Account, Session, VerificationToken, Cart (items = `Json[]` of CartItem, keyed by `sessionCartId`/`userId`), Order (+ shippingAddress/paymentResult JSON, isPaid/isDelivered), OrderItem (composite PK orderId+productId), Review (updates Product.rating/numReviews). UUID PKs via `gen_random_uuid()`.
+- Core tables: Product, User, Account, Session, VerificationToken.
+- Cart: `items` is a `Json[]` of CartItem, found by `sessionCartId` or `userId`.
+- Order: shippingAddress and paymentResult are JSON, plus isPaid/isDelivered flags. OrderItem has a composite PK (orderId + productId).
+- Review: creating one updates Product.rating and numReviews.
+- All PKs are UUIDs from `gen_random_uuid()`.
 
 ## Gotchas
-- Every exported function in a `'use server'` file is a public endpoint. Admin-only actions must call `await requireAdmin()` as their **first line, outside the `try`** (it throws a redirect, which `formatError` would otherwise swallow). Existing guarded ones: product create/update/delete, `getAllUsers`/`deleteUser`/`updateUser`, `getOrderSummary`/`getAllOrders`/`deleteOrder`/`updateOrderToPaidCOD`/`deliverOrder`.
-- `updateOrderToPaid` in `order.actions.ts` is exported (the Stripe webhook imports it), so it is callable by any client and is unguarded.
-- `.env` lacks `ENCRYPTION_KEY` and `STRIPE_WEBHOOK_SECRET` though code reads them. Never commit `.env`.
-- `README.md` is the original course README (Traversy) — env var setup docs are there.
+- `.env` has no `ENCRYPTION_KEY` (password hashing) or `STRIPE_WEBHOOK_SECRET`. The Stripe keys are empty. Never commit `.env`.
+- Next 16 warns that `middleware.ts` is deprecated in favor of `proxy.ts`. It still works.
+- Two lint errors predate the restructure: `hooks/use-toast.ts` (unused `actionTypes`) and `lib/email/purchase-receipt.tsx` (`require('dotenv')`).
+- `README.md` is the original course README and documents env var setup.
