@@ -7,7 +7,31 @@ export default {
   ],
   theme: {
   	extend: {
+  		fontFamily: {
+  			sans: ['var(--font-comfortaa)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+  			heading: ['"Chalkboard SE"', 'var(--font-comic-neue)', 'cursive'],
+  			display: ['var(--font-baloo)', 'var(--font-comfortaa)', 'sans-serif'],
+  			price: ['var(--font-poppins)', 'ui-sans-serif', 'sans-serif']
+  		},
   		colors: {
+  			brand: {
+  				blue: '#0F83B2',
+  				teal: '#1096B5',
+  				sky: '#12AEE0',
+  				yellow: '#FFE926',
+  				red: '#F27373',
+  				green: '#25BF0C',
+  				orange: '#E87B16',
+  				mint: '#06C825',
+  				slate: '#375259',
+  				ink: '#191919',
+  				ink2: '#2D2D2D',
+  				body: '#4A4748',
+  				gray: '#7F7F7F',
+  				line: '#D4D4D4',
+  				pink: '#F8EDF8',
+  				blush: '#FAEFEF'
+  			},
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {

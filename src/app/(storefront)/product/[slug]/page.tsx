@@ -24,7 +24,7 @@ const ProductDetailsPage = async (props: {
   const cart = await getMyCart();
 
   return (
-    <>
+    <div className='wrapper'>
       <section>
         <div className='grid grid-cols-1 md:grid-cols-5'>
           {/* Images Column */}
@@ -98,7 +98,7 @@ const ProductDetailsPage = async (props: {
           productSlug={product.slug}
         />
       </section>
-    </>
+    </div>
   );
 };
 

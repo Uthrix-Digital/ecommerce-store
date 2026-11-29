@@ -1,45 +1,29 @@
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { getAllCategories } from '@/features/products/queries';
-import { SearchIcon } from 'lucide-react';
+import Image from 'next/image';
+import { cn } from '@/lib/utils';
 
-const Search = async () => {
-  const categories = await getAllCategories();
-
+const Search = ({ className }: { className?: string }) => {
   return (
-    <form action='/search' method='GET'>
-      <div className='flex w-full max-w-sm items-center space-x-2'>
-        <Select name='category'>
-          <SelectTrigger className='w-[180px]'>
-            <SelectValue placeholder='All' />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem key='All' value='all'>
-              All
-            </SelectItem>
-            {categories.map((x) => (
-              <SelectItem key={x.category} value={x.category}>
-                {x.category}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Input
+    <form action='/search' method='GET' className={cn('w-full', className)}>
+      <div className='relative flex h-[50px] w-full items-center rounded-[26px] border-2 border-brand-line bg-white'>
+        <input
           name='q'
           type='text'
-          placeholder='Search...'
-          className='md:w-[100px] lg:w-[300px]'
+          placeholder='Search'
+          aria-label='Search products'
+          className='h-full w-full rounded-[26px] bg-transparent pl-5 pr-14 text-base font-semibold text-brand-ink placeholder:text-brand-gray focus:outline-none'
         />
-        <Button>
-          <SearchIcon />
-        </Button>
+        <button
+          type='submit'
+          aria-label='Search'
+          className='absolute -right-0.5 -top-0.5 size-[46px] rounded-full transition-opacity hover:opacity-90'
+        >
+          <Image
+            src='/images/icons/search-button.svg'
+            alt=''
+            width={46}
+            height={46}
+          />
+        </button>
       </div>
     </form>
   );

@@ -122,7 +122,7 @@ const SearchPage = async (props: {
   const categories = await getAllCategories();
 
   return (
-    <div className='grid md:grid-cols-5 md:gap-5'>
+    <div className='wrapper grid md:grid-cols-5 md:gap-5'>
       <div className='filter-links'>
         {/* Category Links */}
         <div className='text-xl mb-2 mt-3'>Department</div>

@@ -17,14 +17,17 @@ const adapter = new PrismaNeon(pool);
 export const prisma = new PrismaClient({ adapter }).$extends({
   result: {
     product: {
+      // Optional chaining: groupBy/aggregate results have no price or rating
       price: {
+        needs: { price: true },
         compute(product) {
-          return product.price.toString();
+          return product.price?.toString();
         },
       },
       rating: {
+        needs: { rating: true },
         compute(product) {
-          return product.rating.toString();
+          return product.rating?.toString();
         },
       },
     },

@@ -1,7 +1,11 @@
-import { Button } from '@/components/ui/button';
-import ModeToggle from '@/components/layout/header/mode-toggle';
+import { Suspense } from 'react';
 import Link from 'next/link';
-import { EllipsisVertical, ShoppingCart } from 'lucide-react';
+import { MenuIcon } from 'lucide-react';
+import ModeToggle from '@/components/layout/header/mode-toggle';
+import CartLink from '@/components/layout/header/cart-link';
+import Search from '@/components/layout/header/search';
+import NavLinks from '@/components/layout/header/nav-links';
+import CategoryDrawer from '@/components/layout/header/category-drawer';
 import {
   Sheet,
   SheetContent,
@@ -10,37 +14,55 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import UserButton from '@/features/auth/components/user-button';
+import { auth } from '@/lib/auth';
 
-const Menu = () => {
+const Menu = async () => {
+  const session = await auth();
+
   return (
-    <div className='flex justify-end gap-3'>
-      <nav className='hidden md:flex w-full max-w-xs gap-1'>
+    <div className='flex items-center gap-2 md:gap-4'>
+      <div className='hidden md:block'>
         <ModeToggle />
-        <Button asChild variant='ghost'>
-          <Link href='/cart'>
-            <ShoppingCart /> Cart
-          </Link>
-        </Button>
-        <UserButton />
-      </nav>
-      <nav className='md:hidden'>
-        <Sheet>
-          <SheetTrigger className='align-middle'>
-            <EllipsisVertical />
-          </SheetTrigger>
-          <SheetContent className='flex flex-col items-start'>
-            <SheetTitle>Menu</SheetTitle>
+      </div>
+      <CartLink />
+      {session && <UserButton />}
+      <Search className='hidden w-[260px] xl:block xl:w-[295px]' />
+
+      {/* Mobile / tablet menu */}
+      <Sheet>
+        <SheetTrigger
+          className='inline-flex size-10 items-center justify-center rounded-full border-2 border-brand-line xl:hidden'
+          aria-label='Open menu'
+        >
+          <MenuIcon className='size-5' />
+        </SheetTrigger>
+        <SheetContent className='flex flex-col gap-6'>
+          <SheetTitle className='font-heading text-2xl'>Menu</SheetTitle>
+          <SheetDescription className='sr-only'>
+            Site navigation
+          </SheetDescription>
+          <Search />
+          <Suspense>
+            <NavLinks className='flex flex-col gap-1' />
+          </Suspense>
+          <CategoryDrawer
+            trigger={
+              <button className='text-left text-base font-bold hover:text-brand-blue'>
+                Categories
+              </button>
+            }
+          />
+          <div className='mt-auto flex items-center justify-between'>
             <ModeToggle />
-            <Button asChild variant='ghost'>
-              <Link href='/cart'>
-                <ShoppingCart /> Cart
-              </Link>
-            </Button>
-            <UserButton />
-            <SheetDescription></SheetDescription>
-          </SheetContent>
-        </Sheet>
-      </nav>
+            {!session && (
+              <div className='flex gap-4 font-bold'>
+                <Link href='/sign-in'>Login</Link>
+                <Link href='/sign-up'>Register</Link>
+              </div>
+            )}
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 };

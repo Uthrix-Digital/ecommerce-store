@@ -118,7 +118,7 @@ export async function getAllCategories() {
     _count: true,
   });
 
-  return data;
+  return convertToPlainObject(data);
 }
 
 // Get featured products

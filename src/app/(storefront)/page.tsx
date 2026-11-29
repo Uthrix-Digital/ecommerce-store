@@ -1,26 +1,56 @@
-import ProductList from '@/features/products/components/product-list';
 import {
-  getLatestProducts,
+  getAllCategories,
+  getAllProducts,
   getFeaturedProducts,
 } from '@/features/products/queries';
-import ProductCarousel from '@/features/products/components/product-carousel';
-import ViewAllProductsButton from '@/components/shared/view-all-products-button';
-import IconBoxes from '@/components/shared/icon-boxes';
-import DealCountdown from '@/components/shared/deal-countdown';
+import { Product } from '@/features/products/types';
+import { convertToPlainObject } from '@/lib/utils';
+import Hero from '@/features/home/components/hero';
+import CategoryCollection from '@/features/home/components/category-collection';
+import TopPicks from '@/features/home/components/top-picks';
+import PromoBanners from '@/features/home/components/promo-banners';
+import SectionHeading from '@/features/home/components/section-heading';
+import ProductGrid from '@/features/home/components/product-grid';
+import Testimonials from '@/features/home/components/testimonials';
+import PhotoGallery from '@/features/home/components/photo-gallery';
+import FeatureBoxes from '@/features/home/components/feature-boxes';
+import Newsletter from '@/features/home/components/newsletter';
 
 const Homepage = async () => {
-  const latestProducts = await getLatestProducts();
-  const featuredProducts = await getFeaturedProducts();
+  const [categories, featured, newest, topRated] = await Promise.all([
+    getAllCategories(),
+    getFeaturedProducts(),
+    getAllProducts({ query: 'all', page: 1, limit: 8, sort: 'newest' }),
+    getAllProducts({ query: 'all', page: 1, limit: 24, sort: 'rating' }),
+  ]);
+
+  const newArrivals = convertToPlainObject(newest.data) as Product[];
+  const ratedProducts = convertToPlainObject(topRated.data) as Product[];
+  // "Customer Loves": the most-reviewed of the top-rated products
+  const popular = structuredClone(ratedProducts)
+    .sort((a, b) => b.numReviews - a.numReviews)
+    .slice(0, 4);
 
   return (
     <>
-      {featuredProducts.length > 0 && (
-        <ProductCarousel data={featuredProducts} />
-      )}
-      <ProductList data={latestProducts} title='Newest Arrivals' limit={4} />
-      <ViewAllProductsButton />
-      <DealCountdown />
-      <IconBoxes />
+      <Hero />
+      <CategoryCollection categories={categories} />
+      <TopPicks
+        tabs={[
+          { label: 'Featured', products: featured as Product[] },
+          { label: 'Best rated', products: ratedProducts.slice(0, 8) },
+          { label: 'New arrivals', products: newArrivals },
+        ]}
+      />
+      <PromoBanners />
+      <section className='wrapper flex flex-col gap-[60px] !pb-0 !pt-[70px]'>
+        <SectionHeading title='Customer Loves' subtitle='Popular products' />
+        <ProductGrid products={popular} />
+      </section>
+      <Testimonials />
+      <PhotoGallery />
+      <FeatureBoxes />
+      <Newsletter />
     </>
   );
 };

@@ -1,12 +1,103 @@
+import Image from 'next/image';
+import Link from 'next/link';
 import { APP_NAME } from '@/config';
+
+const accountLinks = [
+  { title: 'Track my order', href: '/user/orders' },
+  { title: 'My profile', href: '/user/profile' },
+  { title: 'Shopping cart', href: '/cart' },
+  { title: 'Shop all toys', href: '/search' },
+];
+
+const socials = [
+  { name: 'Instagram', icon: '/images/icons/instagram.svg' },
+  { name: 'Twitter', icon: '/images/icons/twitter.svg' },
+  { name: 'Facebook', icon: '/images/icons/facebook.svg' },
+  { name: 'Pinterest', icon: '/images/icons/pinterest.svg' },
+];
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className='border-t'>
-      <div className='p-5 flex-center'>
-        {currentYear} {APP_NAME}. All Rights Reserved
+    <footer className='relative overflow-hidden text-brand-ink'>
+      <Image
+        src='/images/home/footer-bg.jpg'
+        alt=''
+        fill
+        sizes='100vw'
+        className='-z-10 object-cover object-[center_75%]'
+      />
+      <div className='wrapper flex flex-col gap-10 !pb-48 !pt-16 md:flex-row md:gap-20 md:!pb-56 lg:!pb-64 lg:!pt-24'>
+        <div className='flex flex-col gap-8'>
+          <div className='flex flex-col gap-4'>
+            <Link href='/'>
+              <Image
+                src='/images/brand/logo.png'
+                alt={`${APP_NAME} logo`}
+                width={215}
+                height={79}
+                className='h-[60px] w-auto md:h-[79px]'
+              />
+            </Link>
+            <p className='max-w-[243px] leading-[1.4] text-brand-ink2'>
+              Thoughtfully chosen toys that help little ones play, learn and
+              grow.
+            </p>
+          </div>
+          <div className='flex gap-4'>
+            {socials.map((s) => (
+              <a
+                key={s.name}
+                href='#'
+                aria-label={s.name}
+                className='transition-transform hover:scale-110'
+              >
+                <Image src={s.icon} alt='' width={35} height={35} />
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div className='flex flex-col gap-7'>
+          <h3 className='text-xl font-bold leading-[1.4] text-brand-ink2'>
+            My account
+          </h3>
+          <ul className='flex flex-col gap-4 leading-[1.4]'>
+            {accountLinks.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className='hover:text-brand-blue'>
+                  {link.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className='flex flex-col gap-7'>
+          <h3 className='text-xl font-bold leading-[1.4] text-brand-ink2'>
+            Customer service
+          </h3>
+          <ul className='flex flex-col gap-4 leading-[1.4]'>
+            <li>Monday to Friday</li>
+            <li>10am - 6pm (New York time)</li>
+            <li>
+              Call us:{' '}
+              <a href='tel:1234567868' className='text-brand-blue'>
+                123-456-7868
+              </a>
+            </li>
+            <li>
+              Email us:{' '}
+              <a href='mailto:info@example.com' className='text-brand-blue'>
+                info@example.com
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div className='absolute inset-x-0 bottom-0 pb-4 text-center text-sm text-brand-ink2'>
+        &copy; {currentYear} {APP_NAME}. All Rights Reserved
       </div>
     </footer>
   );

@@ -1,31 +1,38 @@
+import { Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { APP_NAME } from '@/config';
+import Toolbar from '@/components/layout/header/toolbar';
 import Menu from '@/components/layout/header/menu';
+import NavLinks from '@/components/layout/header/nav-links';
 import CategoryDrawer from '@/components/layout/header/category-drawer';
-import Search from '@/components/layout/header/search';
 
 const Header = () => {
   return (
-    <header className='w-full border-b'>
-      <div className='wrapper flex-between'>
-        <div className='flex-start'>
-          <CategoryDrawer />
-          <Link href='/' className='flex-start ml-4'>
-            <Image
-              src='/images/logo.svg'
-              alt={`${APP_NAME} logo`}
-              height={48}
-              width={48}
-              priority={true}
-            />
-            <span className='hidden lg:block font-bold text-2xl ml-3'>
-              {APP_NAME}
-            </span>
-          </Link>
-        </div>
-        <div className='hidden md:block'>
-          <Search />
+    <header className='w-full bg-background'>
+      <Toolbar />
+      <div className='wrapper flex-between gap-6 !py-6 lg:!py-10'>
+        <Link href='/' className='shrink-0'>
+          <Image
+            src='/images/brand/logo.png'
+            alt={`${APP_NAME} logo`}
+            width={144}
+            height={53}
+            priority
+            className='h-[42px] w-auto md:h-[53px]'
+          />
+        </Link>
+        <div className='hidden items-center gap-8 xl:flex'>
+          <Suspense>
+            <NavLinks className='flex items-center gap-8' />
+          </Suspense>
+          <CategoryDrawer
+            trigger={
+              <button className='py-2.5 text-base font-bold text-foreground transition-colors hover:text-brand-blue'>
+                Categories
+              </button>
+            }
+          />
         </div>
         <Menu />
       </div>

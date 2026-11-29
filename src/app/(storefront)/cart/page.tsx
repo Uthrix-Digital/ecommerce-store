@@ -9,9 +9,9 @@ const CartPage = async () => {
   const cart = await getMyCart();
 
   return (
-    <>
+    <div className='wrapper'>
       <CartTable cart={cart} />
-    </>
+    </div>
   );
 };
 

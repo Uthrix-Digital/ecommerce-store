@@ -11,19 +11,27 @@ import { getAllCategories } from '@/features/products/queries';
 import { MenuIcon } from 'lucide-react';
 import Link from 'next/link';
 
-const CategoryDrawer = async () => {
+const CategoryDrawer = async ({
+  trigger,
+}: {
+  trigger?: React.ReactNode;
+}) => {
   const categories = await getAllCategories();
 
   return (
     <Drawer direction='left'>
       <DrawerTrigger asChild>
-        <Button variant='outline'>
-          <MenuIcon />
-        </Button>
+        {trigger ?? (
+          <Button variant='outline'>
+            <MenuIcon />
+          </Button>
+        )}
       </DrawerTrigger>
       <DrawerContent className='h-full max-w-sm'>
         <DrawerHeader>
-          <DrawerTitle>Select a category</DrawerTitle>
+          <DrawerTitle className='font-heading text-2xl'>
+            Shop by category
+          </DrawerTitle>
           <div className='space-y-1 mt-4'>
             {categories.map((x) => (
               <Button
