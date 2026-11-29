@@ -1,12 +1,12 @@
 'use server';
-import { prisma } from '@/db/prisma';
+import { prisma } from '@/lib/db/prisma';
 import { convertToPlainObject, formatError } from '../utils';
-import { LATEST_PRODUCTS_LIMIT, PAGE_SIZE } from '../constants';
+import { LATEST_PRODUCTS_LIMIT, PAGE_SIZE } from '@/config';
 import { revalidatePath } from 'next/cache';
 import { insertProductSchema, updateProductSchema } from '../validators';
 import { z } from 'zod';
 import { Prisma } from '@prisma/client';
-import { requireAdmin } from '../auth-guard';
+import { requireAdmin } from '@/lib/auth/guards';
 
 // Get latest products
 export async function getLatestProducts() {

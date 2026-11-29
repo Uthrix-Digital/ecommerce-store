@@ -7,18 +7,18 @@ import {
   paymentMethodSchema,
   updateUserSchema,
 } from '../validators';
-import { auth, signIn, signOut } from '@/auth';
+import { auth, signIn, signOut } from '@/lib/auth';
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
 import { hash } from '../encrypt';
-import { prisma } from '@/db/prisma';
+import { prisma } from '@/lib/db/prisma';
 import { formatError } from '../utils';
 import { ShippingAddress } from '@/types';
 import { z } from 'zod';
-import { PAGE_SIZE } from '../constants';
+import { PAGE_SIZE } from '@/config';
 import { revalidatePath } from 'next/cache';
 import { Prisma } from '@prisma/client';
 import { getMyCart } from './cart.actions';
-import { requireAdmin } from '../auth-guard';
+import { requireAdmin } from '@/lib/auth/guards';
 
 // Sign in the user with credentials
 export async function signInWithCredentials(

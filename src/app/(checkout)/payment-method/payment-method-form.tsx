@@ -6,7 +6,7 @@ import { paymentMethodSchema } from '@/lib/validators';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { DEFAULT_PAYMENT_METHOD, PAYMENT_METHODS } from '@/lib/constants';
+import { DEFAULT_PAYMENT_METHOD, PAYMENT_METHODS } from '@/config';
 import {
   Form,
   FormControl,

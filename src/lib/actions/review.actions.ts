@@ -3,8 +3,8 @@
 import { z } from 'zod';
 import { insertReviewSchema } from '../validators';
 import { formatError } from '../utils';
-import { auth } from '@/auth';
-import { prisma } from '@/db/prisma';
+import { auth } from '@/lib/auth';
+import { prisma } from '@/lib/db/prisma';
 import { revalidatePath } from 'next/cache';
 
 // Create & Update Reviews

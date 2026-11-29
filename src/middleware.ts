@@ -1,4 +1,7 @@
 import NextAuth from 'next-auth';
-import { authConfig } from './auth.config';
+import { authConfig } from '@/lib/auth/config';
 
-export const { auth: middleware } = NextAuth(authConfig);
+// Edge-safe auth check: protected paths + guest cart cookie (see config.ts)
+const { auth } = NextAuth(authConfig);
+
+export default auth;

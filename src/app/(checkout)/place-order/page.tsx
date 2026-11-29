@@ -1,4 +1,4 @@
-import { auth } from '@/auth';
+import { requireUser } from '@/lib/auth/guards';
 import { getMyCart } from '@/lib/actions/cart.actions';
 import { getUserById } from '@/lib/actions/user.actions';
 import { ShippingAddress } from '@/types';
@@ -26,10 +26,7 @@ export const metadata: Metadata = {
 
 const PlaceOrderPage = async () => {
   const cart = await getMyCart();
-  const session = await auth();
-  const userId = session?.user?.id;
-
-  if (!userId) throw new Error('User not found');
+  const { userId } = await requireUser();
 
   const user = await getUserById(userId);
 

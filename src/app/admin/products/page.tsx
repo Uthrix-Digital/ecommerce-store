@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/table';
 import Pagination from '@/components/shared/pagination';
 import DeleteDialog from '@/components/shared/delete-dialog';
-import { requireAdmin } from '@/lib/auth-guard';
+import { requireAdmin } from '@/lib/auth/guards';
 
 const AdminProductsPage = async (props: {
   searchParams: Promise<{

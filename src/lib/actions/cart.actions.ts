@@ -3,8 +3,8 @@
 import { cookies } from 'next/headers';
 import { CartItem } from '@/types';
 import { convertToPlainObject, formatError, round2 } from '../utils';
-import { auth } from '@/auth';
-import { prisma } from '@/db/prisma';
+import { auth } from '@/lib/auth';
+import { prisma } from '@/lib/db/prisma';
 import { cartItemSchema, insertCartSchema } from '../validators';
 import { revalidatePath } from 'next/cache';
 import { Prisma } from '@prisma/client';

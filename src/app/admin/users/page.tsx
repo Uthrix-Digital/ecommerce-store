@@ -14,7 +14,7 @@ import Link from 'next/link';
 import Pagination from '@/components/shared/pagination';
 import { Badge } from '@/components/ui/badge';
 import DeleteDialog from '@/components/shared/delete-dialog';
-import { requireAdmin } from '@/lib/auth-guard';
+import { requireAdmin } from '@/lib/auth/guards';
 
 export const metadata: Metadata = {
   title: 'Admin Users',

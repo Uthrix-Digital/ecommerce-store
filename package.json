@@ -10,7 +10,7 @@
     "postinstall": "prisma generate",
     "test": "jest",
     "test:watch": "jest --watch",
-    "email": "cp .env ./node_modules/react-email && email dev --dir src/email --port 3001"
+    "email": "cp .env ./node_modules/react-email && email dev --dir src/lib/email --port 3001"
   },
   "dependencies": {
     "@auth/core": "0.37.4",
@@ -47,6 +47,7 @@
     "react-hook-form": "^7.53.2",
     "recharts": "^2.14.1",
     "resend": "^4.0.1",
+    "server-only": "^0.0.1",
     "slugify": "^1.6.6",
     "stripe": "^17.4.0",
     "tailwind-merge": "^2.5.4",

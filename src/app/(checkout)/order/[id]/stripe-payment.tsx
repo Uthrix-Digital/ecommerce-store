@@ -10,7 +10,7 @@ import {
 import { useTheme } from 'next-themes';
 import { Button } from '@/components/ui/button';
 import { formatCurrency } from '@/lib/utils';
-import { SERVER_URL } from '@/lib/constants';
+import { SERVER_URL } from '@/config';
 
 const StripePayment = ({
   priceInCents,

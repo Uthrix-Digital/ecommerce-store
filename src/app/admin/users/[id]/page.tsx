@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getUserById } from '@/lib/actions/user.actions';
 import UpdateUserForm from './update-user-form';
-import { requireAdmin } from '@/lib/auth-guard';
+import { requireAdmin } from '@/lib/auth/guards';
 
 export const metadata: Metadata = {
   title: 'Update User',

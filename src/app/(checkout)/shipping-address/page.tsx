@@ -1,4 +1,4 @@
-import { auth } from '@/auth';
+import { requireUser } from '@/lib/auth/guards';
 import { getMyCart } from '@/lib/actions/cart.actions';
 import { getUserById } from '@/lib/actions/user.actions';
 import { Metadata } from 'next';
@@ -16,11 +16,7 @@ const ShippingAddressPage = async () => {
 
   if (!cart || cart.items.length === 0) redirect('/cart');
 
-  const session = await auth();
-
-  const userId = session?.user?.id;
-
-  if (!userId) throw new Error('No user ID');
+  const { userId } = await requireUser();
 
   const user = await getUserById(userId);
 

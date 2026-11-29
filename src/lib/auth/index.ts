@@ -1,9 +1,9 @@
 import NextAuth from 'next-auth';
-import { authConfig } from './auth.config';
+import { authConfig } from './config';
 import { PrismaAdapter } from '@auth/prisma-adapter';
-import { prisma } from '@/db/prisma';
+import { prisma } from '@/lib/db/prisma';
 import { cookies } from 'next/headers';
-import { compare } from './lib/encrypt';
+import { compare } from '@/lib/encrypt';
 import CredentialsProvider from 'next-auth/providers/credentials';
 
 export const { handlers, auth, signIn, signOut } = NextAuth({

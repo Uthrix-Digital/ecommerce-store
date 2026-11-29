@@ -2,18 +2,18 @@
 
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
 import { convertToPlainObject, formatError } from '../utils';
-import { auth } from '@/auth';
+import { auth } from '@/lib/auth';
 import { getMyCart } from './cart.actions';
 import { getUserById } from './user.actions';
 import { insertOrderSchema } from '../validators';
-import { prisma } from '@/db/prisma';
+import { prisma } from '@/lib/db/prisma';
 import { CartItem, PaymentResult, ShippingAddress } from '@/types';
-import { paypal } from '../paypal';
+import { paypal } from '@/lib/payments/paypal';
 import { revalidatePath } from 'next/cache';
-import { PAGE_SIZE } from '../constants';
+import { PAGE_SIZE } from '@/config';
 import { Prisma } from '@prisma/client';
-import { sendPurchaseReceipt } from '@/email';
-import { requireAdmin } from '../auth-guard';
+import { sendPurchaseReceipt } from '@/lib/email';
+import { requireAdmin } from '@/lib/auth/guards';
 
 // Create order and create the order items
 export async function createOrder() {
