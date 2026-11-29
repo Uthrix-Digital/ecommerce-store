@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import { auth } from '@/lib/auth';
 import { SessionProvider } from 'next-auth/react';
-import ProfileForm from './profile-form';
+import ProfileForm from '@/features/users/components/profile-form';
 
 export const metadata: Metadata = {
   title: 'Customer Profile',

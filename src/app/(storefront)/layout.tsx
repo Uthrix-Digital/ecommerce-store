@@ -1,5 +1,5 @@
-import Header from '@/components/shared/header';
-import Footer from '@/components/footer';
+import Header from '@/components/layout/header';
+import Footer from '@/components/layout/footer';
 
 export default function StorefrontLayout({
   children,

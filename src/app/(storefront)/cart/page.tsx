@@ -1,5 +1,5 @@
-import CartTable from './cart-table';
-import { getMyCart } from '@/lib/actions/cart.actions';
+import CartTable from '@/features/cart/components/cart-table';
+import { getMyCart } from '@/features/cart/queries';
 
 export const metadata = {
   title: 'Shopping Cart',

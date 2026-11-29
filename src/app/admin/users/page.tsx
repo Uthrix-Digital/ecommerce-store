@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import { getAllUsers, deleteUser } from '@/lib/actions/user.actions';
+import { getAllUsers } from '@/features/users/queries';
+import { deleteUser } from '@/features/users/actions';
 import {
   Table,
   TableBody,

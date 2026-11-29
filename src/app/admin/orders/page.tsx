@@ -6,7 +6,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { deleteOrder, getAllOrders } from '@/lib/actions/order.actions';
+import { deleteOrder } from '@/features/orders/actions';
+import { getAllOrders } from '@/features/orders/queries';
 import { formatCurrency, formatDateTime, formatId } from '@/lib/utils';
 import { Metadata } from 'next';
 import { Button } from '@/components/ui/button';

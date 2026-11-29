@@ -1,12 +1,12 @@
-import ProductList from '@/components/shared/product/product-list';
+import ProductList from '@/features/products/components/product-list';
 import {
   getLatestProducts,
   getFeaturedProducts,
-} from '@/lib/actions/product.actions';
-import ProductCarousel from '@/components/shared/product/product-carousel';
-import ViewAllProductsButton from '@/components/view-all-products-button';
-import IconBoxes from '@/components/icon-boxes';
-import DealCountdown from '@/components/deal-countdown';
+} from '@/features/products/queries';
+import ProductCarousel from '@/features/products/components/product-carousel';
+import ViewAllProductsButton from '@/components/shared/view-all-products-button';
+import IconBoxes from '@/components/shared/icon-boxes';
+import DealCountdown from '@/components/shared/deal-countdown';
 
 const Homepage = async () => {
   const latestProducts = await getLatestProducts();

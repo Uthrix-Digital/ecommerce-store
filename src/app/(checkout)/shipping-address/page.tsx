@@ -1,11 +1,11 @@
 import { requireUser } from '@/lib/auth/guards';
-import { getMyCart } from '@/lib/actions/cart.actions';
-import { getUserById } from '@/lib/actions/user.actions';
+import { getMyCart } from '@/features/cart/queries';
+import { getUserById } from '@/features/users/queries';
 import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import { ShippingAddress } from '@/types';
-import ShippingAddressForm from './shipping-address-form';
-import CheckoutSteps from '@/components/shared/checkout-steps';
+import { ShippingAddress } from '@/features/checkout/types';
+import ShippingAddressForm from '@/features/checkout/components/shipping-address-form';
+import CheckoutSteps from '@/features/checkout/components/checkout-steps';
 
 export const metadata: Metadata = {
   title: 'Shipping Address',

@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { getOrderById } from '@/lib/actions/order.actions';
+import { getOrderById } from '@/features/orders/queries';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { getStripe } from '@/lib/payments/stripe';

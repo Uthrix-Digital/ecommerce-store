@@ -12,7 +12,7 @@ import {
   Tailwind,
   Text,
 } from '@react-email/components';
-import { Order } from '@/types';
+import { Order } from '@/features/orders/types';
 import { formatCurrency } from '@/lib/utils';
 import sampleData from '@/db/sample-data';
 require('dotenv').config();

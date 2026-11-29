@@ -1,10 +1,10 @@
 import { requireUser } from '@/lib/auth/guards';
-import { getMyCart } from '@/lib/actions/cart.actions';
-import { getUserById } from '@/lib/actions/user.actions';
-import { ShippingAddress } from '@/types';
+import { getMyCart } from '@/features/cart/queries';
+import { getUserById } from '@/features/users/queries';
+import { ShippingAddress } from '@/features/checkout/types';
 import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import CheckoutSteps from '@/components/shared/checkout-steps';
+import CheckoutSteps from '@/features/checkout/components/checkout-steps';
 import { Card, CardContent } from '@/components/ui/card';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/table';
 import Image from 'next/image';
 import { formatCurrency } from '@/lib/utils';
-import PlaceOrderForm from './place-order-form';
+import PlaceOrderForm from '@/features/orders/components/place-order-form';
 
 export const metadata: Metadata = {
   title: 'Place Order',

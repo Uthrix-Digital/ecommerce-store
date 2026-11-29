@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import ProductForm from '@/components/admin/product-form';
+import ProductForm from '@/features/products/components/product-form';
 import { requireAdmin } from '@/lib/auth/guards';
 export const metadata: Metadata = {
   title: 'Create Product',

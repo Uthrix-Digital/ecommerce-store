@@ -1,8 +1,8 @@
 import { Metadata } from 'next';
 import { requireUser } from '@/lib/auth/guards';
-import { getUserById } from '@/lib/actions/user.actions';
-import PaymentMethodForm from './payment-method-form';
-import CheckoutSteps from '@/components/shared/checkout-steps';
+import { getUserById } from '@/features/users/queries';
+import PaymentMethodForm from '@/features/checkout/components/payment-method-form';
+import CheckoutSteps from '@/features/checkout/components/checkout-steps';
 
 export const metadata: Metadata = {
   title: 'Select Payment Method',

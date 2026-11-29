@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { getAllProducts, deleteProduct } from '@/lib/actions/product.actions';
+import { getAllProducts } from '@/features/products/queries';
+import { deleteProduct } from '@/features/products/actions';
 import { formatCurrency, formatId } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import {

@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { getMyOrders } from '@/lib/actions/order.actions';
+import { getMyOrders } from '@/features/orders/queries';
 import { formatCurrency, formatDateTime, formatId } from '@/lib/utils';
 import Link from 'next/link';
 import {

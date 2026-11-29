@@ -1,8 +1,8 @@
 import { Metadata } from 'next';
-import { getOrderById } from '@/lib/actions/order.actions';
+import { getOrderById } from '@/features/orders/queries';
 import { notFound, redirect } from 'next/navigation';
-import OrderDetailsTable from './order-details-table';
-import { ShippingAddress } from '@/types';
+import OrderDetailsTable from '@/features/orders/components/order-details-table';
+import { ShippingAddress } from '@/features/checkout/types';
 import { auth } from '@/lib/auth';
 import { getStripe } from '@/lib/payments/stripe';
 

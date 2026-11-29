@@ -1,5 +1,5 @@
-import ProductForm from '@/components/admin/product-form';
-import { getProductById } from '@/lib/actions/product.actions';
+import ProductForm from '@/features/products/components/product-form';
+import { getProductById } from '@/features/products/queries';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth/guards';

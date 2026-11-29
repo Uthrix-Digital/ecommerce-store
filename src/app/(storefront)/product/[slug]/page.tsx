@@ -1,14 +1,14 @@
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { getProductBySlug } from '@/lib/actions/product.actions';
+import { getProductBySlug } from '@/features/products/queries';
 import { notFound } from 'next/navigation';
-import ProductPrice from '@/components/shared/product/product-price';
-import ProductImages from '@/components/shared/product/product-images';
-import AddToCart from '@/components/shared/product/add-to-cart';
-import { getMyCart } from '@/lib/actions/cart.actions';
-import ReviewList from './review-list';
+import ProductPrice from '@/features/products/components/product-price';
+import ProductImages from '@/features/products/components/product-images';
+import AddToCart from '@/features/cart/components/add-to-cart';
+import { getMyCart } from '@/features/cart/queries';
+import ReviewList from '@/features/reviews/components/review-list';
 import { auth } from '@/lib/auth';
-import Rating from '@/components/shared/product/rating';
+import Rating from '@/features/products/components/rating';
 
 const ProductDetailsPage = async (props: {
   params: Promise<{ slug: string }>;

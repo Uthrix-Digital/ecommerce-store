@@ -9,7 +9,7 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { APP_NAME } from '@/config';
-import CredentialsSignInForm from './credentials-signin-form';
+import CredentialsSignInForm from '@/features/auth/components/credentials-signin-form';
 import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 

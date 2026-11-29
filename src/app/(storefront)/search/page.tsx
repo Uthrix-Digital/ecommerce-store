@@ -1,9 +1,6 @@
-import ProductCard from '@/components/shared/product/product-card';
+import ProductCard from '@/features/products/components/product-card';
 import { Button } from '@/components/ui/button';
-import {
-  getAllProducts,
-  getAllCategories,
-} from '@/lib/actions/product.actions';
+import { getAllProducts, getAllCategories } from '@/features/products/queries';
 import Link from 'next/link';
 
 const prices = [

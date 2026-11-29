@@ -1,7 +1,7 @@
 import { APP_NAME } from '@/config';
 import Image from 'next/image';
 import Link from 'next/link';
-import Menu from '@/components/shared/header/menu';
+import Menu from '@/components/layout/header/menu';
 import MainNav from './main-nav';
 
 export default function UserLayout({

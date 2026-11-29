@@ -11,7 +11,7 @@ import Image from 'next/image';
 import { APP_NAME } from '@/config';
 import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
-import SignUpForm from './sign-up-form';
+import SignUpForm from '@/features/auth/components/sign-up-form';
 
 export const metadata: Metadata = {
   title: 'Sign Up',
