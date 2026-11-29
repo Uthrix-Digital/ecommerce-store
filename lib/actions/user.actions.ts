@@ -18,6 +18,7 @@ import { PAGE_SIZE } from '../constants';
 import { revalidatePath } from 'next/cache';
 import { Prisma } from '@prisma/client';
 import { getMyCart } from './cart.actions';
+import { requireAdmin } from '../auth-guard';
 
 // Sign in the user with credentials
 export async function signInWithCredentials(
@@ -195,6 +196,8 @@ export async function getAllUsers({
   page: number;
   query: string;
 }) {
+  await requireAdmin();
+
   const queryFilter: Prisma.UserWhereInput =
     query && query !== 'all'
       ? {
@@ -224,6 +227,8 @@ export async function getAllUsers({
 
 // Delete a user
 export async function deleteUser(id: string) {
+  await requireAdmin();
+
   try {
     await prisma.user.delete({ where: { id } });
 
@@ -243,6 +248,8 @@ export async function deleteUser(id: string) {
 
 // Update a user
 export async function updateUser(user: z.infer<typeof updateUserSchema>) {
+  await requireAdmin();
+
   try {
     await prisma.user.update({
       where: { id: user.id },
