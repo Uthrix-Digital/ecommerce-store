@@ -51,8 +51,28 @@ export const auth = betterAuth({
   advanced: { database: { generateId: false } }, // keep gen_random_uuid()
   emailAndPassword: {
     enabled: true,
-    minPasswordLength: 8, // verify option name against docs
+    minPasswordLength: 8, // Better Auth default; max 128
+    requireEmailVerification: true,
+    sendResetPassword: ({ user, url }) => sendResetPasswordEmail(user, url),
+    revokeSessionsOnPasswordReset: true,
     password: { hash: hashPassword, verify: verifyPassword },
+  },
+  emailVerification: {
+    sendVerificationEmail: ({ user, url }) => sendVerifyEmail(user, url),
+    sendOnSignUp: true,
+    sendOnSignIn: true, // resend when an unverified user tries to sign in
+    autoSignInAfterVerification: true,
+  },
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+    },
+  },
+  account: {
+    // Google proves the email, so a Google sign-in may attach to an existing
+    // email/password user with the same address.
+    accountLinking: { enabled: true, trustedProviders: ['google'] },
   },
   session: {
     expiresIn: 60 * 60 * 24 * 30, // 30 days, same as today
@@ -183,6 +203,59 @@ Decisions:
 - Verify that `ctx.getCookie` sees request cookies in an after-hook; the docs
   only show it in a generic example.
 
+**Email verification** (decided 2026-11-30: ship with the cutover):
+
+- `requireEmailVerification: true`: email/password users can't sign in until
+  they click the link. Better Auth sends it on sign-up and again on a sign-in
+  attempt (`sendOnSignIn`). Links expire after 1 hour (default).
+- New React Email template `src/lib/email/verify-email.tsx` and
+  `sendVerifyEmail()` in `src/lib/email/index.tsx` (Resend, like the receipt).
+- Sign-up no longer signs the user in. The form shows "Check your inbox", and
+  `autoSignInAfterVerification` signs them in when they click the link.
+- Sign-in shows "Verify your email first; we sent a new link" when Better Auth
+  returns `EMAIL_NOT_VERIFIED` (403).
+- Existing users: the cutover migration sets `emailVerified = true` for
+  users who already exist, so nobody is locked out. The seed marks its users
+  verified.
+
+**Password reset** (decided 2026-11-30: ship with the cutover):
+
+- `/forgot-password` page: email field → `auth.api.requestPasswordReset`
+  with `redirectTo: '/reset-password'`. It always says "If that email has an
+  account, we sent a link" (no account enumeration).
+- `sendResetPassword` sends `src/lib/email/reset-password.tsx`. The link hits
+  Better Auth, which redirects to `/reset-password?token=…`
+  (`?error=INVALID_TOKEN` when expired; tokens last 1 hour).
+- `/reset-password` page: new password + confirm (8–128 chars) →
+  `auth.api.resetPassword({ body: { newPassword, token } })`, then redirect to
+  `/sign-in` with a success message.
+- `revokeSessionsOnPasswordReset: true` signs out every other device.
+- A reset writes a scrypt hash, so it also retires a legacy HMAC hash.
+- "Forgot password?" link on the sign-in form.
+- Both new pages go in `app/(auth)/`.
+
+**Google sign-in** (decided 2026-11-30: ship with the cutover):
+
+- "Continue with Google" button on sign-in and sign-up. It's a client
+  component calling `authClient.signIn.social({ provider: 'google',
+callbackURL })`, with `callbackURL` passed through `safeRedirectPath`.
+- Account linking: a Google sign-in with the same email as an existing
+  password user attaches to that user (Google is trusted because it verifies
+  emails). New Google users get `emailVerified = true` from Google.
+- Google users have no password; that's fine everywhere in the app. They can
+  add one later through "Forgot password?".
+- The guest cart merge hook must also run on the OAuth callback path
+  (`/callback/:id`), not only `/sign-in/email` and `/sign-up/email`.
+- **Setup (owner, in Google Cloud Console):** create an OAuth 2.0 Client ID
+  (Web application). Authorized redirect URIs:
+  `http://localhost:3000/api/auth/callback/google`,
+  `https://dev.<domain>/api/auth/callback/google` and
+  `https://<domain>/api/auth/callback/google`. Vercel preview URLs change per
+  deploy, so Google sign-in only works on `dev.` and production, not on
+  per-branch previews.
+- Env: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Use separate clients for
+  production and development/local.
+
 **Routes and proxy:**
 
 - [ ] Delete `app/api/auth/[...nextauth]`; add `app/api/auth/[...all]/route.ts`
@@ -209,7 +282,9 @@ Decisions:
 - `signInWithCredentials` → `auth.api.signInEmail({ body, headers })`, then
   `redirect(safeCallbackUrl)`. `nextCookies()` sets the cookie.
 - `signUpUser` → `auth.api.signUpEmail({ body: { name, email, password } })`.
-  Raise the Zod minimum to 8 to match Better Auth.
+  The Zod schemas already require 8–128 characters on sign-up and only a
+  non-empty password on sign-in, matching Better Auth (its sign-in has no
+  length check).
 - `signOutUser` → `auth.api.signOut({ headers })`. Instead of deleting the
   user's cart, rotate the `sessionCartId` cookie so the next visitor on this
   browser gets a fresh guest cart and the user keeps theirs.
@@ -229,12 +304,16 @@ Decisions:
 - Delete `src/types/next-auth.d.ts`; use `typeof auth.$Infer.Session`.
 
 **Seed** (`prisma/seed/seed.ts`): hash with scrypt (it already creates the
-`credential` `Account` row) and stop writing `User.password`. Keep `admin@example.com` / `123456`, or switch the
+`credential` `Account` row), stop writing `User.password`, and set
+`emailVerified: true`. Seed passwords are already 8 characters
+(`12345678`). Keep `admin@example.com` / `123456`, or switch the
 seed password to 8+ characters and update CLAUDE.md.
 
 **Env:**
 
-- Add `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` in every Vercel environment.
+- Add `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID` and
+  `GOOGLE_CLIENT_SECRET` in every Vercel environment. `RESEND_API_KEY` and
+  `SENDER_EMAIL` must be set wherever sign-up runs, or nobody can verify.
   Set `trustedOrigins` for the `dev.` domain and preview URLs.
 - Keep `ENCRYPTION_KEY` (legacy hashes).
 - `AUTH_SECRET`, `NEXTAUTH_URL` and `AUTH_TRUST_HOST` become unused; remove them
@@ -245,7 +324,11 @@ seed password to 8+ characters and update CLAUDE.md.
 - [ ] Typecheck, lint and tests pass. Add tests for the legacy/scrypt verify
       split and the guards.
 - [ ] Manual pass on `dev.`:
-  - sign up, sign in, sign out;
+  - sign up → verification email → link signs you in; sign-in before
+    verifying is refused and resends the link;
+  - forgot password → email → reset → other sessions signed out;
+  - Google sign-in: new user, and an existing email/password user (linked);
+  - sign in, sign out;
   - a seeded legacy user signs in, and the hash is upgraded;
   - guest cart merges on sign-in;
   - a non-admin is blocked from `/admin` and from admin actions;
@@ -253,7 +336,8 @@ seed password to 8+ characters and update CLAUDE.md.
   - users can only open their own orders.
 - [ ] Cutover migration: re-run the Phase 1 credential backfill for users
       who signed up on Auth.js after Phase 1 (`INSERT … WHERE NOT EXISTS`),
-      then drop `User.password`.
+      set `emailVerified = true` for all existing users, then drop
+      `User.password`.
 - [ ] Expected: everyone is signed out once, because old JWT cookies are
       ignored. Guest carts survive.
 
@@ -269,18 +353,26 @@ seed password to 8+ characters and update CLAUDE.md.
 - [ ] Update CLAUDE.md (Auth section, Data model, Gotchas) and
       `docs/DEPLOYMENT.md`.
 
-## Open questions
+## Decisions (2026-11-30)
 
-1. Email verification and password reset: Better Auth supports both, and Resend
-   is already set up for receipts. Add them now, or as a follow-up?
-2. Social sign-in (Google): easy to add later with `socialProviders`. Wanted?
-3. Seed admin password `123456` is below Better Auth's 8-character default.
-   Lower the minimum for dev only, or change the seed password?
+1. Email verification and password reset ship with the cutover (Phase 2).
+2. Google sign-in ships with the cutover (Phase 2).
+3. Passwords need 8–128 characters, Better Auth's default. Already enforced on
+   sign-up with Auth.js; the seed passwords are now `12345678`, and the
+   sign-in form prefills them only under `next dev`.
 
 ## Not verified yet
 
 These came from reading the docs and need a quick spike to confirm:
 
-- `minPasswordLength` option name.
-- Export path for Better Auth's scrypt helpers.
 - Cookie access inside `hooks.after`.
+- The OAuth callback path for the cart-merge hook (expected
+  `/callback/google`).
+
+Confirmed from the installed `better-auth@1.7.29` types: `minPasswordLength`
+(default 8) and `maxPasswordLength` (128); `requireEmailVerification`,
+`sendResetPassword`, `revokeSessionsOnPasswordReset`;
+`emailVerification.{sendVerificationEmail, sendOnSignUp, sendOnSignIn,
+autoSignInAfterVerification}`; `account.accountLinking.trustedProviders`;
+`better-auth/crypto` exports `hashPassword`, `verifyPassword` and
+`constantTimeEqual`. Sign-in does not apply the minimum length.

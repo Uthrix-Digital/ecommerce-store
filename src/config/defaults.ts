@@ -1,10 +1,13 @@
 // Default values for react-hook-form forms
 
-export const signInDefaultValues = {
-  email: 'admin@example.com',
-  password: '123456',
-};
+// Prefills the seeded admin in local development only; never in a deployed
+// build, where it would advertise the admin's credentials.
+const isDev = process.env.NODE_ENV === 'development';
 
+export const signInDefaultValues = {
+  email: isDev ? 'admin@example.com' : '',
+  password: isDev ? '12345678' : '',
+};
 
 export const signUpDefaultValues = {
   name: '',
@@ -13,7 +16,6 @@ export const signUpDefaultValues = {
   confirmPassword: '',
 };
 
-
 export const shippingAddressDefaultValues = {
   fullName: '',
   streetAddress: '',
@@ -21,7 +23,6 @@ export const shippingAddressDefaultValues = {
   postalCode: '',
   country: '',
 };
-
 
 export const productDefaultValues = {
   name: '',
@@ -38,10 +39,8 @@ export const productDefaultValues = {
   banner: null,
 };
 
-
 export const reviewFormDefaultValues = {
   title: '',
   comment: '',
   rating: 0,
 };
-

@@ -62,7 +62,7 @@ prisma/                   schema.prisma, migrations/, seed/
 ## Auth
 - `lib/auth/config.ts` (used by middleware) defines the protected-path regexes and sets the `sessionCartId` cookie for guest carts.
 - `lib/auth/index.ts`: Credentials provider, 30-day JWT sessions, `session.user.{id,role,name}`. On sign-in it merges the guest cart into the user's cart. Types extend in `src/types/next-auth.d.ts`.
-- Roles are `'admin' | 'user'`, stored as a string. The seeded admin is `admin@example.com` / `123456`.
+- Roles are `'admin' | 'user'`, stored as a string. The seeded admin is `admin@example.com` / `12345678` (and `user@example.com` / `12345678`); the sign-in form prefills it only under `next dev`. New passwords need 8–128 characters (Better Auth's default); sign-in has no length rule so older passwords still work.
 
 ## Data model (prisma/schema.prisma)
 - Core tables: Product, User, Account, Session, Verification. The auth tables use Better Auth's schema (migration in progress, see `docs/AUTH_MIGRATION_PLAN.md`); Auth.js still signs in with `User.password` until the cutover, and each password user also has a `credential` Account row.
