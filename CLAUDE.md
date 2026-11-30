@@ -4,12 +4,12 @@ Prostore — full-stack e-commerce app. Next.js 16 (App Router, RSC) + React 19 
 
 ## Commands
 - Next 16 needs **Node ≥ 20.9**. The Bash tool's `node` is 18, so run `npm run build` and `npm run dev` from PowerShell, which has Node 24 via nvm.
-- `npm run dev` · `npm run build` · `npm run typecheck` · `npm run lint` (`eslint src`) · `npm test` (Jest + ts-jest, tests in `**/__tests__`; PayPal sandbox tests only run with `PAYPAL_LIVE_TESTS=true`)
+- `npm run dev` · `npm run build` · `npm run typecheck` · `npm run lint` (`eslint src`) · `npm test` (Jest + ts-jest, tests in `**/__tests__`)
 - `npm run db:migrate -- --name <name>` after editing `prisma/schema.prisma` (`postinstall` runs `prisma generate`). `db:status` / `db:deploy` also exist.
 - `npm run db:seed` — **wipes** products/users/accounts/sessions, then reseeds from `prisma/seed/sample-data.ts`. `prisma/seed/guard.ts` blocks it on production (`VERCEL_ENV`, `NEON_BRANCH`=production/main).
 - `npm run env:pull` writes the Vercel development env into `.env` (Prisma and the seed script read `.env`, not `.env.local`).
 - `npx prisma studio` · `npm run email` previews React Email templates on :3001
-- Both `package-lock.json` and `bun.lock` exist. Use npm.
+- Both `package-lock.json` and `bun.lock` exist. Use npm. `bun.lock` is not kept in sync.
 
 ## Layout (alias `@/*` → `src/*`)
 ```
@@ -20,7 +20,7 @@ src/
     (account)/user/       /user/orders · /user/profile
     (auth)/               /sign-in · /sign-up
     admin/                /admin/* (overview, products, orders, users)
-    api/                  auth/[...nextauth] · uploadthing · webhooks/stripe
+    api/                  auth/[...nextauth] · uploadthing
   features/<domain>/      products · cart · orders · reviews · users · auth · checkout
     queries.ts            reads; `import 'server-only'`; call from server components
     actions.ts            'use server' mutations (+ reads that client components need)
@@ -32,7 +32,6 @@ src/
   components/shared/      pagination, delete-dialog, deal-countdown, icon-boxes…
   lib/auth/               index.ts (NextAuth: auth/signIn/signOut) · config.ts (edge-safe) · guards.ts
   lib/db/prisma.ts        Prisma + Neon adapter; $extends turns Decimals into strings
-  lib/payments/           paypal.ts · stripe.ts (getStripe(), lazy)
   lib/email/              Resend + React Email (sendPurchaseReceipt)
   lib/utils/              cn, format (currency/date/round2), errors (formatError), serialize, url
   lib/validation.ts       shared Zod primitives (currency)
@@ -54,6 +53,7 @@ prisma/                   schema.prisma, migrations/, seed/
 - Pass Prisma results through `convertToPlainObject()` before handing them to client components.
 - Money: Decimal(12,2) in the DB, **strings** in app code (`'19.99'`). Compute with `round2`, display with `formatCurrency`. A new Decimal column needs a `compute` entry in `lib/db/prisma.ts`.
 - Cart pricing lives in `features/cart/pricing.ts` (`calcPrice`): free shipping over $100, else $10; tax 15%.
+- **Payments: cash on delivery only.** There is no payment provider. `PAYMENT_METHODS` (`['CashOnDelivery']`), `DEFAULT_PAYMENT_METHOD` and `paymentMethodLabel()` live in `config/constants.ts` and are fixed in code, not env-backed. Checkout keeps its 3 steps (shipping → payment method → place order). An admin records the cash with "Mark as paid" (`markOrderAsPaid` → `service.updateOrderToPaid`, which decrements stock and emails the receipt), then "Mark as delivered".
 - Pages are async server components, and `params`/`searchParams` are **Promises**.
 - Forms: react-hook-form + `zodResolver(schema)`, defaults from `@/config`. Submit through `useTransition` + a server action, and give feedback with `useToast` (`@/hooks/use-toast`). Auth forms use `useActionState`.
 - Lists paginate with `PAGE_SIZE` and `components/shared/pagination.tsx`. Filters live in URL search params.
@@ -67,7 +67,7 @@ prisma/                   schema.prisma, migrations/, seed/
 ## Data model (prisma/schema.prisma)
 - Core tables: Product, User, Account, Session, VerificationToken.
 - Cart: `items` is a `Json[]` of CartItem, found by `sessionCartId` or `userId`.
-- Order: shippingAddress and paymentResult are JSON, plus isPaid/isDelivered flags. OrderItem has a composite PK (orderId + productId).
+- Order: shippingAddress is JSON, plus paymentMethod and isPaid/isDelivered flags. `Order.paymentResult` (JSON) and `User.paymentMethod` are legacy columns kept for older PayPal/Stripe orders: the code no longer writes `paymentResult`, and it treats a saved user method that is no longer offered as unset. OrderItem has a composite PK (orderId + productId).
 - Review: creating one updates Product.rating and numReviews.
 - All PKs are UUIDs from `gen_random_uuid()`.
 
@@ -78,7 +78,7 @@ prisma/                   schema.prisma, migrations/, seed/
 - `schema.prisma` has `directUrl = DATABASE_URL_UNPOOLED`; migrations need it.
 
 ## Gotchas
-- `ENCRYPTION_KEY` (HMAC key for password hashing, `lib/encrypt.ts`) must be set, or every sign-in fails with NextAuth `error=Configuration`. Changing it invalidates all stored passwords. `.env` has no `STRIPE_WEBHOOK_SECRET`, and the Stripe keys are empty. Never commit `.env`.
+- `ENCRYPTION_KEY` (HMAC key for password hashing, `lib/encrypt.ts`) must be set, or every sign-in fails with NextAuth `error=Configuration`. Changing it invalidates all stored passwords. Never commit `.env`.
 - `next start` (production mode) also needs `AUTH_TRUST_HOST=true`, and `NEXTAUTH_URL` must match the port being served. `next dev` trusts localhost automatically.
 - Next 16 warns that `middleware.ts` is deprecated in favor of `proxy.ts`. It still works.
 - Lint is clean; CI enforces it, so keep it that way.

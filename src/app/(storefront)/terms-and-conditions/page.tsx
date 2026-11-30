@@ -87,11 +87,9 @@ const SECTIONS: LegalSection[] = [
     title: 'Payment',
     content: (
       <p>
-        You can pay by PayPal, by credit or debit card (processed securely by
-        Stripe), or with cash on delivery where available. Online payments are
-        taken when you complete payment on your order page. For cash on
-        delivery, please have the exact order total ready when your order
-        arrives.
+        We accept cash on delivery only. You pay the order total in cash when
+        your order arrives, so please have the exact amount ready. We do not
+        take card or other online payments.
       </p>
     ),
   },

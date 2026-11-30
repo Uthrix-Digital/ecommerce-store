@@ -44,8 +44,8 @@ const SECTIONS: LegalSection[] = [
           </li>
         </ul>
         <p>
-          We do <strong>not</strong> collect or store your card number. Card
-          payments are handled directly by our payment provider.
+          We do <strong>not</strong> collect card or bank details: all orders
+          are paid in cash on delivery.
         </p>
       </>
     ),
@@ -69,11 +69,8 @@ const SECTIONS: LegalSection[] = [
     title: 'Payments',
     content: (
       <p>
-        Card payments are processed by Stripe and PayPal payments by PayPal.
-        You enter your payment details on their secure forms, and they share
-        only the payment result with us (for example the payment ID, status
-        and the email used for payment). If you choose cash on delivery, no
-        payment details are collected online.
+        We accept cash on delivery only. You pay when your order arrives, so
+        we do not collect or store any card or online payment details.
       </p>
     ),
   },
@@ -88,10 +85,6 @@ const SECTIONS: LegalSection[] = [
           help us run the shop, and only as needed:
         </p>
         <ul>
-          <li>
-            <strong>Payment providers</strong> (Stripe, PayPal) to take
-            payments.
-          </li>
           <li>
             <strong>Email provider</strong> (Resend) to send order emails.
           </li>

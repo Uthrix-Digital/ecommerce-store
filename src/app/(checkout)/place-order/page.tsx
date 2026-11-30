@@ -10,15 +10,10 @@ import CheckoutCard from '@/features/checkout/components/checkout-card';
 import OrderSummary from '@/features/checkout/components/order-summary';
 import AddressBlock from '@/features/checkout/components/address-block';
 import PlaceOrderForm from '@/features/orders/components/place-order-form';
+import { PAYMENT_METHODS, paymentMethodLabel } from '@/config';
 
 export const metadata: Metadata = {
   title: 'Place Order',
-};
-
-const PAYMENT_LABELS: Record<string, string> = {
-  PayPal: 'PayPal',
-  Stripe: 'Credit card (Stripe)',
-  CashOnDelivery: 'Cash on delivery',
 };
 
 const EditLink = ({ href }: { href: string }) => (
@@ -38,7 +33,10 @@ const PlaceOrderPage = async () => {
 
   if (!cart || cart.items.length === 0) redirect('/cart');
   if (!user.address) redirect('/shipping-address');
-  if (!user.paymentMethod) redirect('/payment-method');
+  // A saved method the store no longer offers (e.g. PayPal) must be re-picked
+  if (!user.paymentMethod || !PAYMENT_METHODS.includes(user.paymentMethod)) {
+    redirect('/payment-method');
+  }
 
   const userAddress = user.address as ShippingAddress;
 
@@ -54,12 +52,12 @@ const PlaceOrderPage = async () => {
           </CheckoutCard>
           <CheckoutCard
             title='Payment'
-            subtitle='All transactions are secure and encrypted.'
+            subtitle='Pay in cash when your order is delivered.'
             action={<EditLink href='/payment-method' />}
           >
             <p className='flex items-center gap-2 font-semibold text-brand-ink'>
               <span className='size-3 rounded-full border-[3px] border-brand-blue' />
-              {PAYMENT_LABELS[user.paymentMethod] ?? user.paymentMethod}
+              {paymentMethodLabel(user.paymentMethod)}
             </p>
           </CheckoutCard>
         </div>

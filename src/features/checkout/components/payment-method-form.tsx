@@ -15,7 +15,7 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { Banknote, CreditCard, Loader, Wallet } from 'lucide-react';
+import { Banknote, Loader } from 'lucide-react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { updateUserPaymentMethod } from '@/features/users/actions';
 import CheckoutCard from '@/features/checkout/components/checkout-card';
@@ -29,16 +29,6 @@ const METHOD_INFO: Record<
     icon: React.ComponentType<{ className?: string }>;
   }
 > = {
-  PayPal: {
-    label: 'PayPal',
-    hint: 'Pay with your PayPal account after placing the order',
-    icon: Wallet,
-  },
-  Stripe: {
-    label: 'Credit card',
-    hint: 'Visa, Mastercard, Amex and more, processed by Stripe',
-    icon: CreditCard,
-  },
   CashOnDelivery: {
     label: 'Cash on delivery',
     hint: 'Pay when your order arrives',
@@ -57,7 +47,12 @@ const PaymentMethodForm = ({
   const form = useForm<z.infer<typeof paymentMethodSchema>>({
     resolver: zodResolver(paymentMethodSchema),
     defaultValues: {
-      type: preferredPaymentMethod || DEFAULT_PAYMENT_METHOD,
+      // A saved method the store no longer offers falls back to the default
+      type:
+        preferredPaymentMethod &&
+        PAYMENT_METHODS.includes(preferredPaymentMethod)
+          ? preferredPaymentMethod
+          : DEFAULT_PAYMENT_METHOD,
     },
   });
 
@@ -82,7 +77,7 @@ const PaymentMethodForm = ({
   return (
     <CheckoutCard
       title='Payment'
-      subtitle='All transactions are secure and encrypted.'
+      subtitle='Pay in cash when your order is delivered.'
     >
       <Form {...form}>
         <form
@@ -105,7 +100,7 @@ const PaymentMethodForm = ({
                       const info = METHOD_INFO[paymentMethod] ?? {
                         label: paymentMethod,
                         hint: '',
-                        icon: Wallet,
+                        icon: Banknote,
                       };
                       const Icon = info.icon;
                       const selected = field.value === paymentMethod;

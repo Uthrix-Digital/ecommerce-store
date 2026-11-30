@@ -25,7 +25,7 @@ PurchaseReceiptEmail.PreviewProps = {
       name: 'John Doe',
       email: 'test@test.com',
     },
-    paymentMethod: 'Stripe',
+    paymentMethod: 'CashOnDelivery',
     shippingAddress: {
       fullName: 'John Doe',
       streetAddress: '123 Main st',
@@ -51,12 +51,6 @@ PurchaseReceiptEmail.PreviewProps = {
     deliveredAt: new Date(),
     isPaid: true,
     paidAt: new Date(),
-    paymentResult: {
-      id: '123',
-      status: 'succeeded',
-      pricePaid: '100',
-      email_address: 'test@test.com',
-    },
   },
 } satisfies OrderInformationProps;
 

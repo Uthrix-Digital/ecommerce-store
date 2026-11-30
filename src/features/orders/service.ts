@@ -1,18 +1,11 @@
 import 'server-only';
 
 import { prisma } from '@/lib/db/prisma';
-import { PaymentResult } from '@/features/orders/types';
 import { ShippingAddress } from '@/features/checkout/types';
 import { sendPurchaseReceipt } from '@/lib/email';
 
 // Update order to paid
-export async function updateOrderToPaid({
-  orderId,
-  paymentResult,
-}: {
-  orderId: string;
-  paymentResult?: PaymentResult;
-}) {
+export async function updateOrderToPaid({ orderId }: { orderId: string }) {
   // Get order from database
   const order = await prisma.order.findFirst({
     where: {
@@ -43,7 +36,6 @@ export async function updateOrderToPaid({
       data: {
         isPaid: true,
         paidAt: new Date(),
-        paymentResult,
       },
     });
   });
@@ -63,7 +55,6 @@ export async function updateOrderToPaid({
     order: {
       ...updatedOrder,
       shippingAddress: updatedOrder.shippingAddress as ShippingAddress,
-      paymentResult: updatedOrder.paymentResult as PaymentResult,
     },
   });
 }

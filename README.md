@@ -19,8 +19,6 @@ This project is from my **Next.js Ecommerce course**
   - [Environment Variables](#environment-variables)
     - [PostgreSQL Database URL](#postgresql-database-url)
     - [Next Auth Secret](#next-auth-secret)
-    - [PayPal Client ID and Secret](#paypal-client-id-and-secret)
-    - [Stripe Publishable and Secret Key](#stripe-publishable-and-secret-key)
     - [Uploadthing Settings](#uploadthing-settings)
     - [Resend API Key](#resend-api-key)
   - [Run](#run)
@@ -48,9 +46,7 @@ This project is from my **Next.js Ecommerce course**
 - Admin area with stats & chart using Recharts
 - Order, product and user management
 - User area with profile and orders
-- Stripe API integration
-- PayPal integration
-- Cash on delivery option
+- Cash on delivery payments (no online payment provider)
 - Interactive checkout process
 - Featured products with banners
 - Multiple images using Uploadthing
@@ -100,28 +96,6 @@ openssl rand -base64 32
 
 ```
 NEXTAUTH_SECRET="xmVpackzg9sdkEPzJsdGse3dskUY+4ni2quxvoK6Go="
-```
-
-#### PayPal Client ID and Secret
-
-Create a PayPal developer account and create a new app to get the client ID and secret.
-
-**Example:**
-
-```
-PAYPAL_CLIENT_ID="AeFIdonfA_dW_ncys8G4LiECWBI9442IT_kRV15crlmMApC6zpb5Nsd7zlxj7UWJ5FRZtx"
-PAYPAL_APP_SECRET="REdG53DEeX_ShoPawzM4vQHCYy0a554G3xXmzSxFCDcSofBBTq9VRqjs6xsNVBcbjqz--HiiGoiV"
-```
-
-#### Stripe Publishable and Secret Key
-
-Create a Stripe account and get the publishable and secret key.
-
-**Example:**
-
-```
-STRIPE_SECRET_KEY="sk_test_51QIr0IG87GyTererxmXxEeqV6wuzbmC0TpkRzabxqy3P4BpzpzDqnQaC1lZhmYg6IfNarnvpnbjjw5dsBq4afd0FXkeDriR"
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY="pk_test_51QIr0Ids7GyT6H7X6R5GoEA68lYDcbcC94VU0U02SMkrrrYZT2CgSMZ1h22udb5Rg1AuonXyjmAQZESLLj100W3VGVwze"
 ```
 
 #### Uploadthing Settings

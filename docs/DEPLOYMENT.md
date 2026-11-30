@@ -8,7 +8,7 @@ Two long-lived environments on Vercel, each with its own Neon database branch.
 | Vercel environment | Production | Preview (variables scoped to `development`) | – |
 | URL | `yourstore.com` | `dev.yourstore.com`, protected | `localhost:3000` |
 | Neon branch | `production` (root) | `development` (child of production) | `development` |
-| Payments | Stripe live, PayPal live | Stripe test, PayPal sandbox | test / sandbox |
+| Payments | Cash on delivery only (no payment provider or keys) | same | same |
 | Data | real customers | seeded sample data | seeded sample data |
 
 ## Git flow
@@ -77,14 +77,16 @@ Rules:
 
 ## Environment variables
 
-See `.env.example`. These must have **different values** in Production and Preview:
+These must have **different values** in Production and Preview:
 
 - `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_BRANCH`: from the Neon integration, one branch per environment
 - `NEXTAUTH_SECRET`, `ENCRYPTION_KEY`. Never change `ENCRYPTION_KEY` in production: it invalidates every password.
 - `NEXTAUTH_URL`, `NEXTAUTH_URL_INTERNAL`, `NEXT_PUBLIC_SERVER_URL`
-- `STRIPE_*`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET` (live vs test, with one webhook per environment)
-- `PAYPAL_API_URL`, `PAYPAL_CLIENT_ID`, `PAYPAL_APP_SECRET` (live vs sandbox)
 - `UPLOADTHING_*` (one app per environment)
+
+The app no longer reads any `STRIPE_*`, `PAYPAL_*`, `PAYMENT_METHODS` or `DEFAULT_PAYMENT_METHOD`
+variables. The store accepts cash on delivery only, and the payment methods list is fixed in
+`src/config/constants.ts`.
 
 Both environments need `AUTH_TRUST_HOST=true`.
 
@@ -105,8 +107,6 @@ Both environments need `AUTH_TRUST_HOST=true`.
    previews.
 
 **GitHub**: add branch protection for `main` and `development`, requiring the `CI` and Vercel checks.
-
-**Stripe / PayPal**: add a webhook endpoint for each environment, and keep live keys in Production only.
 
 ## Rollback
 

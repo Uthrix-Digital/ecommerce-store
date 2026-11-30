@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Banknote, CreditCard, Wallet } from 'lucide-react';
+import { Banknote } from 'lucide-react';
 import {
   getAllProducts,
   getProductBySlug,
@@ -16,17 +16,8 @@ import ReviewList from '@/features/reviews/components/review-list';
 import Breadcrumbs from '@/components/shared/breadcrumbs';
 import { Product } from '@/features/products/types';
 import { auth } from '@/lib/auth';
-import { PAYMENT_METHODS, SERVER_URL } from '@/config';
+import { PAYMENT_METHODS, SERVER_URL, paymentMethodLabel } from '@/config';
 import { convertToPlainObject, formatCurrency, formatId } from '@/lib/utils';
-
-const PAYMENT_LABELS: Record<
-  string,
-  { label: string; icon: React.ComponentType<{ className?: string }> }
-> = {
-  PayPal: { label: 'PayPal', icon: Wallet },
-  Stripe: { label: 'Credit / debit card', icon: CreditCard },
-  CashOnDelivery: { label: 'Cash on delivery', icon: Banknote },
-};
 
 const ProductDetailsPage = async (props: {
   params: Promise<{ slug: string }>;
@@ -192,22 +183,18 @@ const ProductDetailsPage = async (props: {
 
             <div className='flex flex-col gap-4 rounded-[10px] border border-brand-line px-4 py-3.5'>
               <h2 className='font-semibold text-brand-ink'>
-                Guaranteed Safe Checkout
+                Payment options
               </h2>
               <ul className='flex flex-wrap gap-2'>
-                {PAYMENT_METHODS.map((m) => {
-                  const info = PAYMENT_LABELS[m] ?? { label: m, icon: Wallet };
-                  const Icon = info.icon;
-                  return (
-                    <li
-                      key={m}
-                      className='flex items-center gap-1.5 rounded-md border border-brand-line bg-white px-2.5 py-1.5 text-xs font-semibold text-brand-ink2'
-                    >
-                      <Icon className='size-4 text-brand-blue' />
-                      {info.label}
-                    </li>
-                  );
-                })}
+                {PAYMENT_METHODS.map((m) => (
+                  <li
+                    key={m}
+                    className='flex items-center gap-1.5 rounded-md border border-brand-line bg-white px-2.5 py-1.5 text-xs font-semibold text-brand-ink2'
+                  >
+                    <Banknote className='size-4 text-brand-blue' />
+                    {paymentMethodLabel(m)}
+                  </li>
+                ))}
               </ul>
             </div>
           </div>

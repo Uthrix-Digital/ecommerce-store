@@ -37,9 +37,10 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
         <Link href='/sign-in' className={linkClass}>
           log in
         </Link>{' '}
-        first (anything already in your cart is kept). You can pay with
-        PayPal, a credit or debit card, or cash on delivery. A 15% tax is added
-        to your items at checkout and shown separately in your order summary.
+        first (anything already in your cart is kept). We accept cash on
+        delivery only: you pay in cash when your order arrives. A 15% tax is
+        added to your items at checkout and shown separately in your order
+        summary.
       </>
     ),
   },

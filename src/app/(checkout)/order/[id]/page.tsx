@@ -4,7 +4,6 @@ import { notFound, redirect } from 'next/navigation';
 import OrderDetailsTable from '@/features/orders/components/order-details-table';
 import { ShippingAddress } from '@/features/checkout/types';
 import { auth } from '@/lib/auth';
-import { getStripe } from '@/lib/payments/stripe';
 import CheckoutShell from '@/features/checkout/components/checkout-shell';
 import { formatId } from '@/lib/utils';
 
@@ -29,18 +28,10 @@ const OrderDetailsPage = async (props: {
     return redirect('/unauthorized');
   }
 
-  let client_secret = null;
-
-  // Check if is not paid and using stripe
-  if (order.paymentMethod === 'Stripe' && !order.isPaid) {
-    // Create payment intent
-    const paymentIntent = await getStripe().paymentIntents.create({
-      amount: Math.round(Number(order.totalPrice) * 100),
-      currency: 'USD',
-      metadata: { orderId: order.id },
-    });
-    client_secret = paymentIntent.client_secret;
-  }
+  // paymentResult only holds data from removed online payment providers on
+  // older orders; keep it out of the client component.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { paymentResult, ...orderDetails } = order;
 
   return (
     <CheckoutShell
@@ -52,12 +43,10 @@ const OrderDetailsPage = async (props: {
       ]}
     >
       <OrderDetailsTable
-      order={{
-        ...order,
-        shippingAddress: order.shippingAddress as ShippingAddress,
-      }}
-      stripeClientSecret={client_secret}
-      paypalClientId={process.env.PAYPAL_CLIENT_ID || 'sb'}
+        order={{
+          ...orderDetails,
+          shippingAddress: order.shippingAddress as ShippingAddress,
+        }}
         isAdmin={session?.user?.role === 'admin' || false}
       />
     </CheckoutShell>

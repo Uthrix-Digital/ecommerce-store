@@ -8,8 +8,7 @@ import { getUserById } from '@/features/users/queries';
 import { insertOrderSchema } from '@/features/orders/schemas';
 import { prisma } from '@/lib/db/prisma';
 import { CartItem } from '@/features/cart/types';
-import { PaymentResult } from '@/features/orders/types';
-import { paypal } from '@/lib/payments/paypal';
+import { PAYMENT_METHODS } from '@/config';
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/auth/guards';
 import { updateOrderToPaid } from '@/features/orders/service';
@@ -42,7 +41,8 @@ export async function createOrder() {
       };
     }
 
-    if (!user.paymentMethod) {
+    // A saved method the store no longer offers (e.g. PayPal) must be re-picked
+    if (!user.paymentMethod || !PAYMENT_METHODS.includes(user.paymentMethod)) {
       return {
         success: false,
         message: 'No payment method',
@@ -103,94 +103,6 @@ export async function createOrder() {
   }
 }
 
-// Create new paypal order
-export async function createPayPalOrder(orderId: string) {
-  try {
-    // Get order from database
-    const order = await prisma.order.findFirst({
-      where: {
-        id: orderId,
-      },
-    });
-
-    if (order) {
-      // Create paypal order
-      const paypalOrder = await paypal.createOrder(Number(order.totalPrice));
-
-      // Update order with paypal order id
-      await prisma.order.update({
-        where: { id: orderId },
-        data: {
-          paymentResult: {
-            id: paypalOrder.id,
-            email_address: '',
-            status: '',
-            pricePaid: 0,
-          },
-        },
-      });
-
-      return {
-        success: true,
-        message: 'Item order created successfully',
-        data: paypalOrder.id,
-      };
-    } else {
-      throw new Error('Order not found');
-    }
-  } catch (error) {
-    return { success: false, message: formatError(error) };
-  }
-}
-
-// Approve paypal order and update order to paid
-export async function approvePayPalOrder(
-  orderId: string,
-  data: { orderID: string }
-) {
-  try {
-    // Get order from database
-    const order = await prisma.order.findFirst({
-      where: {
-        id: orderId,
-      },
-    });
-
-    if (!order) throw new Error('Order not found');
-
-    const captureData = await paypal.capturePayment(data.orderID);
-
-    if (
-      !captureData ||
-      captureData.id !== (order.paymentResult as PaymentResult)?.id ||
-      captureData.status !== 'COMPLETED'
-    ) {
-      throw new Error('Error in PayPal payment');
-    }
-
-    // Update order to paid
-    await updateOrderToPaid({
-      orderId,
-      paymentResult: {
-        id: captureData.id,
-        status: captureData.status,
-        email_address: captureData.payer.email_address,
-        pricePaid:
-          captureData.purchase_units[0]?.payments?.captures[0]?.amount?.value,
-      },
-    });
-
-    revalidatePath(`/order/${orderId}`);
-
-    return {
-      success: true,
-      message: 'Your order has been paid',
-    };
-  } catch (error) {
-    return { success: false, message: formatError(error) };
-  }
-}
-
 // Delete an order
 export async function deleteOrder(id: string) {
   await requireAdmin();
@@ -209,8 +121,8 @@ export async function deleteOrder(id: string) {
   }
 }
 
-// Update COD order to paid
-export async function updateOrderToPaidCOD(orderId: string) {
+// Record the cash collected on delivery: marks the order paid
+export async function markOrderAsPaid(orderId: string) {
   await requireAdmin();
 
   try {
@@ -224,7 +136,7 @@ export async function updateOrderToPaidCOD(orderId: string) {
   }
 }
 
-// Update COD order to delivered
+// Mark a paid order as delivered
 export async function deliverOrder(orderId: string) {
   await requireAdmin();
 

@@ -22,9 +22,9 @@ const IconBoxes = () => {
           </div>
           <div className='space-y-2'>
             <WalletCards />
-            <div className='text-sm font-bold'>Flexible Payment</div>
+            <div className='text-sm font-bold'>Cash on Delivery</div>
             <div className='text-sm text-muted-foreground'>
-              Pay with credit card, PayPal or COD
+              Pay in cash when your order arrives
             </div>
           </div>
           <div className='space-y-2'>
