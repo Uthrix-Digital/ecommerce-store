@@ -1,16 +1,19 @@
 import { generateAccessToken, paypal } from '../paypal';
 
+// These call the real PayPal sandbox, so they only run when sandbox
+// credentials are configured (set PAYPAL_LIVE_TESTS=true to opt in).
+const sandboxTest =
+  process.env.PAYPAL_LIVE_TESTS === 'true' ? test : test.skip;
+
 // Test to generate access token from paypal
-test('generates token from paypal', async () => {
+sandboxTest('generates token from paypal', async () => {
   const tokenResponse = await generateAccessToken();
-  console.log(tokenResponse);
   expect(typeof tokenResponse).toBe('string');
   expect(tokenResponse.length).toBeGreaterThan(0);
 });
 
 // Test to create a paypal order
-test('creates a paypal order', async () => {
-  const token = await generateAccessToken();
+sandboxTest('creates a paypal order', async () => {
   const price = 10.0;
 
   const orderResponse = await paypal.createOrder(price);

@@ -5,13 +5,19 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "vercel-build": "prisma generate && node scripts/migrate-on-deploy.mjs && next build",
     "start": "next start",
     "lint": "eslint src --ext .ts,.tsx",
+    "typecheck": "tsc --noEmit",
     "postinstall": "prisma generate",
     "test": "jest",
     "test:watch": "jest --watch",
     "email": "cp .env ./node_modules/react-email && email dev --dir src/lib/email --port 3001",
-    "db:seed": "npx tsx prisma/seed/seed.ts"
+    "db:seed": "npx tsx prisma/seed/seed.ts",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:status": "prisma migrate status",
+    "env:pull": "npx vercel env pull .env --environment=preview --git-branch=development"
   },
   "dependencies": {
     "@auth/core": "0.37.4",

@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import {
   Body,
   Column,
@@ -15,7 +16,6 @@ import {
 import { Order } from '@/features/orders/types';
 import { formatCurrency } from '@/lib/utils';
 import sampleData from '../../../prisma/seed/sample-data';
-require('dotenv').config();
 
 PurchaseReceiptEmail.PreviewProps = {
   order: {

@@ -4,9 +4,10 @@ Prostore — full-stack e-commerce app. Next.js 16 (App Router, RSC) + React 19 
 
 ## Commands
 - Next 16 needs **Node ≥ 20.9**. The Bash tool's `node` is 18, so run `npm run build` and `npm run dev` from PowerShell, which has Node 24 via nvm.
-- `npm run dev` · `npm run build` · `npm run lint` (`eslint src`) · `npm test` (Jest + ts-jest, tests in `src/**/__tests__`)
-- `npx prisma migrate dev --name <name>` after editing `prisma/schema.prisma` (`postinstall` runs `prisma generate`)
-- `npm run db:seed` — **wipes** products/users/accounts/sessions, then reseeds from `prisma/seed/sample-data.ts`
+- `npm run dev` · `npm run build` · `npm run typecheck` · `npm run lint` (`eslint src`) · `npm test` (Jest + ts-jest, tests in `**/__tests__`; PayPal sandbox tests only run with `PAYPAL_LIVE_TESTS=true`)
+- `npm run db:migrate -- --name <name>` after editing `prisma/schema.prisma` (`postinstall` runs `prisma generate`). `db:status` / `db:deploy` also exist.
+- `npm run db:seed` — **wipes** products/users/accounts/sessions, then reseeds from `prisma/seed/sample-data.ts`. `prisma/seed/guard.ts` blocks it on production (`VERCEL_ENV`, `NEON_BRANCH`=production/main).
+- `npm run env:pull` writes the Vercel development env into `.env` (Prisma and the seed script read `.env`, not `.env.local`).
 - `npx prisma studio` · `npm run email` previews React Email templates on :3001
 - Both `package-lock.json` and `bun.lock` exist. Use npm.
 
@@ -70,9 +71,15 @@ prisma/                   schema.prisma, migrations/, seed/
 - Review: creating one updates Product.rating and numReviews.
 - All PKs are UUIDs from `gen_random_uuid()`.
 
+## Deployment (full guide: `docs/DEPLOYMENT.md`)
+- `main` → Vercel Production → Neon `production` branch. `development` → Vercel Preview (`dev.` domain) → Neon `development` branch. Feature branches → PR into `development`.
+- Vercel runs `vercel-build`: `prisma generate`, then `scripts/migrate-on-deploy.mjs` (migrates only for production and the `development` preview, or with `RUN_MIGRATIONS=true`), then `next build`. The build prerenders against the DB, so it needs a reachable database.
+- Migrations must work with the code that is currently live (they run before the new code is), so make breaking changes in two steps. CI (`.github/workflows/ci.yml`) fails on schema changes that have no migration.
+- `schema.prisma` has `directUrl = DATABASE_URL_UNPOOLED`; migrations need it.
+
 ## Gotchas
 - `ENCRYPTION_KEY` (HMAC key for password hashing, `lib/encrypt.ts`) must be set, or every sign-in fails with NextAuth `error=Configuration`. Changing it invalidates all stored passwords. `.env` has no `STRIPE_WEBHOOK_SECRET`, and the Stripe keys are empty. Never commit `.env`.
 - `next start` (production mode) also needs `AUTH_TRUST_HOST=true`, and `NEXTAUTH_URL` must match the port being served. `next dev` trusts localhost automatically.
 - Next 16 warns that `middleware.ts` is deprecated in favor of `proxy.ts`. It still works.
-- Two lint errors predate the restructure: `hooks/use-toast.ts` (unused `actionTypes`) and `lib/email/purchase-receipt.tsx` (`require('dotenv')`).
+- Lint is clean; CI enforces it, so keep it that way.
 - `README.md` is the original course README and documents env var setup.

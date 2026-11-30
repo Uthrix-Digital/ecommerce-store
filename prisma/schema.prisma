@@ -5,7 +5,9 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  url       = env("DATABASE_URL")
+  // Neon's pooler (PgBouncer) can't run migrations; the CLI uses this direct URL.
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 model Product {
