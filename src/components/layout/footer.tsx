@@ -8,6 +8,7 @@ const accountLinks = [
   { title: 'My profile', href: '/user/profile' },
   { title: 'Shopping cart', href: '/cart' },
   { title: 'Shop all toys', href: '/search' },
+  { title: "FAQ's", href: '/faq' },
 ];
 
 const socials = [
