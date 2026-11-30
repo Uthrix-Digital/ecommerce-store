@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
+import { describe, expect, it } from '@jest/globals';
 
 const script = path.join(__dirname, '..', 'migrate-on-deploy.mjs');
 
