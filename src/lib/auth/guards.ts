@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { cache } from 'react';
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db/prisma';
@@ -14,10 +14,15 @@ import { prisma } from '@/lib/db/prisma';
 // throwing, so call them OUTSIDE any try/catch (formatError would otherwise
 // swallow the redirect).
 
-// The current session (or null), read from the database once per request
-export const getSession = cache(async () =>
-  auth.api.getSession({ headers: await headers() })
-);
+// The current session (or null), read from the database once per request.
+// The Cookie header comes from cookies(), not the incoming request: after a
+// server action rotates the session (password change), the re-render must
+// use the new session cookie, not the revoked one the request arrived with.
+export const getSession = cache(async () => {
+  const requestHeaders = new Headers(await headers());
+  requestHeaders.set('cookie', (await cookies()).toString());
+  return auth.api.getSession({ headers: requestHeaders });
+});
 
 // Returns the signed-in user's id. Redirects to /sign-in when there is none,
 // so callers never pass an undefined id into a Prisma `where`.

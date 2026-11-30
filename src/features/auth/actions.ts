@@ -3,13 +3,17 @@
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { isAPIError } from 'better-auth/api';
+import { revalidatePath } from 'next/cache';
 import {
+  changePasswordSchema,
   forgotPasswordSchema,
   resetPasswordSchema,
+  setPasswordSchema,
   signInFormSchema,
   signUpFormSchema,
 } from '@/features/auth/schemas';
 import { auth, isGoogleEnabled } from '@/lib/auth';
+import { requireUser } from '@/lib/auth/guards';
 import { formatError, safeRedirectPath } from '@/lib/utils';
 
 type FormState = { success: boolean; message: string };
@@ -23,6 +27,12 @@ const AUTH_ERROR_MESSAGES: Record<string, string> = {
   PASSWORD_TOO_LONG: 'Password must be at most 128 characters',
   INVALID_TOKEN:
     'This reset link is invalid or has expired. Please request a new one.',
+  INVALID_PASSWORD: 'Your current password is incorrect',
+  CREDENTIAL_ACCOUNT_NOT_FOUND: "This account doesn't have a password yet",
+  SESSION_EXPIRED:
+    'For your security, please sign out and sign in again, then retry.',
+  SESSION_NOT_FRESH:
+    'For your security, please sign out and sign in again, then retry.',
 };
 
 function authErrorMessage(error: unknown) {
@@ -183,4 +193,76 @@ export async function resetPassword(
   }
 
   redirect('/sign-in?reset=success');
+}
+
+// Change the password from the account page. Signs out every other device.
+export async function changePassword(
+  prevState: unknown,
+  formData: FormData
+): Promise<FormState> {
+  await requireUser();
+
+  try {
+    const { currentPassword, password } = changePasswordSchema.parse({
+      currentPassword: formData.get('currentPassword'),
+      password: formData.get('password'),
+      confirmPassword: formData.get('confirmPassword'),
+    });
+
+    await auth.api.changePassword({
+      body: {
+        currentPassword,
+        newPassword: password,
+        revokeOtherSessions: true,
+      },
+      headers: await headers(),
+    });
+
+    return {
+      success: true,
+      message: 'Password changed. Other devices have been signed out.',
+    };
+  } catch (error) {
+    return { success: false, message: authErrorMessage(error) };
+  }
+}
+
+// Add a password to an account that only signs in with Google
+export async function setPassword(
+  prevState: unknown,
+  formData: FormData
+): Promise<FormState> {
+  await requireUser();
+
+  try {
+    const { password } = setPasswordSchema.parse({
+      password: formData.get('password'),
+      confirmPassword: formData.get('confirmPassword'),
+    });
+
+    await auth.api.setPassword({
+      body: { newPassword: password },
+      headers: await headers(),
+    });
+
+    revalidatePath('/user/profile');
+    return {
+      success: true,
+      message: 'Password added. You can now also sign in with your email.',
+    };
+  } catch (error) {
+    return { success: false, message: authErrorMessage(error) };
+  }
+}
+
+// Sign out every session except this one
+export async function signOutOtherSessions(): Promise<FormState> {
+  await requireUser();
+
+  try {
+    await auth.api.revokeOtherSessions({ headers: await headers() });
+    return { success: true, message: 'Signed out of all other devices.' };
+  } catch (error) {
+    return { success: false, message: authErrorMessage(error) };
+  }
 }

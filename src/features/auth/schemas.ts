@@ -44,3 +44,20 @@ export const resetPasswordSchema = z
     confirmPassword: z.string(),
   })
   .refine(passwordsMatch, passwordMismatch);
+
+// Schema for changing the password from the account page
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Enter your current password'),
+    password: newPassword,
+    confirmPassword: z.string(),
+  })
+  .refine(passwordsMatch, passwordMismatch);
+
+// Schema for adding a password to an account that only uses Google
+export const setPasswordSchema = z
+  .object({
+    password: newPassword,
+    confirmPassword: z.string(),
+  })
+  .refine(passwordsMatch, passwordMismatch);

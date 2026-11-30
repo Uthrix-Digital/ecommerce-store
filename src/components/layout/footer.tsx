@@ -4,8 +4,8 @@ import { APP_NAME } from '@/config';
 import { CONTACT, emailHref, phoneHref } from '@/features/contact/info';
 
 const accountLinks = [
-  { title: 'Track my order', href: '/user/orders' },
-  { title: 'My profile', href: '/user/profile' },
+  { title: 'Track my order', href: '/user/profile?tab=orders' },
+  { title: 'My profile', href: '/user/profile?tab=details' },
   { title: 'Shopping cart', href: '/cart' },
   { title: 'Shop all toys', href: '/search' },
   { title: "FAQ's", href: '/faq' },

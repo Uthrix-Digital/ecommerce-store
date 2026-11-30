@@ -3,7 +3,44 @@ import 'server-only';
 import { prisma } from '@/lib/db/prisma';
 import { PAGE_SIZE } from '@/config';
 import { Prisma } from '@prisma/client';
-import { requireAdmin } from '@/lib/auth/guards';
+import { requireAdmin, requireUser } from '@/lib/auth/guards';
+import { ShippingAddress } from '@/features/checkout/types';
+
+// The signed-in user's profile for the account page, with how they can sign
+// in (email/password and/or Google)
+export async function getMyAccount() {
+  const { userId } = await requireUser();
+
+  const user = await prisma.user.findUniqueOrThrow({
+    where: { id: userId },
+    select: {
+      name: true,
+      email: true,
+      emailVerified: true,
+      image: true,
+      role: true,
+      address: true,
+      createdAt: true,
+      account: { select: { providerId: true, password: true } },
+    },
+  });
+
+  const providers = user.account.map((a) => a.providerId);
+
+  return {
+    name: user.name,
+    email: user.email,
+    emailVerified: user.emailVerified,
+    image: user.image,
+    isAdmin: user.role === 'admin',
+    address: user.address as ShippingAddress | null,
+    createdAt: user.createdAt,
+    hasPassword: user.account.some(
+      (a) => a.providerId === 'credential' && !!a.password
+    ),
+    hasGoogle: providers.includes('google'),
+  };
+}
 
 // Get user by the ID
 export async function getUserById(userId: string) {

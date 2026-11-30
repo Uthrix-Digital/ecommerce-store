@@ -24,19 +24,46 @@ import { cn } from '@/lib/utils';
 
 type FormValues = z.infer<typeof shippingAddressSchema>;
 
-// Field layout from the "Delivery info" design
-const FIELDS: {
+// Field layout from the "Delivery info" design (also used on the account page)
+export const ADDRESS_FIELDS: {
   name: 'fullName' | 'streetAddress' | 'city' | 'postalCode' | 'country';
   label: string;
   placeholder: string;
   autoComplete: string;
   half?: boolean;
 }[] = [
-  { name: 'fullName', label: 'Full name', placeholder: 'Your full name', autoComplete: 'name' },
-  { name: 'streetAddress', label: 'Street address', placeholder: 'Address', autoComplete: 'street-address' },
-  { name: 'city', label: 'Town / City', placeholder: 'City', autoComplete: 'address-level2', half: true },
-  { name: 'postalCode', label: 'ZIP code', placeholder: 'Zip code', autoComplete: 'postal-code', half: true },
-  { name: 'country', label: 'Country', placeholder: 'Country', autoComplete: 'country-name' },
+  {
+    name: 'fullName',
+    label: 'Full name',
+    placeholder: 'Your full name',
+    autoComplete: 'name',
+  },
+  {
+    name: 'streetAddress',
+    label: 'Street address',
+    placeholder: 'Address',
+    autoComplete: 'street-address',
+  },
+  {
+    name: 'city',
+    label: 'Town / City',
+    placeholder: 'City',
+    autoComplete: 'address-level2',
+    half: true,
+  },
+  {
+    name: 'postalCode',
+    label: 'ZIP code',
+    placeholder: 'Zip code',
+    autoComplete: 'postal-code',
+    half: true,
+  },
+  {
+    name: 'country',
+    label: 'Country',
+    placeholder: 'Country',
+    autoComplete: 'country-name',
+  },
 ];
 
 export const checkoutInputClass =
@@ -78,7 +105,7 @@ const ShippingAddressForm = ({ address }: { address: ShippingAddress }) => {
           onSubmit={form.handleSubmit(onSubmit)}
         >
           <div className='grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2'>
-            {FIELDS.map((f) => (
+            {ADDRESS_FIELDS.map((f) => (
               <FormField
                 key={f.name}
                 control={form.control}

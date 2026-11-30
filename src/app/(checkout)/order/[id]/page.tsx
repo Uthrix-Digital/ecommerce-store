@@ -34,7 +34,7 @@ const OrderDetailsPage = async (props: {
       title='Order details'
       crumbs={[
         { label: 'Home', href: '/' },
-        { label: 'My orders', href: '/user/orders' },
+        { label: 'My orders', href: '/user/profile?tab=orders' },
         { label: `Order ${formatId(order.id)}` },
       ]}
     >

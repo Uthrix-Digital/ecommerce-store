@@ -13,6 +13,9 @@ import { formatError } from '@/lib/utils';
 import { ShippingAddress } from '@/features/checkout/types';
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
+import { cookies, headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { auth } from '@/lib/auth';
 import { requireAdmin, requireUser } from '@/lib/auth/guards';
 import { USER_ROLES } from '@/config';
 
@@ -28,9 +31,10 @@ export async function updateUserAddress(data: ShippingAddress) {
       data: { address },
     });
 
+    revalidatePath('/user/profile');
     return {
       success: true,
-      message: 'User updated successfully',
+      message: 'Shipping address saved',
     };
   } catch (error) {
     return { success: false, message: formatError(error) };
@@ -72,9 +76,10 @@ export async function updateProfile(user: z.infer<typeof updateProfileSchema>) {
       data: { name },
     });
 
+    revalidatePath('/user/profile');
     return {
       success: true,
-      message: 'User updated successfully',
+      message: 'Profile updated',
     };
   } catch (error) {
     return { success: false, message: formatError(error) };
@@ -132,4 +137,64 @@ export async function updateUser(user: z.infer<typeof updateUserSchema>) {
   } catch (error) {
     return { success: false, message: formatError(error) };
   }
+}
+
+// Delete the signed-in user's own account. They confirm by typing their
+// email. Refused while an order is still on its way, because the store needs
+// it to deliver and collect the cash. Deleting cascades to the user's
+// sessions, sign-in methods, cart, reviews and delivered orders.
+export async function deleteMyAccount(
+  prevState: unknown,
+  formData: FormData
+): Promise<{ success: boolean; message: string }> {
+  const { session, userId } = await requireUser();
+
+  try {
+    const confirmEmail = String(formData.get('confirmEmail') ?? '').trim();
+    if (confirmEmail.toLowerCase() !== session.user.email.toLowerCase()) {
+      throw new Error('Type your email address exactly to confirm');
+    }
+
+    const openOrders = await prisma.order.count({
+      where: { userId, isDelivered: false },
+    });
+    if (openOrders > 0) {
+      const plural = openOrders > 1;
+      throw new Error(
+        `You have ${openOrders} order${plural ? 's' : ''} still in progress. ` +
+          `You can delete your account once ${plural ? 'they are' : 'it is'} delivered.`
+      );
+    }
+
+    // Products whose ratings include this user's reviews
+    const reviewed = await prisma.review.findMany({
+      where: { userId },
+      select: { productId: true },
+    });
+
+    // Ends this session and clears the auth cookie
+    await auth.api.signOut({ headers: await headers() });
+
+    await prisma.$transaction(async (tx) => {
+      await tx.user.delete({ where: { id: userId } });
+
+      for (const { productId } of reviewed) {
+        const stats = await tx.review.aggregate({
+          where: { productId },
+          _avg: { rating: true },
+          _count: true,
+        });
+        await tx.product.update({
+          where: { id: productId },
+          data: { rating: stats._avg.rating ?? 0, numReviews: stats._count },
+        });
+      }
+    });
+  } catch (error) {
+    return { success: false, message: formatError(error) };
+  }
+
+  // Fresh guest cart for whoever uses this browser next
+  (await cookies()).set('sessionCartId', crypto.randomUUID());
+  redirect('/');
 }

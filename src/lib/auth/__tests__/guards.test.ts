@@ -10,7 +10,10 @@ const mockAuth = jest.fn<() => Promise<unknown>>();
 jest.mock('@/lib/auth', () => ({
   auth: { api: { getSession: () => mockAuth() } },
 }));
-jest.mock('next/headers', () => ({ headers: async () => new Headers() }));
+jest.mock('next/headers', () => ({
+  headers: async () => new Headers(),
+  cookies: async () => ({ toString: (): string => '' }),
+}));
 
 const mockFindUnique = jest.fn<() => Promise<unknown>>();
 jest.mock('@/lib/db/prisma', () => ({

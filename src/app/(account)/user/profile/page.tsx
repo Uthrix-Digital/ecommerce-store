@@ -1,20 +1,160 @@
 import { Metadata } from 'next';
-import { requireUser } from '@/lib/auth/guards';
+import { MapPinIcon, Trash2Icon, UserIcon } from 'lucide-react';
+import Breadcrumbs from '@/components/shared/breadcrumbs';
+import { isGoogleEnabled } from '@/lib/auth';
+import { getMyAccount } from '@/features/users/queries';
+import { getMyOrderStats, getMyOrders } from '@/features/orders/queries';
+import AccountCard from '@/features/users/components/account/account-card';
+import AccountSidebar, {
+  isAccountTab,
+  type AccountTab,
+} from '@/features/users/components/account/account-sidebar';
+import OrdersSection from '@/features/users/components/account/orders-section';
+import AddressForm from '@/features/users/components/account/address-form';
+import SecuritySection from '@/features/users/components/account/security-section';
+import DeleteAccount from '@/features/users/components/account/delete-account';
 import ProfileForm from '@/features/users/components/profile-form';
 
 export const metadata: Metadata = {
-  title: 'Customer Profile',
+  title: 'My Account',
 };
 
-const Profile = async () => {
-  const { session } = await requireUser();
+const ORDERS_PER_PAGE = 5;
+
+type Account = Awaited<ReturnType<typeof getMyAccount>>;
+
+// The section the selected tab shows. Each tab only loads its own data.
+const TabContent = async ({
+  tab,
+  page,
+  account,
+}: {
+  tab: AccountTab;
+  page: number;
+  account: Account;
+}) => {
+  switch (tab) {
+    case 'orders': {
+      const [orders, stats] = await Promise.all([
+        getMyOrders({ page, limit: ORDERS_PER_PAGE }),
+        getMyOrderStats(),
+      ]);
+      return (
+        <OrdersSection
+          orders={orders.data}
+          page={page}
+          totalPages={orders.totalPages}
+          stats={stats}
+        />
+      );
+    }
+
+    case 'details':
+      return (
+        <AccountCard
+          id='details'
+          icon={UserIcon}
+          title='Account details'
+          description='The name shown on your orders and in the header.'
+        >
+          <ProfileForm
+            name={account.name}
+            email={account.email}
+            emailVerified={account.emailVerified}
+          />
+        </AccountCard>
+      );
+
+    case 'address':
+      return (
+        <AccountCard
+          id='address'
+          icon={MapPinIcon}
+          title='Shipping address'
+          description={
+            account.address
+              ? 'Checkout fills this in for you. Orders already placed keep the address they were placed with.'
+              : 'Save an address and checkout fills it in for you.'
+          }
+        >
+          <AddressForm address={account.address} />
+        </AccountCard>
+      );
+
+    case 'security':
+      return (
+        <SecuritySection
+          hasPassword={account.hasPassword}
+          hasGoogle={account.hasGoogle}
+          googleAvailable={isGoogleEnabled}
+        />
+      );
+
+    case 'delete': {
+      const stats = await getMyOrderStats();
+      return (
+        <AccountCard
+          id='delete'
+          icon={Trash2Icon}
+          title='Delete account'
+          tone='danger'
+        >
+          <DeleteAccount email={account.email} openOrders={stats.inProgress} />
+        </AccountCard>
+      );
+    }
+  }
+};
+
+// The signed-in customer's account: the sidebar picks a section
+// (?tab=orders|details|address|security|delete) and the right side shows
+// only that section. The proxy and getMyAccount() (requireUser) keep it
+// private.
+const AccountPage = async (props: {
+  searchParams: Promise<{ tab?: string; page?: string }>;
+}) => {
+  const { tab, page } = await props.searchParams;
+  const activeTab: AccountTab = isAccountTab(tab) ? tab : 'orders';
+  const currentPage = Math.max(1, Number(page) || 1);
+
+  const account = await getMyAccount();
+
+  const memberSince = new Date(account.createdAt).toLocaleDateString('en-US', {
+    month: 'long',
+    year: 'numeric',
+  });
 
   return (
-    <div className='max-w-md mx-auto space-y-4'>
-      <h2 className='h2-bold'>Profile</h2>
-      <ProfileForm name={session.user.name} email={session.user.email} />
-    </div>
+    <>
+      <Breadcrumbs
+        items={[{ label: 'Home', href: '/' }, { label: 'My account' }]}
+      />
+      <div className='wrapper flex flex-col gap-8 !pb-20 !pt-10'>
+        <div>
+          <h1 className='section-title'>Hi, {account.name.split(' ')[0]}!</h1>
+          <p className='mt-2 text-brand-body'>
+            Manage your orders, details and account settings.
+          </p>
+        </div>
+
+        <div className='grid items-start gap-8 lg:grid-cols-[280px_1fr]'>
+          <AccountSidebar
+            active={activeTab}
+            name={account.name}
+            email={account.email}
+            image={account.image}
+            memberSince={memberSince}
+            isAdmin={account.isAdmin}
+          />
+
+          {/* key: switching tabs remounts the section, so forms start fresh */}
+          <div key={activeTab} className='min-w-0'>
+            <TabContent tab={activeTab} page={currentPage} account={account} />
+          </div>
+        </div>
+      </div>
+    </>
   );
 };
 
-export default Profile;
+export default AccountPage;

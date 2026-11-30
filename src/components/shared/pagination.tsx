@@ -8,6 +8,8 @@ type PaginationProps = {
   page: number | string;
   totalPages: number;
   urlParamName?: string;
+  // Section to keep in view after changing page, e.g. 'orders'
+  hash?: string;
 };
 
 // Page numbers to show: all when few, otherwise first/last + window with gaps
@@ -23,7 +25,12 @@ const getPages = (current: number, total: number): (number | '…')[] => {
   return pages;
 };
 
-const Pagination = ({ page, totalPages, urlParamName }: PaginationProps) => {
+const Pagination = ({
+  page,
+  totalPages,
+  urlParamName,
+  hash,
+}: PaginationProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const current = Number(page);
@@ -35,7 +42,7 @@ const Pagination = ({ page, totalPages, urlParamName }: PaginationProps) => {
       value: pageValue.toString(),
     });
 
-    router.push(newUrl);
+    router.push(hash ? `${newUrl}#${hash}` : newUrl);
   };
 
   return (
@@ -47,7 +54,12 @@ const Pagination = ({ page, totalPages, urlParamName }: PaginationProps) => {
         onClick={() => goTo(current - 1)}
         className='rounded-full transition-opacity disabled:cursor-not-allowed disabled:opacity-40'
       >
-        <Image src='/images/icons/page-prev.svg' alt='' width={38} height={38} />
+        <Image
+          src='/images/icons/page-prev.svg'
+          alt=''
+          width={38}
+          height={38}
+        />
       </button>
       {getPages(current, totalPages).map((p, i) =>
         p === '…' ? (
@@ -79,7 +91,12 @@ const Pagination = ({ page, totalPages, urlParamName }: PaginationProps) => {
         onClick={() => goTo(current + 1)}
         className='rounded-full transition-opacity disabled:cursor-not-allowed disabled:opacity-40'
       >
-        <Image src='/images/icons/page-next.svg' alt='' width={38} height={38} />
+        <Image
+          src='/images/icons/page-next.svg'
+          alt=''
+          width={38}
+          height={38}
+        />
       </button>
     </nav>
   );
