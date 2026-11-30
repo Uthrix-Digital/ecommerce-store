@@ -12,18 +12,20 @@ import { useToast } from '@/hooks/use-toast';
 import { updateProfile } from '@/features/users/actions';
 import { updateProfileSchema } from '@/features/users/schemas';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-const ProfileForm = () => {
-  const { data: session, update } = useSession();
+// Session data comes from the server page; router.refresh() re-renders it
+// (and the header) after the name changes.
+const ProfileForm = ({ name, email }: { name: string; email: string }) => {
+  const router = useRouter();
 
   const form = useForm<z.infer<typeof updateProfileSchema>>({
     resolver: zodResolver(updateProfileSchema),
     defaultValues: {
-      name: session?.user?.name ?? '',
-      email: session?.user?.email ?? '',
+      name,
+      email,
     },
   });
 
@@ -39,15 +41,7 @@ const ProfileForm = () => {
       });
     }
 
-    const newSession = {
-      ...session,
-      user: {
-        ...session?.user,
-        name: values.name,
-      },
-    };
-
-    await update(newSession);
+    router.refresh();
 
     toast({
       description: res.message,

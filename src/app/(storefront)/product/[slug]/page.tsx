@@ -15,7 +15,7 @@ import { getMyCart } from '@/features/cart/queries';
 import ReviewList from '@/features/reviews/components/review-list';
 import Breadcrumbs from '@/components/shared/breadcrumbs';
 import { Product } from '@/features/products/types';
-import { auth } from '@/lib/auth';
+import { getSession } from '@/lib/auth/guards';
 import { PAYMENT_METHODS, SERVER_URL, paymentMethodLabel } from '@/config';
 import { convertToPlainObject, formatCurrency, formatId } from '@/lib/utils';
 
@@ -27,7 +27,7 @@ const ProductDetailsPage = async (props: {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const session = await auth();
+  const session = await getSession();
   const userId = session?.user?.id;
 
   const [cart, related] = await Promise.all([

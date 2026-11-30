@@ -3,7 +3,7 @@
 import { cookies } from 'next/headers';
 import { CartItem } from '@/features/cart/types';
 import { formatError } from '@/lib/utils';
-import { auth } from '@/lib/auth';
+import { getSession } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db/prisma';
 import { cartItemSchema, insertCartSchema } from '@/features/cart/schemas';
 import { revalidatePath } from 'next/cache';
@@ -18,7 +18,7 @@ export async function addItemToCart(data: CartItem) {
     if (!sessionCartId) throw new Error('Cart session not found');
 
     // Get session and user ID
-    const session = await auth();
+    const session = await getSession();
     const userId = session?.user?.id ? (session.user.id as string) : undefined;
 
     // Get cart

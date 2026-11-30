@@ -40,9 +40,6 @@ model User {
   email         String    @unique(map: "user_email_idx")
   emailVerified Boolean   @default(false)
   image         String?
-  // Legacy Auth.js password hash. Sign-in still reads it until the Better
-  // Auth cutover; the credential Account row holds a copy. Drop at cutover.
-  password      String?
   role          String    @default("user")
   banned        Boolean?  @default(false)
   banReason     String?

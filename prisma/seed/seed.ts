@@ -1,8 +1,8 @@
-// Must be the first import: '@/lib/encrypt' reads ENCRYPTION_KEY on load.
 import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import sampleData from './sample-data';
-import { hash } from '@/lib/encrypt';
+// Better Auth's scrypt hasher, the same one sign-up uses
+import { hashPassword } from 'better-auth/crypto';
 import { describeTarget, getSeedBlockReason } from './guard';
 
 async function main() {
@@ -28,19 +28,17 @@ async function main() {
     await prisma.product.createMany({ data: sampleData.products });
 
     for (const { password, ...user } of sampleData.users) {
-      const passwordHash = await hash(password);
-
-      // User.password is still what Auth.js signs in with; the credential
-      // Account row is where Better Auth looks (accountId = user id).
+      // Seeded users skip email verification. The password lives on the
+      // credential Account row (accountId = user id), as Better Auth expects.
       const created = await prisma.user.create({
-        data: { ...user, password: passwordHash },
+        data: { ...user, emailVerified: true },
       });
       await prisma.account.create({
         data: {
           accountId: created.id,
           providerId: 'credential',
           userId: created.id,
-          password: passwordHash,
+          password: await hashPassword(password),
         },
       });
     }

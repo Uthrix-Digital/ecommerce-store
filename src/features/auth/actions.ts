@@ -1,80 +1,186 @@
 'use server';
 
-import { signInFormSchema, signUpFormSchema } from '@/features/auth/schemas';
-import { signIn, signOut } from '@/lib/auth';
-import { isRedirectError } from 'next/dist/client/components/redirect-error';
-import { hash } from '@/lib/encrypt';
-import { prisma } from '@/lib/db/prisma';
-import { formatError } from '@/lib/utils';
-import { getMyCart } from '@/features/cart/queries';
+import { cookies, headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { isAPIError } from 'better-auth/api';
+import {
+  forgotPasswordSchema,
+  resetPasswordSchema,
+  signInFormSchema,
+  signUpFormSchema,
+} from '@/features/auth/schemas';
+import { auth, isGoogleEnabled } from '@/lib/auth';
+import { formatError, safeRedirectPath } from '@/lib/utils';
 
-// Sign in the user with credentials
+type FormState = { success: boolean; message: string };
+
+// Messages for the Better Auth error codes these forms can hit
+const AUTH_ERROR_MESSAGES: Record<string, string> = {
+  INVALID_EMAIL_OR_PASSWORD: 'Invalid email or password',
+  EMAIL_NOT_VERIFIED:
+    'Please verify your email first. We sent you a new verification link.',
+  PASSWORD_TOO_SHORT: 'Password must be at least 8 characters',
+  PASSWORD_TOO_LONG: 'Password must be at most 128 characters',
+  INVALID_TOKEN:
+    'This reset link is invalid or has expired. Please request a new one.',
+};
+
+function authErrorMessage(error: unknown) {
+  if (isAPIError(error)) {
+    const code = error.body?.code;
+    if (code && AUTH_ERROR_MESSAGES[code]) return AUTH_ERROR_MESSAGES[code];
+    if (error.status === 'TOO_MANY_REQUESTS') {
+      return 'Too many attempts. Please wait a minute and try again.';
+    }
+    return error.body?.message ?? 'Something went wrong. Please try again.';
+  }
+  return formatError(error);
+}
+
+// Where an email verification link lands: a page that reports the result
+// and then continues to where the user was going.
+function verifyEmailCallback(callbackUrl: string) {
+  return `/verify-email?callbackUrl=${encodeURIComponent(callbackUrl)}`;
+}
+
+function formCallbackUrl(formData: FormData) {
+  return safeRedirectPath(formData.get('callbackUrl') as string | null);
+}
+
+// Sign in with email and password
 export async function signInWithCredentials(
   prevState: unknown,
   formData: FormData
-) {
+): Promise<FormState> {
+  const callbackUrl = formCallbackUrl(formData);
+
   try {
-    const user = signInFormSchema.parse({
+    const { email, password } = signInFormSchema.parse({
       email: formData.get('email'),
       password: formData.get('password'),
     });
 
-    await signIn('credentials', user);
-
-    return { success: true, message: 'Signed in successfully' };
+    await auth.api.signInEmail({
+      // Used for the verification link Better Auth resends to unverified users
+      body: { email, password, callbackURL: verifyEmailCallback(callbackUrl) },
+      headers: await headers(),
+    });
   } catch (error) {
-    if (isRedirectError(error)) {
-      throw error;
-    }
-    return { success: false, message: 'Invalid email or password' };
+    return { success: false, message: authErrorMessage(error) };
   }
+
+  redirect(callbackUrl);
 }
 
-// Sign user out
-export async function signOutUser() {
-  // get current users cart and delete it so it does not persist to next user
-  const currentCart = await getMyCart();
-
-  if (currentCart?.id) {
-    await prisma.cart.delete({ where: { id: currentCart.id } });
-  } else {
-    console.warn('No cart found for deletion.');
-  }
-  await signOut();
-}
-
-// Sign up user
-export async function signUpUser(prevState: unknown, formData: FormData) {
+// Create an account. The user signs in by clicking the verification link.
+export async function signUpUser(
+  prevState: unknown,
+  formData: FormData
+): Promise<FormState> {
   try {
-    const user = signUpFormSchema.parse({
+    const { name, email, password } = signUpFormSchema.parse({
       name: formData.get('name'),
       email: formData.get('email'),
       password: formData.get('password'),
       confirmPassword: formData.get('confirmPassword'),
     });
 
-    const plainPassword = user.password;
-
-    user.password = await hash(user.password);
-
-    await prisma.user.create({
-      data: {
-        name: user.name,
-        email: user.email,
-        password: user.password,
+    // For an email that already has an account Better Auth returns the same
+    // response without creating anything, so this can't reveal who is
+    // registered.
+    await auth.api.signUpEmail({
+      body: {
+        name,
+        email,
+        password,
+        callbackURL: verifyEmailCallback(formCallbackUrl(formData)),
       },
+      headers: await headers(),
     });
 
-    await signIn('credentials', {
-      email: user.email,
-      password: plainPassword,
-    });
-
-    return { success: true, message: 'User registered successfully' };
+    return {
+      success: true,
+      message: `We sent a verification link to ${email}. Open it to finish creating your account.`,
+    };
   } catch (error) {
-    if (isRedirectError(error)) {
-      throw error;
-    }
-    return { success: false, message: formatError(error) };
+    return { success: false, message: authErrorMessage(error) };
   }
+}
+
+// Start Google sign-in: redirects to Google, which returns to
+// /api/auth/callback/google
+export async function signInWithGoogle(formData: FormData) {
+  if (!isGoogleEnabled) redirect('/sign-in');
+
+  const { url } = await auth.api.signInSocial({
+    body: {
+      provider: 'google',
+      callbackURL: formCallbackUrl(formData),
+      errorCallbackURL: '/sign-in?error=google',
+      disableRedirect: true,
+    },
+    headers: await headers(),
+  });
+
+  if (!url) redirect('/sign-in?error=google');
+  redirect(url);
+}
+
+// Sign the user out
+export async function signOutUser() {
+  await auth.api.signOut({ headers: await headers() });
+
+  // The user's cart stays theirs. Give this browser a fresh guest cart id so
+  // the next visitor doesn't see it.
+  (await cookies()).set('sessionCartId', crypto.randomUUID());
+
+  redirect('/');
+}
+
+// Email a password reset link. The reply is the same whether or not the
+// email has an account.
+export async function requestPasswordReset(
+  prevState: unknown,
+  formData: FormData
+): Promise<FormState> {
+  try {
+    const { email } = forgotPasswordSchema.parse({
+      email: formData.get('email'),
+    });
+
+    await auth.api.requestPasswordReset({
+      body: { email, redirectTo: '/reset-password' },
+      headers: await headers(),
+    });
+
+    return {
+      success: true,
+      message: `If ${email} has an account, we sent it a link to reset the password. The link expires in 1 hour.`,
+    };
+  } catch (error) {
+    return { success: false, message: authErrorMessage(error) };
+  }
+}
+
+// Set a new password from a reset link. Signs out every session.
+export async function resetPassword(
+  prevState: unknown,
+  formData: FormData
+): Promise<FormState> {
+  try {
+    const { token, password } = resetPasswordSchema.parse({
+      token: formData.get('token'),
+      password: formData.get('password'),
+      confirmPassword: formData.get('confirmPassword'),
+    });
+
+    await auth.api.resetPassword({
+      body: { newPassword: password, token },
+      headers: await headers(),
+    });
+  } catch (error) {
+    return { success: false, message: authErrorMessage(error) };
+  }
+
+  redirect('/sign-in?reset=success');
 }

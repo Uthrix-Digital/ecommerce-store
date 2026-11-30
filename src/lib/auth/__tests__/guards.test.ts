@@ -1,12 +1,16 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
-// The guards' dependencies are mocked: next-auth (ESM, needs env), Prisma
-// (needs a database) and next/navigation, whose redirect()/notFound() throw
-// in Next too. Here they throw a recognizable error instead.
+// The guards' dependencies are mocked: Better Auth (ESM, needs env and a
+// database), Prisma, next/headers (needs a request) and next/navigation,
+// whose redirect()/notFound() throw in Next too. Here they throw a
+// recognizable error instead.
 jest.mock('server-only', () => ({}));
 
 const mockAuth = jest.fn<() => Promise<unknown>>();
-jest.mock('@/lib/auth', () => ({ auth: () => mockAuth() }));
+jest.mock('@/lib/auth', () => ({
+  auth: { api: { getSession: () => mockAuth() } },
+}));
+jest.mock('next/headers', () => ({ headers: async () => new Headers() }));
 
 const mockFindUnique = jest.fn<() => Promise<unknown>>();
 jest.mock('@/lib/db/prisma', () => ({

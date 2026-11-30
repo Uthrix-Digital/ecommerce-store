@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { auth } from '@/lib/auth';
+import { getSession } from '@/lib/auth/guards';
 import { signOutUser } from '@/features/auth/actions';
 import { Button } from '@/components/ui/button';
 import {
@@ -12,7 +12,7 @@ import {
 import { UserIcon } from 'lucide-react';
 
 const UserButton = async () => {
-  const session = await auth();
+  const session = await getSession();
 
   if (!session) {
     return (

@@ -14,10 +14,10 @@ import {
   SheetTrigger,
 } from '@/components/ui/sheet';
 import UserButton from '@/features/auth/components/user-button';
-import { auth } from '@/lib/auth';
+import { getSession } from '@/lib/auth/guards';
 
 const Menu = async () => {
-  const session = await auth();
+  const session = await getSession();
 
   return (
     <div className='flex items-center gap-2 md:gap-4'>

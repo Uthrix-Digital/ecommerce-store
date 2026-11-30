@@ -10,6 +10,16 @@ import { useFormStatus } from 'react-dom';
 import { signInWithCredentials } from '@/features/auth/actions';
 import { useSearchParams } from 'next/navigation';
 
+const SignInButton = () => {
+  const { pending } = useFormStatus();
+
+  return (
+    <Button disabled={pending} className='w-full' variant='default'>
+      {pending ? 'Signing In...' : 'Sign In'}
+    </Button>
+  );
+};
+
 const CredentialsSignInForm = () => {
   const [data, action] = useActionState(signInWithCredentials, {
     success: false,
@@ -18,16 +28,6 @@ const CredentialsSignInForm = () => {
 
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get('callbackUrl') || '/';
-
-  const SignInButton = () => {
-    const { pending } = useFormStatus();
-
-    return (
-      <Button disabled={pending} className='w-full' variant='default'>
-        {pending ? 'Signing In...' : 'Sign In'}
-      </Button>
-    );
-  };
 
   return (
     <form action={action}>
@@ -45,13 +45,18 @@ const CredentialsSignInForm = () => {
           />
         </div>
         <div>
-          <Label htmlFor='password'>Password</Label>
+          <div className='flex-between'>
+            <Label htmlFor='password'>Password</Label>
+            <Link href='/forgot-password' className='text-sm link'>
+              Forgot password?
+            </Link>
+          </div>
           <Input
             id='password'
             name='password'
             type='password'
             required
-            autoComplete='password'
+            autoComplete='current-password'
             defaultValue={signInDefaultValues.password}
           />
         </div>
@@ -59,13 +64,16 @@ const CredentialsSignInForm = () => {
           <SignInButton />
         </div>
 
-        {data && !data.success && (
+        {data && !data.success && data.message && (
           <div className='text-center text-destructive'>{data.message}</div>
         )}
 
         <div className='text-sm text-center text-muted-foreground'>
           Don&apos;t have an account?{' '}
-          <Link href='/sign-up' target='_self' className='link'>
+          <Link
+            href={`/sign-up?callbackUrl=${encodeURIComponent(callbackUrl)}`}
+            className='link'
+          >
             Sign Up
           </Link>
         </div>

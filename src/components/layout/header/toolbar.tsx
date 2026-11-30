@@ -1,9 +1,9 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { auth } from '@/lib/auth';
+import { getSession } from '@/lib/auth/guards';
 
 const Toolbar = async () => {
-  const session = await auth();
+  const session = await getSession();
 
   return (
     <div className='relative h-[51px] w-full text-[#f7f7f6]'>

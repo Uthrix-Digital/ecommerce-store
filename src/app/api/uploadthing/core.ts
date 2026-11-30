@@ -1,6 +1,6 @@
 import { createUploadthing, type FileRouter } from 'uploadthing/next';
 import { UploadThingError } from 'uploadthing/server';
-import { auth } from '@/lib/auth';
+import { getSession } from '@/lib/auth/guards';
 
 const f = createUploadthing();
 
@@ -10,7 +10,7 @@ export const ourFileRouter = {
   })
     .middleware(async () => {
       // Uploads are product images, so only admins may upload
-      const session = await auth();
+      const session = await getSession();
       if (!session?.user?.id || session.user.role !== 'admin') {
         throw new UploadThingError('Unauthorized');
       }

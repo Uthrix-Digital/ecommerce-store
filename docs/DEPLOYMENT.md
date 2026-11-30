@@ -126,15 +126,18 @@ hand, because it can overwrite them. Turn off its per-preview branches (see One-
 
 These must also have **different values** in Production and Preview:
 
-- `NEXTAUTH_SECRET`, `ENCRYPTION_KEY`. Never change `ENCRYPTION_KEY` in production: it invalidates every password.
-- `NEXTAUTH_URL`, `NEXTAUTH_URL_INTERNAL`, `NEXT_PUBLIC_SERVER_URL`
+- `BETTER_AUTH_SECRET` (generate with `openssl rand -base64 32`).
+- `BETTER_AUTH_URL`, `NEXT_PUBLIC_SERVER_URL`: the environment's public origin (the `dev.` domain for Preview).
+- `ENCRYPTION_KEY`: only verifies passwords from before the Better Auth switch. Never change it while those remain.
+- `RESEND_API_KEY`, `SENDER_EMAIL`: sign-up needs email verification, so without these nobody can finish signing up. The sender's domain must be verified in Resend.
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (optional; Google sign-in is hidden without them). Use a separate OAuth client per environment. Authorized redirect URI: `<origin>/api/auth/callback/google`. Per-branch preview URLs change on every deploy, so Google sign-in works on the `dev.` domain and production only.
 - `UPLOADTHING_*` (one app per environment)
 
 The app no longer reads any `STRIPE_*`, `PAYPAL_*`, `PAYMENT_METHODS` or `DEFAULT_PAYMENT_METHOD`
 variables. The store accepts cash on delivery only, and the payment methods list is fixed in
 `src/config/constants.ts`.
 
-Both environments need `AUTH_TRUST_HOST=true`.
+`NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `NEXTAUTH_URL_INTERNAL` and `AUTH_TRUST_HOST` are no longer needed once `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` are set.
 
 ## One-time setup (dashboards)
 

@@ -1,6 +1,6 @@
 # Auth migration plan: Auth.js v5 → Better Auth
 
-Status (2026-11-30): Phase 0 and Phase 1 done. Phase 2 (cutover) is next.
+Status (2026-12-01): Phases 0–2 done; the app runs on Better Auth. Phase 3 (clean-up) remains.
 
 The store is not live yet, so the schema was changed in place (no
 expand/contract dance for the auth tables).
@@ -179,7 +179,25 @@ Decisions:
 - `User.password` stays until the cutover because Auth.js still signs in
   with it.
 
-### Phase 2 — Cut over (one PR)
+### Phase 2 — Cut over (done 2026-12-01)
+
+Implemented as planned, with these differences:
+
+- **No cookie cache.** Sessions are read from the database on every request
+  (cached per request by `getSession()`), so bans, sign-outs and role changes
+  apply immediately and `requireAdmin()` needs no `fresh` option. Role changes
+  keep using a plain Prisma update; no session revocation is needed.
+- **Google sign-in is a server action** (`auth.api.signInSocial` with
+  `disableRedirect`, then `redirect(url)`), so there is no client auth library.
+  It is hidden when the Google env vars are missing.
+- **The cart-merge hook keys on `ctx.context.newSession`**, not on paths, so it
+  covers email sign-in, the Google callback and auto sign-in after
+  verification alike.
+- **`secret` / `baseURL` fall back** to `NEXTAUTH_SECRET` /
+  `NEXT_PUBLIC_SERVER_URL` so existing environments keep working until the new
+  variables are set. Vercel deployment URLs are trusted origins.
+- In `next dev` the auth email links are printed to the server console.
+- Cutover migration: `20261201120000_better_auth_cutover`.
 
 **Passwords** (`src/lib/auth/password.ts`):
 
