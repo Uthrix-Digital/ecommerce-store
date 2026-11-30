@@ -103,8 +103,21 @@ const Footer = () => {
           </ul>
         </div>
       </div>
-      <div className='absolute inset-x-0 bottom-0 pb-4 text-center text-sm text-brand-ink2'>
-        &copy; {currentYear} {APP_NAME}. All Rights Reserved
+      <div className='absolute inset-x-0 bottom-0 flex flex-col items-center gap-1.5 pb-4 text-center text-sm text-brand-ink2 sm:flex-row sm:justify-center sm:gap-4'>
+        <span>
+          &copy; {currentYear} {APP_NAME}. All Rights Reserved
+        </span>
+        <nav aria-label='Legal' className='flex gap-4'>
+          <Link href='/privacy-policy' className='hover:text-brand-blue hover:underline'>
+            Privacy Policy
+          </Link>
+          <Link
+            href='/terms-and-conditions'
+            className='hover:text-brand-blue hover:underline'
+          >
+            Terms &amp; Conditions
+          </Link>
+        </nav>
       </div>
     </footer>
   );
