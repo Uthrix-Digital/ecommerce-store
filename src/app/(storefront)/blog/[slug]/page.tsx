@@ -1,0 +1,102 @@
+import Image from 'next/image';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowLeft, CalendarDays } from 'lucide-react';
+import Breadcrumbs from '@/components/shared/breadcrumbs';
+import BlogSidebar from '@/features/blog/components/blog-sidebar';
+import {
+  formatPostDate,
+  getAllPostSlugs,
+  getPostBySlug,
+} from '@/features/blog/posts';
+
+export function generateStaticParams() {
+  return getAllPostSlugs().map((slug) => ({ slug }));
+}
+
+export async function generateMetadata(props: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await props.params;
+  const post = getPostBySlug(slug);
+  return post
+    ? { title: post.title, description: post.excerpt }
+    : { title: 'Post not found' };
+}
+
+const BlogPostPage = async (props: { params: Promise<{ slug: string }> }) => {
+  const { slug } = await props.params;
+  const post = getPostBySlug(slug);
+  if (!post) notFound();
+
+  return (
+    <>
+      <Breadcrumbs
+        items={[
+          { label: 'Home', href: '/' },
+          { label: 'News', href: '/blog' },
+          { label: post.title },
+        ]}
+      />
+      <div className='wrapper flex flex-col-reverse gap-10 !pb-20 !pt-8 lg:flex-row lg:gap-8'>
+        <div className='lg:w-[245px] lg:shrink-0 lg:pt-[78px]'>
+          <BlogSidebar />
+        </div>
+
+        <article className='flex min-w-0 flex-1 flex-col gap-6'>
+          <Link
+            href='/blog'
+            className='flex w-fit items-center gap-1.5 text-sm font-semibold text-brand-blue hover:underline'
+          >
+            <ArrowLeft className='size-4' /> All posts
+          </Link>
+          <h1 className='section-title'>{post.title}</h1>
+          <div className='flex flex-wrap items-center gap-3'>
+            <time
+              dateTime={post.date}
+              className='flex items-center gap-2 rounded-md border border-brand-line px-2.5 py-1.5 text-xs text-brand-ink2'
+            >
+              <CalendarDays className='size-4 text-brand-blue' />
+              {formatPostDate(post.date)}
+            </time>
+            <Link
+              href={`/blog?category=${encodeURIComponent(post.category)}`}
+              className='rounded-md bg-brand-pink px-2.5 py-1.5 text-xs font-semibold text-brand-ink2 hover:text-brand-blue'
+            >
+              {post.category}
+            </Link>
+          </div>
+          <div className='relative aspect-[594/320] overflow-hidden rounded-[10px]'>
+            <Image
+              src={post.image}
+              alt={post.title}
+              fill
+              priority
+              sizes='(min-width: 1024px) 760px, 100vw'
+              className='object-cover'
+            />
+          </div>
+          <div className='flex max-w-[680px] flex-col gap-4 text-base leading-[1.7] text-brand-ink2'>
+            {post.body.map((paragraph, i) => (
+              <p key={i}>{paragraph}</p>
+            ))}
+          </div>
+          <ul className='flex flex-wrap gap-2 border-t border-brand-line pt-6'>
+            {post.tags.map((t) => (
+              <li key={t}>
+                <Link
+                  href={`/blog?tag=${encodeURIComponent(t)}`}
+                  className='block rounded-md border border-brand-line px-3 py-1.5 text-xs text-brand-ink2 hover:border-brand-blue hover:text-brand-blue'
+                >
+                  {t}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </article>
+      </div>
+    </>
+  );
+};
+
+export default BlogPostPage;

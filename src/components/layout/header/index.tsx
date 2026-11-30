@@ -22,13 +22,13 @@ const Header = () => {
             className='h-[42px] w-auto md:h-[53px]'
           />
         </Link>
-        <div className='hidden items-center gap-8 xl:flex'>
+        <div className='hidden items-center gap-6 xl:flex'>
           <Suspense>
-            <NavLinks className='flex items-center gap-8' />
+            <NavLinks className='flex items-center gap-6' />
           </Suspense>
           <CategoryDrawer
             trigger={
-              <button className='py-2.5 text-base font-bold text-foreground transition-colors hover:text-brand-blue'>
+              <button className='whitespace-nowrap py-2.5 text-base font-bold text-foreground transition-colors hover:text-brand-blue'>
                 Categories
               </button>
             }

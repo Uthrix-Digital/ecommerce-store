@@ -9,6 +9,7 @@ export const NAV_LINKS = [
   { title: 'Shop', href: '/search' },
   { title: 'New Arrivals', href: '/search?sort=newest' },
   { title: 'Top Rated', href: '/search?sort=rating' },
+  { title: 'Blog', href: '/blog' },
 ];
 
 const NavLinks = ({ className }: { className?: string }) => {
@@ -24,7 +25,7 @@ const NavLinks = ({ className }: { className?: string }) => {
           key={link.href}
           href={link.href}
           className={cn(
-            'py-2.5 text-base font-bold text-foreground transition-colors hover:text-brand-blue',
+            'whitespace-nowrap py-2.5 text-base font-bold text-foreground transition-colors hover:text-brand-blue',
             current === link.href && 'text-brand-blue'
           )}
         >
