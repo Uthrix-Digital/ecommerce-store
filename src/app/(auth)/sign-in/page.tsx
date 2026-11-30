@@ -12,6 +12,7 @@ import { APP_NAME } from '@/config';
 import CredentialsSignInForm from '@/features/auth/components/credentials-signin-form';
 import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
+import { safeRedirectPath } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: 'Sign In',
@@ -27,7 +28,7 @@ const SignInPage = async (props: {
   const session = await auth();
 
   if (session) {
-    return redirect(callbackUrl || '/');
+    return redirect(safeRedirectPath(callbackUrl));
   }
 
   return (

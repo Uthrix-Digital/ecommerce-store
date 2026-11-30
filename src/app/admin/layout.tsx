@@ -4,12 +4,17 @@ import Link from 'next/link';
 import Menu from '@/components/layout/header/menu';
 import MainNav from './main-nav';
 import AdminSearch from '@/components/layout/admin-search';
+import { requireAdmin } from '@/lib/auth/guards';
 
-export default function AdminLayout({
+export default async function AdminLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Backstop only: layouts don't re-run on client navigation, so every admin
+  // page and action still calls requireAdmin() itself.
+  await requireAdmin();
+
   return (
     <>
       <div className='flex flex-col'>

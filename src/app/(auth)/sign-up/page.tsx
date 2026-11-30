@@ -11,6 +11,7 @@ import Image from 'next/image';
 import { APP_NAME } from '@/config';
 import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
+import { safeRedirectPath } from '@/lib/utils';
 import SignUpForm from '@/features/auth/components/sign-up-form';
 
 export const metadata: Metadata = {
@@ -27,7 +28,7 @@ const SignUpPage = async (props: {
   const session = await auth();
 
   if (session) {
-    return redirect(callbackUrl || '/');
+    return redirect(safeRedirectPath(callbackUrl));
   }
 
   return (

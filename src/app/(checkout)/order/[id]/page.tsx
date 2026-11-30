@@ -1,9 +1,9 @@
 import { Metadata } from 'next';
 import { getOrderById } from '@/features/orders/queries';
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import OrderDetailsTable from '@/features/orders/components/order-details-table';
 import { ShippingAddress } from '@/features/checkout/types';
-import { auth } from '@/lib/auth';
+import { requireOrderAccess } from '@/lib/auth/guards';
 import CheckoutShell from '@/features/checkout/components/checkout-shell';
 import { formatId } from '@/lib/utils';
 
@@ -18,15 +18,11 @@ const OrderDetailsPage = async (props: {
 }) => {
   const { id } = await props.params;
 
+  // Only the order's owner or an admin gets past this
+  const { isAdmin } = await requireOrderAccess(id);
+
   const order = await getOrderById(id);
   if (!order) notFound();
-
-  const session = await auth();
-
-  // Redirect the user if they don't own the order
-  if (order.userId !== session?.user.id && session?.user.role !== 'admin') {
-    return redirect('/unauthorized');
-  }
 
   // paymentResult only holds data from removed online payment providers on
   // older orders; keep it out of the client component.
@@ -47,7 +43,7 @@ const OrderDetailsPage = async (props: {
           ...orderDetails,
           shippingAddress: order.shippingAddress as ShippingAddress,
         }}
-        isAdmin={session?.user?.role === 'admin' || false}
+        isAdmin={isAdmin}
       />
     </CheckoutShell>
   );

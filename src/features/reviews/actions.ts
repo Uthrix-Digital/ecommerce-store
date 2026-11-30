@@ -3,7 +3,7 @@
 import { z } from 'zod';
 import { insertReviewSchema } from '@/features/reviews/schemas';
 import { formatError } from '@/lib/utils';
-import { auth } from '@/lib/auth';
+import { getSession, requireUser } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db/prisma';
 import { revalidatePath } from 'next/cache';
 
@@ -11,15 +11,12 @@ import { revalidatePath } from 'next/cache';
 export async function createUpdateReview(
   data: z.infer<typeof insertReviewSchema>
 ) {
-  try {
-    const session = await auth();
-    if (!session) throw new Error('User is not authenticated');
+  const { userId } = await requireUser();
 
-    // Validate and store the review
-    const review = insertReviewSchema.parse({
-      ...data,
-      userId: session?.user?.id,
-    });
+  try {
+    // Validate and store the review. userId always comes from the session,
+    // never from the client.
+    const review = insertReviewSchema.parse({ ...data, userId });
 
     // Get product that is being reviewed
     const product = await prisma.product.findFirst({
@@ -111,14 +108,13 @@ export async function getReviewByProductId({
 }: {
   productId: string;
 }) {
-  const session = await auth();
+  const session = await getSession();
+  const userId = session?.user?.id;
 
-  if (!session) throw new Error('User is not authenticated');
+  // Signed-out visitors simply have no review yet
+  if (!userId) return null;
 
   return await prisma.review.findFirst({
-    where: {
-      productId,
-      userId: session?.user?.id,
-    },
+    where: { productId, userId },
   });
 }

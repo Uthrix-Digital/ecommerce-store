@@ -9,9 +9,12 @@ export const ourFileRouter = {
     image: { maxFileSize: '4MB' },
   })
     .middleware(async () => {
+      // Uploads are product images, so only admins may upload
       const session = await auth();
-      if (!session) throw new UploadThingError('Unauthorized');
-      return { userId: session?.user?.id };
+      if (!session?.user?.id || session.user.role !== 'admin') {
+        throw new UploadThingError('Unauthorized');
+      }
+      return { userId: session.user.id };
     })
     .onUploadComplete(async ({ metadata }) => {
       return { uploadedBy: metadata.userId };

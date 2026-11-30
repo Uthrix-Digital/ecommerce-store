@@ -1,0 +1,114 @@
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+
+// The guards' dependencies are mocked: next-auth (ESM, needs env), Prisma
+// (needs a database) and next/navigation, whose redirect()/notFound() throw
+// in Next too. Here they throw a recognizable error instead.
+jest.mock('server-only', () => ({}));
+
+const mockAuth = jest.fn<() => Promise<unknown>>();
+jest.mock('@/lib/auth', () => ({ auth: () => mockAuth() }));
+
+const mockFindUnique = jest.fn<() => Promise<unknown>>();
+jest.mock('@/lib/db/prisma', () => ({
+  prisma: { order: { findUnique: () => mockFindUnique() } },
+}));
+
+jest.mock('next/navigation', () => ({
+  redirect: (url: string) => {
+    throw new Error(`REDIRECT ${url}`);
+  },
+  notFound: () => {
+    throw new Error('NOT_FOUND');
+  },
+}));
+
+import {
+  requireAdmin,
+  requireOrderAccess,
+  requireUser,
+} from '@/lib/auth/guards';
+
+const userSession = { user: { id: 'user-1', role: 'user' } };
+const adminSession = { user: { id: 'admin-1', role: 'admin' } };
+
+beforeEach(() => {
+  mockAuth.mockReset();
+  mockFindUnique.mockReset();
+});
+
+describe('requireUser', () => {
+  it('redirects to sign-in when signed out', async () => {
+    mockAuth.mockResolvedValue(null);
+    await expect(requireUser()).rejects.toThrow('REDIRECT /sign-in');
+  });
+
+  it('redirects when the session has no user id', async () => {
+    mockAuth.mockResolvedValue({ user: { role: 'user' } });
+    await expect(requireUser()).rejects.toThrow('REDIRECT /sign-in');
+  });
+
+  it('returns the user id from the session', async () => {
+    mockAuth.mockResolvedValue(userSession);
+    await expect(requireUser()).resolves.toMatchObject({ userId: 'user-1' });
+  });
+});
+
+describe('requireAdmin', () => {
+  it('redirects to sign-in when signed out', async () => {
+    mockAuth.mockResolvedValue(null);
+    await expect(requireAdmin()).rejects.toThrow('REDIRECT /sign-in');
+  });
+
+  it('redirects non-admins to /unauthorized', async () => {
+    mockAuth.mockResolvedValue(userSession);
+    await expect(requireAdmin()).rejects.toThrow('REDIRECT /unauthorized');
+  });
+
+  it('lets admins through', async () => {
+    mockAuth.mockResolvedValue(adminSession);
+    await expect(requireAdmin()).resolves.toMatchObject({
+      userId: 'admin-1',
+    });
+  });
+});
+
+describe('requireOrderAccess', () => {
+  it('never queries the order when signed out', async () => {
+    mockAuth.mockResolvedValue(null);
+    await expect(requireOrderAccess('order-1')).rejects.toThrow(
+      'REDIRECT /sign-in'
+    );
+    expect(mockFindUnique).not.toHaveBeenCalled();
+  });
+
+  it('404s for an unknown order', async () => {
+    mockAuth.mockResolvedValue(userSession);
+    mockFindUnique.mockResolvedValue(null);
+    await expect(requireOrderAccess('order-1')).rejects.toThrow('NOT_FOUND');
+  });
+
+  it("blocks another user's order", async () => {
+    mockAuth.mockResolvedValue(userSession);
+    mockFindUnique.mockResolvedValue({ userId: 'someone-else' });
+    await expect(requireOrderAccess('order-1')).rejects.toThrow(
+      'REDIRECT /unauthorized'
+    );
+  });
+
+  it('allows the owner', async () => {
+    mockAuth.mockResolvedValue(userSession);
+    mockFindUnique.mockResolvedValue({ userId: 'user-1' });
+    await expect(requireOrderAccess('order-1')).resolves.toMatchObject({
+      userId: 'user-1',
+      isAdmin: false,
+    });
+  });
+
+  it('allows an admin on any order', async () => {
+    mockAuth.mockResolvedValue(adminSession);
+    mockFindUnique.mockResolvedValue({ userId: 'someone-else' });
+    await expect(requireOrderAccess('order-1')).resolves.toMatchObject({
+      isAdmin: true,
+    });
+  });
+});

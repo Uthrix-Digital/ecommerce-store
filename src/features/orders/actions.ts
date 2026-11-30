@@ -2,7 +2,6 @@
 
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
 import { formatError } from '@/lib/utils';
-import { auth } from '@/lib/auth';
 import { getMyCart } from '@/features/cart/queries';
 import { getUserById } from '@/features/users/queries';
 import { insertOrderSchema } from '@/features/orders/schemas';
@@ -10,19 +9,15 @@ import { prisma } from '@/lib/db/prisma';
 import { CartItem } from '@/features/cart/types';
 import { PAYMENT_METHODS } from '@/config';
 import { revalidatePath } from 'next/cache';
-import { requireAdmin } from '@/lib/auth/guards';
+import { requireAdmin, requireUser } from '@/lib/auth/guards';
 import { updateOrderToPaid } from '@/features/orders/service';
 
 // Create order and create the order items
 export async function createOrder() {
+  const { userId } = await requireUser();
+
   try {
-    const session = await auth();
-    if (!session) throw new Error('User is not authenticated');
-
     const cart = await getMyCart();
-    const userId = session?.user?.id;
-    if (!userId) throw new Error('User not found');
-
     const user = await getUserById(userId);
 
     if (!cart || cart.items.length === 0) {

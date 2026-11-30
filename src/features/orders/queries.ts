@@ -1,11 +1,10 @@
 import 'server-only';
 
 import { convertToPlainObject } from '@/lib/utils';
-import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db/prisma';
 import { PAGE_SIZE } from '@/config';
 import { Prisma } from '@prisma/client';
-import { requireAdmin } from '@/lib/auth/guards';
+import { requireAdmin, requireUser } from '@/lib/auth/guards';
 
 // Get order by id
 export async function getOrderById(orderId: string) {
@@ -30,18 +29,17 @@ export async function getMyOrders({
   limit?: number;
   page: number;
 }) {
-  const session = await auth();
-  if (!session) throw new Error('User is not authorized');
+  const { userId } = await requireUser();
 
   const data = await prisma.order.findMany({
-    where: { userId: session?.user?.id },
+    where: { userId },
     orderBy: { createdAt: 'desc' },
     take: limit,
     skip: (page - 1) * limit,
   });
 
   const dataCount = await prisma.order.count({
-    where: { userId: session?.user?.id },
+    where: { userId },
   });
 
   return {
