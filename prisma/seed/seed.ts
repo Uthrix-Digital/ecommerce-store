@@ -22,15 +22,28 @@ async function main() {
     await prisma.product.deleteMany();
     await prisma.account.deleteMany();
     await prisma.session.deleteMany();
-    await prisma.verificationToken.deleteMany();
+    await prisma.verification.deleteMany();
     await prisma.user.deleteMany();
 
     await prisma.product.createMany({ data: sampleData.products });
-    const users = [];
-    for (const user of sampleData.users) {
-      users.push({ ...user, password: await hash(user.password) });
+
+    for (const { password, ...user } of sampleData.users) {
+      const passwordHash = await hash(password);
+
+      // User.password is still what Auth.js signs in with; the credential
+      // Account row is where Better Auth looks (accountId = user id).
+      const created = await prisma.user.create({
+        data: { ...user, password: passwordHash },
+      });
+      await prisma.account.create({
+        data: {
+          accountId: created.id,
+          providerId: 'credential',
+          userId: created.id,
+          password: passwordHash,
+        },
+      });
     }
-    await prisma.user.createMany({ data: users });
 
     console.log('Database seeded successfully!');
   } finally {

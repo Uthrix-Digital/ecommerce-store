@@ -65,7 +65,7 @@ prisma/                   schema.prisma, migrations/, seed/
 - Roles are `'admin' | 'user'`, stored as a string. The seeded admin is `admin@example.com` / `123456`.
 
 ## Data model (prisma/schema.prisma)
-- Core tables: Product, User, Account, Session, VerificationToken.
+- Core tables: Product, User, Account, Session, Verification. The auth tables use Better Auth's schema (migration in progress, see `docs/AUTH_MIGRATION_PLAN.md`); Auth.js still signs in with `User.password` until the cutover, and each password user also has a `credential` Account row.
 - Cart: `items` is a `Json[]` of CartItem, found by `sessionCartId` or `userId`.
 - Order: shippingAddress is JSON, plus paymentMethod and isPaid/isDelivered flags. `Order.paymentResult` (JSON) and `User.paymentMethod` are legacy columns kept for older PayPal/Stripe orders: the code no longer writes `paymentResult`, and it treats a saved user method that is no longer offered as unset. OrderItem has a composite PK (orderId + productId).
 - Review: creating one updates Product.rating and numReviews.

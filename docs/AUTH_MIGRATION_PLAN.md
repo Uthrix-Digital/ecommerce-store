@@ -1,6 +1,9 @@
 # Auth migration plan: Auth.js v5 → Better Auth
 
-Status: proposal (2026-11-30). Nothing here is implemented yet.
+Status (2026-11-30): Phase 0 and Phase 1 done. Phase 2 (cutover) is next.
+
+The store is not live yet, so the schema was changed in place (no
+expand/contract dance for the auth tables).
 
 ## Why
 
@@ -17,7 +20,7 @@ Three layers, each with one job:
 | Layer             | File                                  | Job                                                                                                                           | Security boundary?       |
 | ----------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
 | Proxy             | `src/proxy.ts`                        | Redirect obviously signed-out visitors from protected paths (cookie present? yes/no). Issue the guest `sessionCartId` cookie. | **No** — optimistic only |
-| Data access layer | `src/lib/auth/guards.ts`             | `getSession()` (cached per request), `requireUser()`, `requireAdmin()`, `requireOrderAccess()`                                | **Yes**                  |
+| Data access layer | `src/lib/auth/guards.ts`              | `getSession()` (cached per request), `requireUser()`, `requireAdmin()`, `requireOrderAccess()`                                | **Yes**                  |
 | Actions / queries | `features/*/actions.ts`, `queries.ts` | Call a guard first, then scope every Prisma query by the guard's `userId`                                                     | **Yes**                  |
 
 Rules that follow from this:
@@ -52,14 +55,9 @@ export const auth = betterAuth({
     password: { hash: hashPassword, verify: verifyPassword },
   },
   session: {
-    modelName: 'authSession', // see Phase 1
     expiresIn: 60 * 60 * 24 * 30, // 30 days, same as today
     updateAge: 60 * 60 * 24, // slide expiry once a day
     cookieCache: { enabled: true, maxAge: 5 * 60 },
-  },
-  account: { modelName: 'authAccount' },
-  user: {
-    fields: { emailVerified: 'isEmailVerified' }, // see Phase 1
   },
   hooks: authHooks, // guest cart merge, legacy hash upgrade
   plugins: [admin(), nextCookies()], // nextCookies must be last
@@ -104,11 +102,12 @@ server actions (the client follows the redirect). Keep calling guards
 
 ## Phases
 
-The rule from `docs/DEPLOYMENT.md` applies: a migration runs before the new
-code is live, so every schema change must also work with the code it replaces.
-That means expand → cut over → contract.
+The rule from `docs/DEPLOYMENT.md` still applies: a migration runs before the
+new code is live, so each migration must work with the code it replaces.
+Phase 1 was written so the current Auth.js code keeps working on the new
+schema.
 
-### Phase 0 — Fix authorization on the current stack (ship now)
+### Phase 0 — Fix authorization on the current stack (done)
 
 Independent of the library swap, and it shrinks the swap later because the
 swap then only changes the inside of `guards.ts`.
@@ -129,98 +128,36 @@ swap then only changes the inside of `guards.ts`.
 - [x] Unit tests for the guards (mock `auth()`), including "no session →
       redirect, never a query".
 
-### Phase 1 — Expand the schema (deploy with the old code still live)
+### Phase 1 — Move the auth tables to Better Auth's schema (done)
 
-All changes are additive, so the running Auth.js code keeps working.
+Migration `prisma/migrations/20261130180000_better_auth_schema`. The models
+were checked against `npx auth@1.7.29 generate` (Better Auth's own schema
+generator, with the admin plugin) and are applied to the Neon `development`
+branch.
 
-New models (Better Auth shape, UUID ids from the DB, mapped to new tables so
-they don't collide with the Auth.js `Session`/`Account` tables, which have
-incompatible primary keys):
+- [x] `Account` and `Session` reshaped in place to Better Auth's fields, with a
+      uuid `id` primary key (the Auth.js composite / token keys are gone).
+      Both tables were empty: Auth.js used JWT sessions and Credentials only.
+- [x] `VerificationToken` replaced by `Verification` (also empty).
+- [x] `User.emailVerified` converted from timestamp to boolean in place
+      (`USING "emailVerified" IS NOT NULL`). Admin plugin columns added:
+      `banned`, `banReason`, `banExpires`. `role` already matched.
+- [x] Every user with a password got a `credential` `Account` row
+      (`accountId` = user id, `password` = the legacy HMAC hash).
+- [x] Seed creates the credential `Account` row too.
+- [x] Dry-run in a rolled-back transaction, then applied; `prisma migrate diff`
+      shows no drift.
 
-```prisma
-model AuthSession {
-  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId         String   @db.Uuid
-  token          String   @unique
-  expiresAt      DateTime
-  ipAddress      String?
-  userAgent      String?
-  impersonatedBy String?  // admin plugin
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  @@map("auth_session")
-}
+Decisions:
 
-model AuthAccount {
-  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId                String    @db.Uuid
-  accountId             String
-  providerId            String
-  accessToken           String?
-  refreshToken          String?
-  accessTokenExpiresAt  DateTime?
-  refreshTokenExpiresAt DateTime?
-  scope                 String?
-  idToken               String?
-  password              String?
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  @@unique([providerId, accountId])
-  @@map("auth_account")
-}
-
-model Verification {
-  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  identifier String
-  value      String
-  expiresAt  DateTime
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-  @@map("auth_verification")
-}
-```
-
-New `User` columns:
-
-```prisma
-  isEmailVerified Boolean   @default(false) // BA wants boolean; old emailVerified is DateTime
-  banned          Boolean?  @default(false) // admin plugin
-  banReason       String?
-  banExpires      DateTime?
-```
-
-`User.role` (string, default `'user'`) already matches the admin plugin.
-`address` and `paymentMethod` stay as plain Prisma columns that Better Auth
-ignores.
-
-Then point Better Auth at the new models with
-`session: { modelName: 'authSession' }`, `account: { modelName: 'authAccount' }`.
-**Check before writing the migration:** run `npx auth@latest generate` against a
-scratch copy of the schema to confirm the field names and the `modelName` form
-the Prisma adapter expects, and diff it with the models above.
-
-Backfill credential accounts in the same migration (idempotent):
-
-```sql
-INSERT INTO auth_account (id, "userId", "accountId", "providerId", password, "createdAt", "updatedAt")
-SELECT gen_random_uuid(), u.id, u.id::text, 'credential', u.password, now(), now()
-FROM "User" u
-WHERE u.password IS NOT NULL
-  AND NOT EXISTS (
-    SELECT 1 FROM auth_account a
-    WHERE a."userId" = u.id AND a."providerId" = 'credential'
-  );
-```
-
-Also save it as `scripts/backfill-credential-accounts.mjs`. Users who sign up on
-the old code after this migration but before Phase 2 is live need a second run.
-
-- [ ] `npm run db:migrate -- --name better_auth_expand`
-- [ ] Rehearse on a Neon branch copied from `production`, then check the row
-      count in `auth_account` equals users with a password.
-- [ ] Deploy to `development`, then `main`. No behaviour change expected.
+- Table and model names stay as they are (`User`, `Account`, `Session`,
+  `Verification`). Better Auth's Prisma adapter addresses models by name, so
+  no `modelName` or `fields` mapping is needed. (Its generator also adds
+  `@@map("user")` etc.; that would only rename tables, so it was left out.)
+- IDs stay database-generated uuids, so Better Auth must run with
+  `advanced: { database: { generateId: false } }`.
+- `User.password` stays until the cutover because Auth.js still signs in
+  with it.
 
 ### Phase 2 — Cut over (one PR)
 
@@ -231,7 +168,7 @@ the old code after this migration but before Phase 2 is live need a second run.
   legacy HMAC format), compare with the old HMAC using
   `crypto.timingSafeEqual`; otherwise use Better Auth's scrypt verify.
 - After a successful legacy sign-in, re-hash with scrypt and update
-  `auth_account.password` (in the after-hook below). `ENCRYPTION_KEY` stays
+  `Account.password` (in the after-hook below). `ENCRYPTION_KEY` stays
   until no legacy hashes remain.
 - Confirm the export path of Better Auth's own scrypt hash/verify helpers
   (`better-auth/crypto`) before relying on it.
@@ -291,8 +228,8 @@ the old code after this migration but before Phase 2 is live need a second run.
   `adminClient()`) only if a client component still needs live session data.
 - Delete `src/types/next-auth.d.ts`; use `typeof auth.$Infer.Session`.
 
-**Seed** (`prisma/seed/seed.ts`): hash with scrypt and create a `credential`
-`AuthAccount` row per user. Keep `admin@example.com` / `123456`, or switch the
+**Seed** (`prisma/seed/seed.ts`): hash with scrypt (it already creates the
+`credential` `Account` row) and stop writing `User.password`. Keep `admin@example.com` / `123456`, or switch the
 seed password to 8+ characters and update CLAUDE.md.
 
 **Env:**
@@ -314,27 +251,23 @@ seed password to 8+ characters and update CLAUDE.md.
   - a non-admin is blocked from `/admin` and from admin actions;
   - demoting an admin locks them out;
   - users can only open their own orders.
-- [ ] Deploy, then re-run the backfill script for users who signed up between
-      Phase 1 and now.
+- [ ] Cutover migration: re-run the Phase 1 credential backfill for users
+      who signed up on Auth.js after Phase 1 (`INSERT … WHERE NOT EXISTS`),
+      then drop `User.password`.
 - [ ] Expected: everyone is signed out once, because old JWT cookies are
       ignored. Guest carts survive.
 
-**Rollback:** redeploying the old code works because Phase 1 kept every old
-column. Users who signed up after the cutover won't be able to sign in on the
-old code, since they have no `User.password`. Keep the rollback window short.
+**Rollback:** not live yet, so roll forward instead of back.
 
-### Phase 3 — Contract (a few weeks later)
+### Phase 3 — Clean up
 
-- [ ] Drop `User.password`, `User.emailVerified` (DateTime), and the old
-      `Session`, `Account` and `VerificationToken` models.
-- [ ] Optionally rename `isEmailVerified` back to `emailVerified` in a later
-      two-step change; not required.
 - [ ] Remove `next-auth`, `@auth/core`, `@auth/prisma-adapter`, and the unused
       `AUTH_*` / `NEXTAUTH_*` env vars.
-- [ ] Count legacy (64-hex) hashes left in `auth_account`. If any remain, keep
-      the legacy verifier and `ENCRYPTION_KEY`, or force a password reset (that
-      needs email reset wired up through `sendResetPassword`).
-- [ ] Update CLAUDE.md (Auth section, Gotchas) and `docs/DEPLOYMENT.md`.
+- [ ] Count legacy (64-hex) hashes left in `Account.password`. If any remain,
+      keep the legacy verifier and `ENCRYPTION_KEY`, or force a password reset
+      (that needs email reset wired up through `sendResetPassword`).
+- [ ] Update CLAUDE.md (Auth section, Data model, Gotchas) and
+      `docs/DEPLOYMENT.md`.
 
 ## Open questions
 
@@ -348,7 +281,6 @@ old code, since they have no `User.password`. Keep the rollback window short.
 
 These came from reading the docs and need a quick spike to confirm:
 
-- Prisma adapter `modelName` form for the renamed models.
 - `minPasswordLength` option name.
 - Export path for Better Auth's scrypt helpers.
 - Cookie access inside `hooks.after`.
