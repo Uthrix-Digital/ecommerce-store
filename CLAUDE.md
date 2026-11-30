@@ -71,7 +71,8 @@ prisma/                   schema.prisma, migrations/, seed/
 - All PKs are UUIDs from `gen_random_uuid()`.
 
 ## Gotchas
-- `.env` has no `ENCRYPTION_KEY` (password hashing) or `STRIPE_WEBHOOK_SECRET`. The Stripe keys are empty. Never commit `.env`.
+- `ENCRYPTION_KEY` (HMAC key for password hashing, `lib/encrypt.ts`) must be set, or every sign-in fails with NextAuth `error=Configuration`. Changing it invalidates all stored passwords. `.env` has no `STRIPE_WEBHOOK_SECRET`, and the Stripe keys are empty. Never commit `.env`.
+- `next start` (production mode) also needs `AUTH_TRUST_HOST=true`, and `NEXTAUTH_URL` must match the port being served. `next dev` trusts localhost automatically.
 - Next 16 warns that `middleware.ts` is deprecated in favor of `proxy.ts`. It still works.
 - Two lint errors predate the restructure: `hooks/use-toast.ts` (unused `actionTypes`) and `lib/email/purchase-receipt.tsx` (`require('dotenv')`).
 - `README.md` is the original course README and documents env var setup.

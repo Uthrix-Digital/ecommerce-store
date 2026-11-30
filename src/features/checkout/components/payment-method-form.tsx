@@ -15,10 +15,36 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { Button } from '@/components/ui/button';
-import { ArrowRight, Loader } from 'lucide-react';
+import { Banknote, CreditCard, Loader, Wallet } from 'lucide-react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { updateUserPaymentMethod } from '@/features/users/actions';
+import CheckoutCard from '@/features/checkout/components/checkout-card';
+import { cn } from '@/lib/utils';
+
+const METHOD_INFO: Record<
+  string,
+  {
+    label: string;
+    hint: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }
+> = {
+  PayPal: {
+    label: 'PayPal',
+    hint: 'Pay with your PayPal account after placing the order',
+    icon: Wallet,
+  },
+  Stripe: {
+    label: 'Credit card',
+    hint: 'Visa, Mastercard, Amex and more, processed by Stripe',
+    icon: CreditCard,
+  },
+  CashOnDelivery: {
+    label: 'Cash on delivery',
+    hint: 'Pay when your order arrives',
+    icon: Banknote,
+  },
+};
 
 const PaymentMethodForm = ({
   preferredPaymentMethod,
@@ -54,67 +80,86 @@ const PaymentMethodForm = ({
   };
 
   return (
-    <>
-      <div className='max-w-md mx-auto space-y-4'>
-        <h1 className='h2-bold mt-4'>Payment Method</h1>
-        <p className='text-sm text-muted-foreground'>
-          Please select a payment method
-        </p>
-        <Form {...form}>
-          <form
-            method='post'
-            className='space-y-4'
-            onSubmit={form.handleSubmit(onSubmit)}
-          >
-            <div className='flex flex-col md:flex-row gap-5'>
-              <FormField
-                control={form.control}
-                name='type'
-                render={({ field }) => (
-                  <FormItem className='space-y-3'>
-                    <FormControl>
-                      <RadioGroup
-                        onValueChange={field.onChange}
-                        className='flex flex-col space-y-2'
-                      >
-                        {PAYMENT_METHODS.map((paymentMethod) => (
-                          <FormItem
-                            key={paymentMethod}
-                            className='flex items-center space-x-3 space-y-0'
-                          >
-                            <FormControl>
-                              <RadioGroupItem
-                                value={paymentMethod}
-                                checked={field.value === paymentMethod}
-                              />
-                            </FormControl>
-                            <FormLabel className='font-normal'>
-                              {paymentMethod}
-                            </FormLabel>
-                          </FormItem>
-                        ))}
-                      </RadioGroup>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+    <CheckoutCard
+      title='Payment'
+      subtitle='All transactions are secure and encrypted.'
+    >
+      <Form {...form}>
+        <form
+          method='post'
+          className='flex flex-col gap-6'
+          onSubmit={form.handleSubmit(onSubmit)}
+        >
+          <FormField
+            control={form.control}
+            name='type'
+            render={({ field }) => (
+              <FormItem>
+                <FormControl>
+                  <RadioGroup
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    className='flex flex-col gap-3'
+                  >
+                    {PAYMENT_METHODS.map((paymentMethod) => {
+                      const info = METHOD_INFO[paymentMethod] ?? {
+                        label: paymentMethod,
+                        hint: '',
+                        icon: Wallet,
+                      };
+                      const Icon = info.icon;
+                      const selected = field.value === paymentMethod;
+                      return (
+                        <FormItem
+                          key={paymentMethod}
+                          className={cn(
+                            'flex items-center gap-3 space-y-0 rounded-[10px] border px-4 py-3.5 transition-colors',
+                            selected
+                              ? 'border-brand-blue bg-brand-blue/5'
+                              : 'border-brand-line'
+                          )}
+                        >
+                          <FormControl>
+                            <RadioGroupItem
+                              value={paymentMethod}
+                              checked={selected}
+                              className='border-brand-blue text-brand-blue'
+                            />
+                          </FormControl>
+                          <FormLabel className='flex flex-1 cursor-pointer items-center justify-between gap-3 font-normal'>
+                            <span className='flex flex-col gap-0.5'>
+                              <span className='text-base font-semibold text-brand-ink'>
+                                {info.label}
+                              </span>
+                              {info.hint && (
+                                <span className='text-xs text-brand-ink2'>
+                                  {info.hint}
+                                </span>
+                              )}
+                            </span>
+                            <Icon className='size-6 shrink-0 text-brand-blue' />
+                          </FormLabel>
+                        </FormItem>
+                      );
+                    })}
+                  </RadioGroup>
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-            <div className='flex gap-2'>
-              <Button type='submit' disabled={isPending}>
-                {isPending ? (
-                  <Loader className='w-4 h-4 animate-spin' />
-                ) : (
-                  <ArrowRight className='w-4 h-4' />
-                )}{' '}
-                Continue
-              </Button>
-            </div>
-          </form>
-        </Form>
-      </div>
-    </>
+          <button
+            type='submit'
+            disabled={isPending}
+            className='flex h-[38px] items-center justify-center gap-2 rounded-lg bg-brand-blue font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70'
+          >
+            {isPending && <Loader className='size-4 animate-spin' />}
+            Continue to review
+          </button>
+        </form>
+      </Form>
+    </CheckoutCard>
   );
 };
 

@@ -6,7 +6,7 @@ import { useTransition } from 'react';
 import { ShippingAddress } from '@/features/checkout/types';
 import { shippingAddressSchema } from '@/features/checkout/schemas';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ControllerRenderProps, useForm, SubmitHandler } from 'react-hook-form';
+import { useForm, SubmitHandler } from 'react-hook-form';
 import { z } from 'zod';
 import {
   Form,
@@ -16,26 +16,44 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { ArrowRight, Loader } from 'lucide-react';
+import { Loader } from 'lucide-react';
 import { updateUserAddress } from '@/features/users/actions';
 import { shippingAddressDefaultValues } from '@/config';
+import CheckoutCard from '@/features/checkout/components/checkout-card';
+import { cn } from '@/lib/utils';
+
+type FormValues = z.infer<typeof shippingAddressSchema>;
+
+// Field layout from the "Delivery info" design
+const FIELDS: {
+  name: 'fullName' | 'streetAddress' | 'city' | 'postalCode' | 'country';
+  label: string;
+  placeholder: string;
+  autoComplete: string;
+  half?: boolean;
+}[] = [
+  { name: 'fullName', label: 'Full name', placeholder: 'Your full name', autoComplete: 'name' },
+  { name: 'streetAddress', label: 'Street address', placeholder: 'Address', autoComplete: 'street-address' },
+  { name: 'city', label: 'Town / City', placeholder: 'City', autoComplete: 'address-level2', half: true },
+  { name: 'postalCode', label: 'ZIP code', placeholder: 'Zip code', autoComplete: 'postal-code', half: true },
+  { name: 'country', label: 'Country', placeholder: 'Country', autoComplete: 'country-name' },
+];
+
+export const checkoutInputClass =
+  'h-[38px] w-full rounded-[10px] border border-brand-line bg-white px-3 text-sm text-brand-ink placeholder:text-brand-gray focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue';
 
 const ShippingAddressForm = ({ address }: { address: ShippingAddress }) => {
   const router = useRouter();
   const { toast } = useToast();
 
-  const form = useForm<z.infer<typeof shippingAddressSchema>>({
+  const form = useForm<FormValues>({
     resolver: zodResolver(shippingAddressSchema),
     defaultValues: address || shippingAddressDefaultValues,
   });
 
   const [isPending, startTransition] = useTransition();
 
-  const onSubmit: SubmitHandler<z.infer<typeof shippingAddressSchema>> = async (
-    values
-  ) => {
+  const onSubmit: SubmitHandler<FormValues> = async (values) => {
     startTransition(async () => {
       const res = await updateUserAddress(values);
 
@@ -52,142 +70,52 @@ const ShippingAddressForm = ({ address }: { address: ShippingAddress }) => {
   };
 
   return (
-    <>
-      <div className='max-w-md mx-auto space-y-4'>
-        <h1 className='h2-bold mt-4'>Shipping Address</h1>
-        <p className='text-sm text-muted-foreground'>
-          Please enter and address to ship to
-        </p>
-        <Form {...form}>
-          <form
-            method='post'
-            className='space-y-4'
-            onSubmit={form.handleSubmit(onSubmit)}
+    <CheckoutCard title='Delivery info'>
+      <Form {...form}>
+        <form
+          method='post'
+          className='flex flex-col gap-6'
+          onSubmit={form.handleSubmit(onSubmit)}
+        >
+          <div className='grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-2'>
+            {FIELDS.map((f) => (
+              <FormField
+                key={f.name}
+                control={form.control}
+                name={f.name}
+                render={({ field }) => (
+                  <FormItem
+                    className={cn('space-y-2', !f.half && 'sm:col-span-2')}
+                  >
+                    <FormLabel className='text-base font-normal text-brand-ink'>
+                      {f.label} *
+                    </FormLabel>
+                    <FormControl>
+                      <input
+                        {...field}
+                        value={field.value ?? ''}
+                        placeholder={f.placeholder}
+                        autoComplete={f.autoComplete}
+                        className={checkoutInputClass}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            ))}
+          </div>
+          <button
+            type='submit'
+            disabled={isPending}
+            className='flex h-[38px] items-center justify-center gap-2 rounded-lg bg-brand-blue font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70'
           >
-            <div className='flex flex-col md:flex-row gap-5'>
-              <FormField
-                control={form.control}
-                name='fullName'
-                render={({
-                  field,
-                }: {
-                  field: ControllerRenderProps<
-                    z.infer<typeof shippingAddressSchema>,
-                    'fullName'
-                  >;
-                }) => (
-                  <FormItem className='w-full'>
-                    <FormLabel>Full Name</FormLabel>
-                    <FormControl>
-                      <Input placeholder='Enter full name' {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <div className='flex flex-col md:flex-row gap-5'>
-              <FormField
-                control={form.control}
-                name='streetAddress'
-                render={({
-                  field,
-                }: {
-                  field: ControllerRenderProps<
-                    z.infer<typeof shippingAddressSchema>,
-                    'streetAddress'
-                  >;
-                }) => (
-                  <FormItem className='w-full'>
-                    <FormLabel>Address</FormLabel>
-                    <FormControl>
-                      <Input placeholder='Enter address' {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <div className='flex flex-col md:flex-row gap-5'>
-              <FormField
-                control={form.control}
-                name='city'
-                render={({
-                  field,
-                }: {
-                  field: ControllerRenderProps<
-                    z.infer<typeof shippingAddressSchema>,
-                    'city'
-                  >;
-                }) => (
-                  <FormItem className='w-full'>
-                    <FormLabel>City</FormLabel>
-                    <FormControl>
-                      <Input placeholder='Enter city' {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <div className='flex flex-col md:flex-row gap-5'>
-              <FormField
-                control={form.control}
-                name='postalCode'
-                render={({
-                  field,
-                }: {
-                  field: ControllerRenderProps<
-                    z.infer<typeof shippingAddressSchema>,
-                    'postalCode'
-                  >;
-                }) => (
-                  <FormItem className='w-full'>
-                    <FormLabel>Postal Code</FormLabel>
-                    <FormControl>
-                      <Input placeholder='Enter postal code' {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <div className='flex flex-col md:flex-row gap-5'>
-              <FormField
-                control={form.control}
-                name='country'
-                render={({
-                  field,
-                }: {
-                  field: ControllerRenderProps<
-                    z.infer<typeof shippingAddressSchema>,
-                    'country'
-                  >;
-                }) => (
-                  <FormItem className='w-full'>
-                    <FormLabel>Country</FormLabel>
-                    <FormControl>
-                      <Input placeholder='Enter country' {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <div className='flex gap-2'>
-              <Button type='submit' disabled={isPending}>
-                {isPending ? (
-                  <Loader className='w-4 h-4 animate-spin' />
-                ) : (
-                  <ArrowRight className='w-4 h-4' />
-                )}{' '}
-                Continue
-              </Button>
-            </div>
-          </form>
-        </Form>
-      </div>
-    </>
+            {isPending && <Loader className='size-4 animate-spin' />}
+            Continue to payment
+          </button>
+        </form>
+      </Form>
+    </CheckoutCard>
   );
 };
 

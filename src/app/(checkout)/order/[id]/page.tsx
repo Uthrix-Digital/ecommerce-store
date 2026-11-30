@@ -5,6 +5,8 @@ import OrderDetailsTable from '@/features/orders/components/order-details-table'
 import { ShippingAddress } from '@/features/checkout/types';
 import { auth } from '@/lib/auth';
 import { getStripe } from '@/lib/payments/stripe';
+import CheckoutShell from '@/features/checkout/components/checkout-shell';
+import { formatId } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: 'Order Details',
@@ -41,15 +43,24 @@ const OrderDetailsPage = async (props: {
   }
 
   return (
-    <OrderDetailsTable
+    <CheckoutShell
+      title='Order details'
+      crumbs={[
+        { label: 'Home', href: '/' },
+        { label: 'My orders', href: '/user/orders' },
+        { label: `Order ${formatId(order.id)}` },
+      ]}
+    >
+      <OrderDetailsTable
       order={{
         ...order,
         shippingAddress: order.shippingAddress as ShippingAddress,
       }}
       stripeClientSecret={client_secret}
       paypalClientId={process.env.PAYPAL_CLIENT_ID || 'sb'}
-      isAdmin={session?.user?.role === 'admin' || false}
-    />
+        isAdmin={session?.user?.role === 'admin' || false}
+      />
+    </CheckoutShell>
   );
 };
 

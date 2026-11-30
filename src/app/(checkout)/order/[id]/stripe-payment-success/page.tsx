@@ -32,7 +32,7 @@ const SuccessPage = async (props: {
   if (!isSuccess) return redirect(`/order/${id}`);
 
   return (
-    <div className='max-w-4xl w-full mx-auto space-y-8'>
+    <div className='wrapper max-w-4xl w-full mx-auto space-y-8 !py-16'>
       <div className='flex flex-col gap-6 items-center'>
         <h1 className='h1-bold'>Thanks for your purchase</h1>
         <div>We are processing your order.</div>

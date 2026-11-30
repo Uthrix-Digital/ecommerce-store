@@ -3,33 +3,23 @@ import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { useTransition } from 'react';
 import { addItemToCart, removeItemFromCart } from '@/features/cart/actions';
-import { ArrowRight, Loader, Minus, Plus } from 'lucide-react';
+import { Loader, Minus, Plus, X } from 'lucide-react';
 import { Cart, CartItem } from '@/features/cart/types';
 import Link from 'next/link';
 import Image from 'next/image';
-import {
-  Table,
-  TableBody,
-  TableHead,
-  TableHeader,
-  TableRow,
-  TableCell,
-} from '@/components/ui/table';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { formatCurrency } from '@/lib/utils';
+import { formatCurrency, round2 } from '@/lib/utils';
 
-// NOTE: The code here has changed from the original course code so that the
-// Buttons no longer share the same state and show the loader independently from
-// other items in the cart
+// NOTE: Each button keeps its own transition so loaders show independently
+// for each item in the cart
 function AddButton({ item }: { item: CartItem }) {
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
   return (
-    <Button
+    <button
       disabled={isPending}
-      variant='outline'
       type='button'
+      aria-label={`Add one ${item.name}`}
+      className='flex w-9 items-center justify-center hover:bg-brand-blue/10 disabled:opacity-60'
       onClick={() =>
         startTransition(async () => {
           const res = await addItemToCart(item);
@@ -44,11 +34,11 @@ function AddButton({ item }: { item: CartItem }) {
       }
     >
       {isPending ? (
-        <Loader className='w-4 h-4 animate-spin' />
+        <Loader className='size-4 animate-spin' />
       ) : (
-        <Plus className='w-4 h-4' />
+        <Plus className='size-4' />
       )}
-    </Button>
+    </button>
   );
 }
 
@@ -56,10 +46,11 @@ function RemoveButton({ item }: { item: CartItem }) {
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
   return (
-    <Button
+    <button
       disabled={isPending}
-      variant='outline'
       type='button'
+      aria-label={`Remove one ${item.name}`}
+      className='flex w-9 items-center justify-center hover:bg-brand-blue/10 disabled:opacity-60'
       onClick={() =>
         startTransition(async () => {
           const res = await removeItemFromCart(item.productId);
@@ -74,92 +65,192 @@ function RemoveButton({ item }: { item: CartItem }) {
       }
     >
       {isPending ? (
-        <Loader className='w-4 h-4 animate-spin' />
+        <Loader className='size-4 animate-spin' />
       ) : (
-        <Minus className='w-4 h-4' />
+        <Minus className='size-4' />
       )}
-    </Button>
+    </button>
   );
 }
+
+// Removes the whole line by calling the existing remove action once per unit
+function DeleteButton({ item }: { item: CartItem }) {
+  const { toast } = useToast();
+  const [isPending, startTransition] = useTransition();
+  return (
+    <button
+      disabled={isPending}
+      type='button'
+      aria-label={`Remove ${item.name} from cart`}
+      className='flex size-9 items-center justify-center rounded-full text-brand-ink transition-colors hover:bg-brand-red/10 hover:text-brand-red disabled:opacity-60'
+      onClick={() =>
+        startTransition(async () => {
+          for (let i = 0; i < item.qty; i++) {
+            const res = await removeItemFromCart(item.productId);
+            if (!res.success) {
+              toast({ variant: 'destructive', description: res.message });
+              return;
+            }
+          }
+          toast({ description: `${item.name} removed from cart` });
+        })
+      }
+    >
+      {isPending ? (
+        <Loader className='size-5 animate-spin' />
+      ) : (
+        <X className='size-6' strokeWidth={1.5} />
+      )}
+    </button>
+  );
+}
+
+const QuantityStepper = ({ item }: { item: CartItem }) => (
+  <div className='flex h-[38px] w-fit items-stretch overflow-hidden rounded-lg border-2 border-brand-blue text-brand-blue'>
+    <RemoveButton item={item} />
+    <span className='flex min-w-[46px] items-center justify-center border-x-2 border-brand-blue text-sm font-semibold text-brand-ink'>
+      {item.qty}
+    </span>
+    <AddButton item={item} />
+  </div>
+);
 
 const CartTable = ({ cart }: { cart?: Cart }) => {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
-  return (
-    <>
-      <h1 className='py-4 h2-bold'>Shopping Cart</h1>
-      {!cart || cart.items.length === 0 ? (
-        <div>
-          Cart is empty. <Link href='/'>Go Shopping</Link>
-        </div>
-      ) : (
-        <div className='grid md:grid-cols-4 md:gap-5'>
-          <div className='overflow-x-auto md:col-span-3'>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Item</TableHead>
-                  <TableHead className='text-center'>Quantity</TableHead>
-                  <TableHead className='text-right'>Price</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {cart.items.map((item) => (
-                  <TableRow key={item.slug}>
-                    <TableCell>
-                      <Link
-                        href={`/product/${item.slug}`}
-                        className='flex items-center'
-                      >
-                        <Image
-                          src={item.image}
-                          alt={item.name}
-                          width={50}
-                          height={50}
-                        />
-                        <span className='px-2'>{item.name}</span>
-                      </Link>
-                    </TableCell>
-                    <TableCell className='flex-center gap-2'>
-                      <RemoveButton item={item} />
-                      <span>{item.qty}</span>
-                      <AddButton item={item} />
-                    </TableCell>
-                    <TableCell className='text-right'>${item.price}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+  if (!cart || cart.items.length === 0) {
+    return (
+      <div className='flex flex-col items-center gap-4 rounded-[20px] border border-dashed border-brand-line py-16 text-center'>
+        <p className='font-heading text-2xl font-bold'>Your cart is empty</p>
+        <p className='text-brand-gray'>
+          Find something fun for your little one.
+        </p>
+        <Link
+          href='/search'
+          className='rounded-full bg-brand-yellow px-6 py-2.5 font-bold text-brand-ink'
+        >
+          Start shopping
+        </Link>
+      </div>
+    );
+  }
 
-          <Card>
-            <CardContent className='p-4 gap-4'>
-              <div className='pb-3 text-xl'>
-                Subtotal ({cart.items.reduce((a, c) => a + c.qty, 0)}):
-                <span className='font-bold'>
-                  {formatCurrency(cart.itemsPrice)}
-                </span>
-              </div>
-              <Button
-                className='w-full'
-                disabled={isPending}
-                onClick={() =>
-                  startTransition(() => router.push('/shipping-address'))
-                }
-              >
-                {isPending ? (
-                  <Loader className='w-4 h-4 animate-spin' />
-                ) : (
-                  <ArrowRight className='w-4 h-4' />
-                )}{' '}
-                Proceed to Checkout
-              </Button>
-            </CardContent>
-          </Card>
+  const itemCount = cart.items.reduce((a, c) => a + c.qty, 0);
+
+  return (
+    <div className='flex flex-col gap-10'>
+      {/* Items */}
+      <div>
+        <div className='hidden grid-cols-[minmax(0,1fr)_120px_160px_120px_80px] items-center bg-[#ececec] px-4 py-4 text-lg font-medium text-brand-ink md:grid'>
+          <span>Product</span>
+          <span>Price</span>
+          <span>Quantity</span>
+          <span>Subtotal</span>
+          <span className='text-center'>Action</span>
         </div>
-      )}
-    </>
+        <ul>
+          {cart.items.map((item) => (
+            <li
+              key={item.slug}
+              className='grid grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 border-b border-brand-line py-6 md:grid-cols-[minmax(0,1fr)_120px_160px_120px_80px] md:gap-x-0 md:px-2 md:py-8'
+            >
+              <Link
+                href={`/product/${item.slug}`}
+                className='group row-span-3 flex items-center gap-6 md:row-span-1 md:pr-6'
+              >
+                <div className='relative size-[88px] shrink-0 overflow-hidden rounded-[10px] border border-brand-line bg-white md:size-[152px]'>
+                  <Image
+                    src={item.image}
+                    alt={item.name}
+                    fill
+                    sizes='152px'
+                    className='object-cover'
+                  />
+                </div>
+                <span className='hidden text-lg leading-[1.3] text-brand-ink group-hover:text-brand-blue md:block'>
+                  {item.name}
+                </span>
+              </Link>
+              {/* Mobile name */}
+              <Link
+                href={`/product/${item.slug}`}
+                className='font-semibold leading-tight text-brand-ink md:hidden'
+              >
+                {item.name}
+              </Link>
+              <span className='font-price text-brand-ink md:col-auto'>
+                <span className='text-sm text-brand-gray md:hidden'>Price: </span>
+                {formatCurrency(item.price)}
+              </span>
+              <div className='col-start-2 md:col-auto'>
+                <QuantityStepper item={item} />
+              </div>
+              <span className='col-start-2 font-price font-semibold text-brand-ink md:col-auto md:font-normal'>
+                <span className='text-sm font-normal text-brand-gray md:hidden'>
+                  Subtotal:{' '}
+                </span>
+                {formatCurrency(round2(Number(item.price) * item.qty))}
+              </span>
+              <div className='col-start-3 row-start-1 flex justify-center md:col-auto md:row-auto'>
+                <DeleteButton item={item} />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className='flex justify-end'>
+        <Link
+          href='/search'
+          className='flex h-10 items-center rounded-lg bg-[#ececec] px-12 text-sm font-semibold text-brand-ink transition-colors hover:bg-[#e0e0e0]'
+        >
+          Continue Shopping
+        </Link>
+      </div>
+
+      {/* Totals */}
+      <div className='flex justify-end'>
+        <section className='flex w-full max-w-[490px] flex-col gap-5 rounded-[10px] border border-brand-line px-4 py-5'>
+          <h2 className='font-heading text-xl font-bold'>Cart total</h2>
+          <dl className='flex flex-col gap-4 text-brand-ink'>
+            <div className='flex justify-between'>
+              <dt>
+                Subtotal ({itemCount} {itemCount === 1 ? 'item' : 'items'})
+              </dt>
+              <dd className='font-price'>{formatCurrency(cart.itemsPrice)}</dd>
+            </div>
+            <div className='flex justify-between'>
+              <dt>Shipping</dt>
+              <dd className='font-price'>
+                {Number(cart.shippingPrice) === 0
+                  ? 'Free'
+                  : formatCurrency(cart.shippingPrice)}
+              </dd>
+            </div>
+            <div className='flex justify-between'>
+              <dt>Tax</dt>
+              <dd className='font-price'>{formatCurrency(cart.taxPrice)}</dd>
+            </div>
+            <div className='flex justify-between border-t border-brand-line pt-4 font-semibold'>
+              <dt>Total</dt>
+              <dd className='font-price'>{formatCurrency(cart.totalPrice)}</dd>
+            </div>
+          </dl>
+          <button
+            type='button'
+            disabled={isPending}
+            onClick={() =>
+              startTransition(() => router.push('/shipping-address'))
+            }
+            className='flex h-16 items-center justify-center gap-2 rounded-lg bg-brand-yellow text-lg font-semibold text-brand-ink transition-opacity hover:opacity-90 disabled:opacity-70'
+          >
+            {isPending && <Loader className='size-5 animate-spin' />}
+            Proceed to checkout
+          </button>
+        </section>
+      </div>
+    </div>
   );
 };
 

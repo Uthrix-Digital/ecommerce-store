@@ -1,19 +1,10 @@
 'use client';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { formatCurrency, formatDateTime, formatId } from '@/lib/utils';
+import { formatDateTime, formatId } from '@/lib/utils';
 import { Order } from '@/features/orders/types';
-import Link from 'next/link';
-import Image from 'next/image';
+import CheckoutCard from '@/features/checkout/components/checkout-card';
+import OrderSummary from '@/features/checkout/components/order-summary';
+import AddressBlock from '@/features/checkout/components/address-block';
 import { useToast } from '@/hooks/use-toast';
 import { useTransition } from 'react';
 import {
@@ -28,6 +19,12 @@ import {
   deliverOrder,
 } from '@/features/orders/actions';
 import StripePayment from '@/features/orders/components/stripe-payment';
+
+const PAYMENT_LABELS: Record<string, string> = {
+  PayPal: 'PayPal',
+  Stripe: 'Credit card (Stripe)',
+  CashOnDelivery: 'Cash on delivery',
+};
 
 const OrderDetailsTable = ({
   order,
@@ -139,134 +136,84 @@ const OrderDetailsTable = ({
     );
   };
 
+  const statusPill = (ok: boolean, okText: string, noText: string) => (
+    <span
+      className={
+        ok
+          ? 'w-fit rounded-full bg-brand-green/10 px-3 py-1 text-xs font-semibold text-brand-green'
+          : 'w-fit rounded-full bg-brand-red/10 px-3 py-1 text-xs font-semibold text-brand-red'
+      }
+    >
+      {ok ? okText : noText}
+    </span>
+  );
+
   return (
-    <>
-      <h1 className='py-4 text-2xl'>Order {formatId(id)}</h1>
-      <div className='grid md:grid-cols-3 md:gap-5'>
-        <div className='col-span-2 space-4-y overlow-x-auto'>
-          <Card>
-            <CardContent className='p-4 gap-4'>
-              <h2 className='text-xl pb-4'>Payment Method</h2>
-              <p className='mb-2'>{paymentMethod}</p>
-              {isPaid ? (
-                <Badge variant='secondary'>
-                  Paid at {formatDateTime(paidAt!).dateTime}
-                </Badge>
-              ) : (
-                <Badge variant='destructive'>Not paid</Badge>
-              )}
-            </CardContent>
-          </Card>
-          <Card className='my-2'>
-            <CardContent className='p-4 gap-4'>
-              <h2 className='text-xl pb-4'>Shipping Address</h2>
-              <p>{shippingAddress.fullName}</p>
-              <p className='mb-2'>
-                {shippingAddress.streetAddress}, {shippingAddress.city}
-                {shippingAddress.postalCode}, {shippingAddress.country}
-              </p>
-              {isDelivered ? (
-                <Badge variant='secondary'>
-                  Delivered at {formatDateTime(deliveredAt!).dateTime}
-                </Badge>
-              ) : (
-                <Badge variant='destructive'>Not Delivered</Badge>
-              )}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardContent className='p-4 gap-4'>
-              <h2 className='text-xl pb-4'>Order Items</h2>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Item</TableHead>
-                    <TableHead>Quantity</TableHead>
-                    <TableHead>Price</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {orderitems.map((item) => (
-                    <TableRow key={item.slug}>
-                      <TableCell>
-                        <Link
-                          href={`/product/{item.slug}`}
-                          className='flex items-center'
-                        >
-                          <Image
-                            src={item.image}
-                            alt={item.name}
-                            width={50}
-                            height={50}
-                          />
-                          <span className='px-2'>{item.name}</span>
-                        </Link>
-                      </TableCell>
-                      <TableCell>
-                        <span className='px-2'>{item.qty}</span>
-                      </TableCell>
-                      <TableCell className='text-right'>
-                        ${item.price}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-        </div>
-        <div>
-          <Card>
-            <CardContent className='p-4 gap-4 space-y-4'>
-              <div className='flex justify-between'>
-                <div>Items</div>
-                <div>{formatCurrency(itemsPrice)}</div>
-              </div>
-              <div className='flex justify-between'>
-                <div>Tax</div>
-                <div>{formatCurrency(taxPrice)}</div>
-              </div>
-              <div className='flex justify-between'>
-                <div>Shipping</div>
-                <div>{formatCurrency(shippingPrice)}</div>
-              </div>
-              <div className='flex justify-between'>
-                <div>Total</div>
-                <div>{formatCurrency(totalPrice)}</div>
-              </div>
-
-              {/* PayPal Payment */}
-              {!isPaid && paymentMethod === 'PayPal' && (
-                <div>
-                  <PayPalScriptProvider options={{ clientId: paypalClientId }}>
-                    <PrintLoadingState />
-                    <PayPalButtons
-                      createOrder={handleCreatePayPalOrder}
-                      onApprove={handleApprovePayPalOrder}
-                    />
-                  </PayPalScriptProvider>
-                </div>
-              )}
-
-              {/* Stripe Payment */}
-              {!isPaid && paymentMethod === 'Stripe' && stripeClientSecret && (
-                <StripePayment
-                  priceInCents={Number(order.totalPrice) * 100}
-                  orderId={order.id}
-                  clientSecret={stripeClientSecret}
-                />
-              )}
-
-              {/* Cash On Delivery */}
-              {isAdmin && !isPaid && paymentMethod === 'CashOnDelivery' && (
-                <MarkAsPaidButton />
-              )}
-              {isAdmin && isPaid && !isDelivered && <MarkAsDeliveredButton />}
-            </CardContent>
-          </Card>
-        </div>
+    <div className='grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,492px)_minmax(0,400px)] lg:justify-between'>
+      <div className='flex flex-col gap-10'>
+        <CheckoutCard title='Payment'>
+          <div className='flex flex-col gap-3'>
+            <p className='font-semibold text-brand-ink'>
+              {PAYMENT_LABELS[paymentMethod] ?? paymentMethod}
+            </p>
+            {statusPill(
+              isPaid,
+              isPaid ? `Paid at ${formatDateTime(paidAt!).dateTime}` : '',
+              'Not paid'
+            )}
+          </div>
+        </CheckoutCard>
+        <CheckoutCard title='Delivery info'>
+          <div className='flex flex-col gap-3'>
+            <AddressBlock address={shippingAddress} />
+            {statusPill(
+              isDelivered,
+              isDelivered
+                ? `Delivered at ${formatDateTime(deliveredAt!).dateTime}`
+                : '',
+              'Not delivered'
+            )}
+          </div>
+        </CheckoutCard>
       </div>
-    </>
+
+      <OrderSummary
+        items={orderitems}
+        itemsPrice={itemsPrice}
+        shippingPrice={shippingPrice}
+        taxPrice={taxPrice}
+        totalPrice={totalPrice}
+        title={`Order ${formatId(id)}`}
+      >
+        {/* PayPal Payment */}
+        {!isPaid && paymentMethod === 'PayPal' && (
+          <div>
+            <PayPalScriptProvider options={{ clientId: paypalClientId }}>
+              <PrintLoadingState />
+              <PayPalButtons
+                createOrder={handleCreatePayPalOrder}
+                onApprove={handleApprovePayPalOrder}
+              />
+            </PayPalScriptProvider>
+          </div>
+        )}
+
+        {/* Stripe Payment */}
+        {!isPaid && paymentMethod === 'Stripe' && stripeClientSecret && (
+          <StripePayment
+            priceInCents={Number(order.totalPrice) * 100}
+            orderId={order.id}
+            clientSecret={stripeClientSecret}
+          />
+        )}
+
+        {/* Cash On Delivery */}
+        {isAdmin && !isPaid && paymentMethod === 'CashOnDelivery' && (
+          <MarkAsPaidButton />
+        )}
+        {isAdmin && isPaid && !isDelivered && <MarkAsDeliveredButton />}
+      </OrderSummary>
+    </div>
   );
 };
 

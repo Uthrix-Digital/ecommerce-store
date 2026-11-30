@@ -14,7 +14,7 @@ const comfortaa = Comfortaa({
 // Headings use Chalkboard SE where installed (macOS); Comic Neue elsewhere
 const comicNeue = Comic_Neue({
   subsets: ['latin'],
-  weight: ['700'],
+  weight: ['400', '700'],
   variable: '--font-comic-neue',
 });
 

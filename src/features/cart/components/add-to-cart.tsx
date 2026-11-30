@@ -1,7 +1,7 @@
 'use client';
-import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Plus, Minus, Loader } from 'lucide-react';
+import { Plus, Minus, Loader, ShoppingCart } from 'lucide-react';
 import { Cart, CartItem } from '@/features/cart/types';
 import { useToast } from '@/hooks/use-toast';
 import { ToastAction } from '@/components/ui/toast';
@@ -60,33 +60,57 @@ const AddToCart = ({ cart, item }: { cart?: Cart; item: CartItem }) => {
   const existItem =
     cart && cart.items.find((x) => x.productId === item.productId);
 
+  // In the cart: quantity stepper (− qty +) from the design
   return existItem ? (
-    <div>
-      <Button type='button' variant='outline' onClick={handleRemoveFromCart}>
-        {isPending ? (
-          <Loader className='w-4 h-4 animate-spin' />
-        ) : (
-          <Minus className='w-4 h-4' />
-        )}
-      </Button>
-      <span className='px-2'>{existItem.qty}</span>
-      <Button type='button' variant='outline' onClick={handleAddToCart}>
-        {isPending ? (
-          <Loader className='w-4 h-4 animate-spin' />
-        ) : (
-          <Plus className='w-4 h-4' />
-        )}
-      </Button>
+    <div className='flex flex-wrap items-center gap-3'>
+      <div className='flex h-[34px] items-stretch overflow-hidden rounded-lg border-2 border-brand-blue text-brand-blue'>
+        <button
+          type='button'
+          aria-label='Remove one'
+          onClick={handleRemoveFromCart}
+          disabled={isPending}
+          className='flex w-[34px] items-center justify-center hover:bg-brand-blue/10 disabled:opacity-60'
+        >
+          <Minus className='size-4' />
+        </button>
+        <span className='flex min-w-[54px] items-center justify-center border-x-2 border-brand-blue font-semibold text-brand-ink'>
+          {isPending ? (
+            <Loader className='size-4 animate-spin text-brand-blue' />
+          ) : (
+            existItem.qty
+          )}
+        </span>
+        <button
+          type='button'
+          aria-label='Add one more'
+          onClick={handleAddToCart}
+          disabled={isPending}
+          className='flex w-[34px] items-center justify-center hover:bg-brand-blue/10 disabled:opacity-60'
+        >
+          <Plus className='size-4' />
+        </button>
+      </div>
+      <Link
+        href='/cart'
+        className='text-sm font-semibold text-brand-blue hover:underline'
+      >
+        View cart
+      </Link>
     </div>
   ) : (
-    <Button className='w-full' type='button' onClick={handleAddToCart}>
+    <button
+      type='button'
+      onClick={handleAddToCart}
+      disabled={isPending}
+      className='inline-flex h-[34px] w-full items-center justify-center gap-2 rounded-lg bg-brand-blue px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70'
+    >
       {isPending ? (
-        <Loader className='w-4 h-4 animate-spin' />
+        <Loader className='size-4 animate-spin' />
       ) : (
-        <Plus className='w-4 h-4' />
-      )}{' '}
-      Add To Cart
-    </Button>
+        <ShoppingCart className='size-4' />
+      )}
+      Add to cart
+    </button>
   );
 };
 

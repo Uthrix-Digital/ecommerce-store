@@ -5,7 +5,8 @@ import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { ShippingAddress } from '@/features/checkout/types';
 import ShippingAddressForm from '@/features/checkout/components/shipping-address-form';
-import CheckoutSteps from '@/features/checkout/components/checkout-steps';
+import CheckoutShell from '@/features/checkout/components/checkout-shell';
+import OrderSummary from '@/features/checkout/components/order-summary';
 
 export const metadata: Metadata = {
   title: 'Shipping Address',
@@ -21,10 +22,12 @@ const ShippingAddressPage = async () => {
   const user = await getUserById(userId);
 
   return (
-    <>
-      <CheckoutSteps current={1} />
-      <ShippingAddressForm address={user.address as ShippingAddress} />
-    </>
+    <CheckoutShell step={1}>
+      <div className='grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,492px)_minmax(0,400px)] lg:justify-between'>
+        <ShippingAddressForm address={user.address as ShippingAddress} />
+        <OrderSummary {...cart} />
+      </div>
+    </CheckoutShell>
   );
 };
 

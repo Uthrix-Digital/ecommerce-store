@@ -12,12 +12,11 @@
     },
     {
       "name": "next-prod",
-      "runtimeExecutable": "npx",
+      "runtimeExecutable": "pwsh",
       "runtimeArgs": [
-        "next",
-        "start",
-        "-p",
-        "3002"
+        "-NoProfile",
+        "-Command",
+        "$env:AUTH_TRUST_HOST='true'; $env:NEXTAUTH_URL='http://localhost:3002'; $env:NEXTAUTH_URL_INTERNAL='http://localhost:3002'; npx next start -p 3002"
       ],
       "port": 3002
     }

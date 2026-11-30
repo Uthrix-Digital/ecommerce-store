@@ -1,8 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Check, Loader } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Loader } from 'lucide-react';
 import { useFormStatus } from 'react-dom';
 import { createOrder } from '@/features/orders/actions';
 
@@ -22,14 +21,13 @@ const PlaceOrderForm = () => {
   const PlaceOrderButton = () => {
     const { pending } = useFormStatus();
     return (
-      <Button disabled={pending} className='w-full'>
-        {pending ? (
-          <Loader className='w-4 h-4 animate-spin' />
-        ) : (
-          <Check className='w-4 h-4' />
-        )}{' '}
-        Place Order
-      </Button>
+      <button
+        disabled={pending}
+        className='flex h-[38px] w-full items-center justify-center gap-2 rounded-lg bg-brand-blue font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70'
+      >
+        {pending && <Loader className='size-4 animate-spin' />}
+        Place order
+      </button>
     );
   };
 
