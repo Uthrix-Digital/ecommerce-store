@@ -5,7 +5,7 @@ Two long-lived environments on Vercel, each with its own Neon database branch.
 | | Production | Development (staging) | Local |
 |---|---|---|---|
 | Git branch | `main` | `development` | `feature/*` |
-| Vercel environment | Production | Preview (variables scoped to `development`) | – |
+| Vercel environment | Production | Preview (all branches, incl. `feature/*` previews) | Development (`vercel env pull`) |
 | URL | `yourstore.com` | `dev.yourstore.com`, protected | `localhost:3000` |
 | Neon branch | `production` (root) | `development` (child of production) | `development` |
 | Payments | Cash on delivery only (no payment provider or keys) | same | same |
@@ -77,9 +77,55 @@ Rules:
 
 ## Environment variables
 
-These must have **different values** in Production and Preview:
+Use the **same variable names** in every environment and let Vercel's environment scoping pick the
+value. Never invent per-environment names like `PROD_DATABASE_URL`.
 
-- `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_BRANCH`: from the Neon integration, one branch per environment
+### Database URLs
+
+Each Neon branch has its own compute endpoint with two connection strings, so there are four URLs.
+Copy them from Neon → **Connect** → pick the branch → toggle **Connection pooling**:
+
+| Variable | Used by | Neon `production` | Neon `development` |
+|---|---|---|---|
+| `DATABASE_URL` | the app (pooled, PgBouncer) | `ep-prod-…-pooler` host | `ep-dev-…-pooler` host |
+| `DATABASE_URL_UNPOOLED` | `prisma migrate deploy` (`directUrl`) | `ep-prod-…` host, no `-pooler` | `ep-dev-…` host, no `-pooler` |
+| `NEON_BRANCH` | seed guard | `production` | `development` |
+
+How they map to Vercel environments:
+
+| Vercel environment | Git branches | Database values |
+|---|---|---|
+| Production | `main` | Neon `production` |
+| Preview, **all branches** (leave the Git branch blank) | `development`, `feature/*` | Neon `development` |
+| Development (what `npm run env:pull` reads) | local machines | Neon `development` |
+
+Preview must cover all branches, not only `development`: feature previews skip migrations but
+`next build` still prerenders against the database, so they need `DATABASE_URL` to build.
+`DATABASE_URL_UNPOOLED` is required wherever migrations run (Production and the `development`
+preview). Without it `scripts/migrate-on-deploy.mjs` fails the build with
+`DATABASE_URL_UNPOOLED is not set for this environment`.
+
+Mark the Production values **Sensitive** in Vercel. Production database URLs never go in `.env`.
+
+Setting them by hand (each command prompts for the value; for `preview`, leave the Git branch blank):
+
+```powershell
+vercel env add DATABASE_URL production
+vercel env add DATABASE_URL_UNPOOLED production
+vercel env add DATABASE_URL preview
+vercel env add DATABASE_URL_UNPOOLED preview
+vercel env add DATABASE_URL development
+vercel env add DATABASE_URL_UNPOOLED development
+vercel env ls   # check every variable has Production, Preview and Development values
+```
+
+If you use the Vercel ↔ Neon integration instead, let it own these variables. Don't also set them by
+hand, because it can overwrite them. Turn off its per-preview branches (see One-time setup).
+
+### Other variables
+
+These must also have **different values** in Production and Preview:
+
 - `NEXTAUTH_SECRET`, `ENCRYPTION_KEY`. Never change `ENCRYPTION_KEY` in production: it invalidates every password.
 - `NEXTAUTH_URL`, `NEXTAUTH_URL_INTERNAL`, `NEXT_PUBLIC_SERVER_URL`
 - `UPLOADTHING_*` (one app per environment)
@@ -96,17 +142,25 @@ Both environments need `AUTH_TRUST_HOST=true`.
 1. Rename the root branch to `production` and set it as the default. Turn on point-in-time restore.
 2. Create a `development` branch from `production`, then wipe and seed it with sample data rather than
    keeping real customer data in it.
+3. On the `development` branch, go to **Roles** and reset the password of `neondb_owner` (or create a
+   separate role such as `app_dev`). A child branch copies its parent's roles *with their passwords*, so
+   otherwise the development URL also works against the production host.
 
 **Vercel**
 1. Settings → Git: production branch is `main`.
 2. Neon integration: turn off automatic branch-per-preview (or set its parent to `development` and add
    `RUN_MIGRATIONS=true` to Preview).
-3. Environment Variables: Production gets the production values. Preview gets the development values,
-   scoped to the `development` branch.
+3. Environment Variables: Production gets the production values. Preview (all branches) and
+   Development get the development values. See [Database URLs](#database-urls).
 4. Domains: assign `dev.yourstore.com` to the `development` branch. Turn on Deployment Protection for
    previews.
 
 **GitHub**: add branch protection for `main` and `development`, requiring the `CI` and Vercel checks.
+
+## Rotating database credentials
+
+If a connection string leaks: reset that branch's role password in Neon, update both its URLs in the
+matching Vercel environment(s), redeploy, and run `npm run env:pull` again if it was the development branch.
 
 ## Rollback
 

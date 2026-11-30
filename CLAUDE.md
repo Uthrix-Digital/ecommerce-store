@@ -75,7 +75,7 @@ prisma/                   schema.prisma, migrations/, seed/
 - `main` → Vercel Production → Neon `production` branch. `development` → Vercel Preview (`dev.` domain) → Neon `development` branch. Feature branches → PR into `development`.
 - Vercel runs `vercel-build`: `prisma generate`, then `scripts/migrate-on-deploy.mjs` (migrates only for production and the `development` preview, or with `RUN_MIGRATIONS=true`), then `next build`. The build prerenders against the DB, so it needs a reachable database.
 - Migrations must work with the code that is currently live (they run before the new code is), so make breaking changes in two steps. CI (`.github/workflows/ci.yml`) fails on schema changes that have no migration.
-- `schema.prisma` has `directUrl = DATABASE_URL_UNPOOLED`; migrations need it.
+- `schema.prisma` has `directUrl = DATABASE_URL_UNPOOLED`; migrations need it, and `vercel-build` fails without it wherever migrations run. Database vars use the same names in every Vercel environment: Production → Neon `production`, Preview (all branches) and Development → Neon `development`.
 
 ## Gotchas
 - `ENCRYPTION_KEY` (HMAC key for password hashing, `lib/encrypt.ts`) must be set, or every sign-in fails with NextAuth `error=Configuration`. Changing it invalidates all stored passwords. Never commit `.env`.
