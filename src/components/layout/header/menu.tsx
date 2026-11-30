@@ -21,12 +21,12 @@ const Menu = async () => {
 
   return (
     <div className='flex items-center gap-2 md:gap-4'>
+      <Search className='hidden w-[260px] xl:block xl:w-[295px]' />
       <div className='hidden md:block'>
         <ModeToggle />
       </div>
       <CartLink />
       {session && <UserButton />}
-      <Search className='hidden w-[260px] xl:block xl:w-[295px]' />
 
       {/* Mobile / tablet menu */}
       <Sheet>
