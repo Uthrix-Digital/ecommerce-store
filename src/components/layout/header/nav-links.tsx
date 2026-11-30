@@ -8,8 +8,8 @@ export const NAV_LINKS = [
   { title: 'Home', href: '/' },
   { title: 'Shop', href: '/search' },
   { title: 'New Arrivals', href: '/search?sort=newest' },
-  { title: 'Top Rated', href: '/search?sort=rating' },
   { title: 'Blog', href: '/blog' },
+  { title: 'Contact', href: '/contact' },
 ];
 
 const NavLinks = ({ className }: { className?: string }) => {

@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { APP_NAME } from '@/config';
+import { CONTACT, emailHref, phoneHref } from '@/features/contact/info';
 
 const accountLinks = [
   { title: 'Track my order', href: '/user/orders' },
@@ -79,19 +80,24 @@ const Footer = () => {
             Customer service
           </h3>
           <ul className='flex flex-col gap-4 leading-[1.4]'>
-            <li>Monday to Friday</li>
-            <li>10am - 6pm (New York time)</li>
+            <li>{CONTACT.hours}</li>
+            <li>{CONTACT.hoursTime}</li>
             <li>
               Call us:{' '}
-              <a href='tel:1234567868' className='text-brand-blue'>
-                123-456-7868
+              <a href={phoneHref} className='text-brand-blue'>
+                {CONTACT.phone}
               </a>
             </li>
             <li>
               Email us:{' '}
-              <a href='mailto:info@example.com' className='text-brand-blue'>
-                info@example.com
+              <a href={emailHref} className='text-brand-blue'>
+                {CONTACT.email}
               </a>
+            </li>
+            <li>
+              <Link href='/contact' className='text-brand-blue hover:underline'>
+                Send us a message
+              </Link>
             </li>
           </ul>
         </div>
