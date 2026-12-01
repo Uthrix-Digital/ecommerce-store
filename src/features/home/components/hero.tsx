@@ -14,8 +14,8 @@ const Hero = () => {
           className='object-cover object-[30%_center] md:object-[center_83%]'
         />
       </div>
-      <div className='wrapper relative flex md:min-h-[560px] md:items-center md:justify-end lg:min-h-[810px]'>
-        <div className='flex flex-col gap-8 py-8 md:w-1/2 md:max-w-[592px] md:gap-[68px] md:py-0'>
+      <div className='wrapper relative flex md:min-h-[400px] md:items-center md:justify-end lg:min-h-[520px]'>
+        <div className='flex flex-col gap-8 py-8 md:w-1/2 md:max-w-[592px] md:gap-10 md:py-0'>
           <div className='flex flex-col gap-4'>
             <h1 className='font-display text-[44px] font-bold leading-none text-brand-teal [text-shadow:4px_0_0_#f4fffe] md:text-[52px] lg:text-[68px]'>
               Play, learn, &amp; grow!

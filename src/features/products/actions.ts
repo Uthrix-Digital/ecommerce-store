@@ -9,13 +9,7 @@ import {
 } from '@/features/products/schemas';
 import { z } from 'zod';
 import { requireAdmin } from '@/lib/auth/guards';
-import {
-  files,
-  fileUrl,
-  IMAGE_MAX_BYTES,
-  imageExtension,
-  IMMUTABLE_CACHE,
-} from '@/lib/storage';
+import { uploadPublicImage } from '@/lib/storage';
 import {
   deleteUnusedProductImages,
   productImageUrls,
@@ -28,26 +22,8 @@ export async function uploadProductImage(formData: FormData) {
   await requireAdmin();
 
   try {
-    const file = formData.get('file');
-    if (!(file instanceof File) || file.size === 0) {
-      throw new Error('Choose an image to upload');
-    }
-
-    const extension = imageExtension(file.type);
-    if (!extension) {
-      throw new Error('Images must be JPEG, PNG, WebP, GIF or AVIF');
-    }
-    if (file.size > IMAGE_MAX_BYTES) {
-      throw new Error('Images must be 4 MB or smaller');
-    }
-
-    const key = `products/${crypto.randomUUID()}.${extension}`;
-    await files.upload(key, file, {
-      contentType: file.type,
-      cacheControl: IMMUTABLE_CACHE,
-    });
-
-    return { success: true, message: 'Image uploaded', url: fileUrl(key) };
+    const url = await uploadPublicImage(formData.get('file'), 'products/');
+    return { success: true, message: 'Image uploaded', url };
   } catch (error) {
     return { success: false, message: formatError(error) };
   }

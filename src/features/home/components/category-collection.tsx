@@ -1,6 +1,5 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import SectionHeading from '@/features/home/components/section-heading';
 
 // Cloud illustrations from the design, cycled across the store's categories
 const CLOUDS = [
@@ -11,6 +10,7 @@ const CLOUDS = [
   { src: '/images/home/cat-stuffed.svg', width: 172, height: 130 },
 ];
 
+// "Shop by category", right under the hero
 const CategoryCollection = ({
   categories,
 }: {
@@ -19,10 +19,10 @@ const CategoryCollection = ({
   if (categories.length === 0) return null;
 
   return (
-    <section className='wrapper flex flex-col items-center gap-[60px] !pb-[50px] !pt-[80px]'>
-      <SectionHeading title='Find the Perfect Toy' subtitle='Our Collections' />
+    <section className='wrapper flex flex-col items-center gap-8 !pb-4 !pt-10 md:gap-10 md:!pt-14'>
+      <h2 className='section-title text-center'>Shop by category</h2>
       <div className='flex flex-wrap items-end justify-center gap-x-4 gap-y-10 md:gap-x-[38px]'>
-        {categories.slice(0, 5).map((x, i) => {
+        {categories.map((x, i) => {
           const cloud = CLOUDS[i % CLOUDS.length];
           return (
             <Link
@@ -30,7 +30,7 @@ const CategoryCollection = ({
               href={`/search?category=${encodeURIComponent(x.category)}`}
               className='group flex w-[150px] flex-col items-center gap-4 md:w-[197px] md:gap-6'
             >
-              <div className='flex h-[110px] items-end md:h-[145px] transition-transform duration-300 group-hover:-translate-y-1.5'>
+              <div className='flex h-[110px] items-end transition-transform duration-300 group-hover:-translate-y-1.5 md:h-[145px]'>
                 <Image
                   src={cloud.src}
                   alt=''

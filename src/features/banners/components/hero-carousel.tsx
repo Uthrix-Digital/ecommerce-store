@@ -1,0 +1,175 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import Autoplay from 'embla-carousel-autoplay';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  Carousel,
+  CarouselApi,
+  CarouselContent,
+  CarouselItem,
+} from '@/components/ui/carousel';
+import { cn } from '@/lib/utils';
+import { HERO_AUTOPLAY_MS } from '@/features/banners/constants';
+
+type Slide = {
+  id: string;
+  title: string;
+  image: string;
+  mobileImage: string | null;
+  link: string | null;
+};
+
+const SlideImages = ({ slide, eager }: { slide: Slide; eager: boolean }) => (
+  // Phones get the mobile image (4:3) when there is one; otherwise every
+  // screen shows the desktop image in its wide frame.
+  <div
+    className={cn(
+      'relative w-full md:aspect-[1920/520]',
+      slide.mobileImage ? 'aspect-[4/3]' : 'aspect-[1920/520]'
+    )}
+  >
+    <Image
+      src={slide.image}
+      alt={slide.title}
+      fill
+      priority={eager}
+      sizes='100vw'
+      className={cn('object-cover', slide.mobileImage && 'hidden md:block')}
+    />
+    {slide.mobileImage && (
+      <Image
+        src={slide.mobileImage}
+        alt={slide.title}
+        fill
+        priority={eager}
+        sizes='100vw'
+        className='object-cover md:hidden'
+      />
+    )}
+  </div>
+);
+
+const SlideLink = ({ slide, eager }: { slide: Slide; eager: boolean }) => {
+  const images = <SlideImages slide={slide} eager={eager} />;
+  if (!slide.link) return images;
+
+  return slide.link.startsWith('/') ? (
+    <Link href={slide.link} className='block'>
+      {images}
+    </Link>
+  ) : (
+    <a
+      href={slide.link}
+      target='_blank'
+      rel='noopener noreferrer'
+      className='block'
+    >
+      {images}
+    </a>
+  );
+};
+
+const arrowClass =
+  'flex-center absolute top-1/2 z-10 size-9 -translate-y-1/2 rounded-full bg-white/40 text-white backdrop-blur-sm transition hover:bg-white/70 hover:text-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue md:size-12';
+
+// Home page hero: admin-managed slides that advance every HERO_AUTOPLAY_MS,
+// pause while hovered, and keep going after a manual move.
+const HeroCarousel = ({ slides }: { slides: Slide[] }) => {
+  const [api, setApi] = useState<CarouselApi>();
+  const [selected, setSelected] = useState(0);
+  const multiple = slides.length > 1;
+
+  useEffect(() => {
+    if (!api) return;
+    const onSelect = () => setSelected(api.selectedScrollSnap());
+    onSelect();
+    api.on('select', onSelect);
+    return () => {
+      api.off('select', onSelect);
+    };
+  }, [api]);
+
+  // A click restarts the timer so the new slide gets its full time
+  const go = useCallback(
+    (move: () => void) => {
+      move();
+      api?.plugins().autoplay?.reset();
+    },
+    [api]
+  );
+
+  return (
+    <section aria-roledescription='carousel' aria-label='Featured offers'>
+      <Carousel
+        setApi={setApi}
+        opts={{ loop: multiple, active: multiple }}
+        plugins={
+          multiple
+            ? [
+                Autoplay({
+                  delay: HERO_AUTOPLAY_MS,
+                  stopOnInteraction: false,
+                  stopOnMouseEnter: true,
+                }),
+              ]
+            : []
+        }
+        className='relative bg-muted'
+      >
+        <CarouselContent className='ml-0'>
+          {slides.map((slide, index) => (
+            <CarouselItem
+              key={slide.id}
+              className='pl-0'
+              aria-roledescription='slide'
+              aria-label={`${index + 1} of ${slides.length}`}
+            >
+              <SlideLink slide={slide} eager={index === 0} />
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+
+        {multiple && (
+          <>
+            <button
+              type='button'
+              aria-label='Previous slide'
+              onClick={() => go(() => api?.scrollPrev())}
+              className={cn(arrowClass, 'left-3 md:left-6')}
+            >
+              <ChevronLeft className='size-5 md:size-6' />
+            </button>
+            <button
+              type='button'
+              aria-label='Next slide'
+              onClick={() => go(() => api?.scrollNext())}
+              className={cn(arrowClass, 'right-3 md:right-6')}
+            >
+              <ChevronRight className='size-5 md:size-6' />
+            </button>
+            <div className='absolute inset-x-0 bottom-2 flex justify-center gap-2 md:bottom-4'>
+              {slides.map((slide, index) => (
+                <button
+                  key={slide.id}
+                  type='button'
+                  aria-label={`Go to slide ${index + 1}`}
+                  aria-current={index === selected}
+                  onClick={() => go(() => api?.scrollTo(index))}
+                  className={cn(
+                    'h-2 rounded-full bg-white/70 shadow transition-all',
+                    index === selected ? 'w-6 bg-brand-blue' : 'w-2'
+                  )}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </Carousel>
+    </section>
+  );
+};
+
+export default HeroCarousel;

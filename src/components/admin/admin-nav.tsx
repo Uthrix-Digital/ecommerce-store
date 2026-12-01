@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
+  GalleryHorizontalIcon,
   LayoutDashboardIcon,
   PackageIcon,
   ShoppingBagIcon,
@@ -15,6 +16,7 @@ const links = [
   { title: 'Products', href: '/admin/products', icon: PackageIcon },
   { title: 'Orders', href: '/admin/orders', icon: ShoppingBagIcon },
   { title: 'Users', href: '/admin/users', icon: UsersIcon },
+  { title: 'Banners', href: '/admin/banners', icon: GalleryHorizontalIcon },
 ];
 
 // Admin section links, used by the desktop sidebar and the mobile sheet

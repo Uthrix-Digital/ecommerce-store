@@ -18,7 +18,7 @@ export const FILES_ROUTE = '/api/files';
 
 // Only keys under these prefixes are served publicly by the route. Anything
 // else in the bucket (e.g. future private documents) stays private.
-export const PUBLIC_PREFIXES = ['products/'] as const;
+export const PUBLIC_PREFIXES = ['products/', 'banners/'] as const;
 
 export function fileUrl(key: string) {
   return `${FILES_ROUTE}/${key}`;
@@ -58,3 +58,30 @@ export function imageExtension(contentType: string) {
 // Keys never change once written (new upload → new key), so files can be
 // cached forever by browsers, the CDN and next/image.
 export const IMMUTABLE_CACHE = 'public, max-age=31536000, immutable';
+
+// Validates an uploaded image and stores it under `<prefix>/<uuid>.<ext>`.
+// Returns the app URL to save in the database. Throws a readable message.
+export async function uploadPublicImage(
+  file: FormDataEntryValue | null,
+  prefix: (typeof PUBLIC_PREFIXES)[number]
+) {
+  if (!(file instanceof File) || file.size === 0) {
+    throw new Error('Choose an image to upload');
+  }
+
+  const extension = imageExtension(file.type);
+  if (!extension) {
+    throw new Error('Images must be JPEG, PNG, WebP, GIF or AVIF');
+  }
+  if (file.size > IMAGE_MAX_BYTES) {
+    throw new Error('Images must be 4 MB or smaller');
+  }
+
+  const key = `${prefix}${crypto.randomUUID()}.${extension}`;
+  await files.upload(key, file, {
+    contentType: file.type,
+    cacheControl: IMMUTABLE_CACHE,
+  });
+
+  return fileUrl(key);
+}

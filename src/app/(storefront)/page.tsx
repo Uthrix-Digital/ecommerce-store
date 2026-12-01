@@ -6,6 +6,8 @@ import {
 import { Product } from '@/features/products/types';
 import { convertToPlainObject } from '@/lib/utils';
 import Hero from '@/features/home/components/hero';
+import HeroCarousel from '@/features/banners/components/hero-carousel';
+import { getActiveHeroSlides } from '@/features/banners/queries';
 import CategoryCollection from '@/features/home/components/category-collection';
 import TopPicks from '@/features/home/components/top-picks';
 import PromoBanners from '@/features/home/components/promo-banners';
@@ -17,7 +19,8 @@ import FeatureBoxes from '@/features/home/components/feature-boxes';
 import Newsletter from '@/features/home/components/newsletter';
 
 const Homepage = async () => {
-  const [categories, featured, newest, topRated] = await Promise.all([
+  const [slides, categories, featured, newest, topRated] = await Promise.all([
+    getActiveHeroSlides(),
     getAllCategories(),
     getFeaturedProducts(),
     getAllProducts({ query: 'all', page: 1, limit: 8, sort: 'newest' }),
@@ -33,7 +36,7 @@ const Homepage = async () => {
 
   return (
     <>
-      <Hero />
+      {slides.length > 0 ? <HeroCarousel slides={slides} /> : <Hero />}
       <CategoryCollection categories={categories} />
       <TopPicks
         tabs={[

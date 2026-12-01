@@ -6,14 +6,20 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { uploadProductImage } from '@/features/products/actions';
 
+type UploadAction = (
+  formData: FormData
+) => Promise<{ success: boolean; message: string; url?: string }>;
+
 // Picks an image and uploads it to Neon Object Storage through a server
-// action. Calls onUploaded with the stored file's URL.
+// action (product images by default). Calls onUploaded with the file's URL.
 const ImageUpload = ({
   onUploaded,
   label = 'Upload image',
+  upload = uploadProductImage,
 }: {
   onUploaded: (url: string) => void;
   label?: string;
+  upload?: UploadAction;
 }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isPending, startTransition] = useTransition();
@@ -28,7 +34,7 @@ const ImageUpload = ({
     formData.append('file', file);
 
     startTransition(async () => {
-      const res = await uploadProductImage(formData);
+      const res = await upload(formData);
       if (!res.success || !res.url) {
         toast({ variant: 'destructive', description: res.message });
         return;

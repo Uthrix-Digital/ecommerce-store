@@ -209,3 +209,19 @@ model StockMovement {
 
   @@index([productId, createdAt])
 }
+
+// Home page hero carousel, managed in /admin/banners. image (and the optional
+// mobileImage) hold /api/files/banners/<key>. Active slides show in position
+// order, then oldest first.
+model HeroSlide {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title       String
+  image       String
+  mobileImage String?
+  link        String?
+  position    Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([isActive, position])
+}

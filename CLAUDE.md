@@ -19,9 +19,9 @@ src/
     (checkout)/           /shipping-address · /payment-method · /place-order · /order/[id]
     (account)/user/       /user/orders · /user/profile
     (auth)/               /sign-in · /sign-up · /verify-email · /forgot-password · /reset-password
-    (admin)/admin/        /admin/* (overview, products, orders, orders/[id], users): own shell (sidebar + top bar), no storefront header/footer
+    (admin)/admin/        /admin/* (overview, products, orders, orders/[id], users, banners): own shell (sidebar + top bar), no storefront header/footer
     api/                  auth/[...all] (Better Auth) · files/[...key] (serves product images from object storage)
-  features/<domain>/      products · bag · orders · reviews · users · auth · checkout
+  features/<domain>/      products · bag · orders · reviews · users · auth · checkout · banners
     queries.ts            reads; `import 'server-only'`; call from server components
     actions.ts            'use server' mutations (+ reads that client components need)
     service.ts            server-only internals (orders: transitionOrderStatus)
@@ -98,6 +98,7 @@ prisma/                   schema.prisma, migrations/
 - Uploads go to Neon Object Storage: the private `uploads` bucket declared in `neon.ts`. Buckets branch with the database, and `neon deploy` writes the branch's `AWS_*` vars into `.env`. Use the Files SDK client from `@/lib/storage`.
 - Product images: `uploadProductImage` (admin) stores `products/<uuid>.<ext>` and returns `/api/files/<key>`, which is what Product.images/banner and OrderItem.image hold. `api/files/[...key]` serves only keys under `PUBLIC_PREFIXES`. Put private files under any other prefix and serve them via `files.url()` (presigned) after an auth check.
 - Removing an image in the product form only changes the form. On save (and on product delete), `deleteUnusedProductImages` (`features/products/service.ts`) deletes the stored files that no product or OrderItem still references. Orders keep their image. Uploads from a form that is never saved stay in the bucket.
+- Home hero slides (`HeroSlide`, `/admin/banners`) store images under `banners/` via `uploadBannerImage`; `deleteUnusedBannerImages` (`features/banners/service.ts`) cleans up on save/delete. Active slides show by `position` and advance every `HERO_AUTOPLAY_MS` (`features/banners/constants.ts`); with none active the home page falls back to the static `Hero`. Both uploads go through `uploadPublicImage` in `lib/storage.ts`.
 - UploadThing is gone. Old `utfs.io` URLs are moved by `scripts/migrate-uploadthing.mjs` (once per Neon branch; dry run by default).
 
 ## Gotchas
