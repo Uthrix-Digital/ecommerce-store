@@ -129,7 +129,7 @@ const AccountPage = async (props: {
       <Breadcrumbs
         items={[{ label: 'Home', href: '/' }, { label: 'My account' }]}
       />
-      <div className='wrapper flex flex-col gap-8 !pb-20 !pt-10'>
+      <div className='wrapper flex flex-col gap-6 !pb-16 !pt-6 md:gap-8 md:!pb-20 md:!pt-10'>
         <div>
           <h1 className='section-title'>Hi, {account.name.split(' ')[0]}!</h1>
           <p className='mt-2 text-brand-body'>
@@ -137,7 +137,9 @@ const AccountPage = async (props: {
           </p>
         </div>
 
-        <div className='grid items-start gap-8 lg:grid-cols-[280px_1fr]'>
+        {/* grid-cols-1 (minmax(0,1fr)) keeps the column at screen width on
+            phones; without it the column grows to its widest content. */}
+        <div className='grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-8'>
           <AccountSidebar
             active={activeTab}
             name={account.name}
