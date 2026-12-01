@@ -12,6 +12,15 @@ import { revalidatePath } from 'next/cache';
 import { requireAdmin, requireUser } from '@/lib/auth/guards';
 import { updateOrderToPaid } from '@/features/orders/service';
 
+// Refresh both views of an order: the admin's and the customer's
+function revalidateOrderPages(orderId: string) {
+  revalidatePath('/admin/orders');
+  revalidatePath(`/admin/orders/${orderId}`);
+  revalidatePath('/admin/overview');
+  revalidatePath(`/order/${orderId}`);
+  revalidatePath('/user/profile');
+}
+
 // Create order and create the order items
 export async function createOrder() {
   const { userId } = await requireUser();
@@ -106,6 +115,7 @@ export async function deleteOrder(id: string) {
     await prisma.order.delete({ where: { id } });
 
     revalidatePath('/admin/orders');
+    revalidatePath('/admin/overview');
 
     return {
       success: true,
@@ -123,7 +133,7 @@ export async function markOrderAsPaid(orderId: string) {
   try {
     await updateOrderToPaid({ orderId });
 
-    revalidatePath(`/order/${orderId}`);
+    revalidateOrderPages(orderId);
 
     return { success: true, message: 'Order marked as paid' };
   } catch (error) {
@@ -153,7 +163,7 @@ export async function deliverOrder(orderId: string) {
       },
     });
 
-    revalidatePath(`/order/${orderId}`);
+    revalidateOrderPages(orderId);
 
     return {
       success: true,

@@ -19,7 +19,7 @@ src/
     (checkout)/           /shipping-address · /payment-method · /place-order · /order/[id]
     (account)/user/       /user/orders · /user/profile
     (auth)/               /sign-in · /sign-up · /verify-email · /forgot-password · /reset-password
-    admin/                /admin/* (overview, products, orders, users)
+    (admin)/admin/        /admin/* (overview, products, orders, orders/[id], users): own shell (sidebar + top bar), no storefront header/footer
     api/                  auth/[...all] (Better Auth) · files/[...key] (serves product images from object storage)
   features/<domain>/      products · bag · orders · reviews · users · auth · checkout
     queries.ts            reads; `import 'server-only'`; call from server components
@@ -30,7 +30,8 @@ src/
     constants.ts          feature constants (checkout uses payment-methods.ts)
     components/           that domain's components (client forms, tables, cards)
   components/ui/          shadcn primitives (add via shadcn CLI)
-  components/layout/      header/*, footer, admin-search
+  components/layout/      storefront chrome: header/*, footer
+  components/admin/       admin chrome: admin-nav, admin-mobile-nav, admin-brand, admin-search, admin-user-menu
   components/shared/      pagination, delete-dialog, deal-countdown, icon-boxes…
   lib/auth/               index.ts (Better Auth instance) · guards.ts (getSession/require*) · password.ts · hooks.ts
   lib/db/prisma.ts        Prisma + Neon adapter; $extends turns Decimals into strings
@@ -51,8 +52,9 @@ prisma/                   schema.prisma, migrations/
 - Cross-feature imports are fine (`orders` uses `bag/queries`, `checkout/schemas`). Import by full path, e.g. `@/features/bag/queries`. There are no feature barrels.
 
 ## Conventions
+- **Admin and storefront are separate.** Admin pages live under `(admin)/admin` and link only to `/admin/*` (plus "View store"); they never import `components/layout/header`. Storefront pages never show admin controls: no `isAdmin` props on customer components. Admin-only UI for a domain goes in `features/<domain>/components/admin/` (e.g. `orders/components/admin/order-detail.tsx`). Admin mutations revalidate both the admin path and the storefront paths they affect (`revalidateOrderPages`, `revalidateProductPages`).
 - **Server action shape**: `try { schema.parse(data); prisma...; revalidatePath(...); return { success: true, message } } catch (e) { return { success: false, message: formatError(e) } }`.
-- **Guards** (`@/lib/auth/guards`): admin pages and admin actions call `await requireAdmin()` first, **outside the try**. It redirects by throwing, and `formatError` would otherwise swallow that. `requireUser()` returns `{ session, userId }` or redirects to `/sign-in`; `requireOrderAccess(id)` allows the owner or an admin. Read the session with `getSession()`, never `auth.api.getSession` directly in pages.
+- **Guards** (`@/lib/auth/guards`): admin pages and admin actions call `await requireAdmin()` first, **outside the try**. It redirects by throwing, and `formatError` would otherwise swallow that. `requireUser()` returns `{ session, userId }` or redirects to `/sign-in`; `requireOrderOwner(id)` (customer order page) allows only the owner and sends an admin to `/admin/orders/[id]`. Read the session with `getSession()`, never `auth.api.getSession` directly in pages.
 - Pass Prisma results through `convertToPlainObject()` before handing them to client components.
 - Money: Decimal(12,2) in the DB, **strings** in app code (`'19.99'`). The store currency is **LKR**, set once in `config/currency.ts` (code, locale `en-LK`, narrow symbol → `Rs 1,250.00`). Compute with `round2`; display only with `formatCurrency` (`{ cents: false }` for copy like `Rs 15,000`). Never hardcode a symbol or amount in UI text. A new Decimal column needs a `compute` entry in `lib/db/prisma.ts`.
 - Bag pricing lives in `features/bag/pricing.ts` (`calcPrice`): `FREE_SHIPPING_THRESHOLD` (Rs 15,000), `SHIPPING_FEE` (Rs 500), `TAX_RATE` (15%). Toolbar, home, FAQ and terms copy render these constants.

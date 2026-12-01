@@ -27,7 +27,7 @@ const AdminSearch = () => {
         name='query'
         value={queryValue}
         onChange={(e) => setQueryValue(e.target.value)}
-        className='md:w-[100px] lg:w-[300px]'
+        className='w-full max-w-xs md:w-[300px]'
       />
       <button className='sr-only' type='submit'>
         Search

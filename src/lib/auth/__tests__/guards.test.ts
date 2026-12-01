@@ -31,7 +31,7 @@ jest.mock('next/navigation', () => ({
 
 import {
   requireAdmin,
-  requireOrderAccess,
+  requireOrderOwner,
   requireUser,
 } from '@/lib/auth/guards';
 
@@ -79,10 +79,10 @@ describe('requireAdmin', () => {
   });
 });
 
-describe('requireOrderAccess', () => {
+describe('requireOrderOwner', () => {
   it('never queries the order when signed out', async () => {
     mockAuth.mockResolvedValue(null);
-    await expect(requireOrderAccess('order-1')).rejects.toThrow(
+    await expect(requireOrderOwner('order-1')).rejects.toThrow(
       'REDIRECT /sign-in'
     );
     expect(mockFindUnique).not.toHaveBeenCalled();
@@ -91,13 +91,13 @@ describe('requireOrderAccess', () => {
   it('404s for an unknown order', async () => {
     mockAuth.mockResolvedValue(userSession);
     mockFindUnique.mockResolvedValue(null);
-    await expect(requireOrderAccess('order-1')).rejects.toThrow('NOT_FOUND');
+    await expect(requireOrderOwner('order-1')).rejects.toThrow('NOT_FOUND');
   });
 
   it("blocks another user's order", async () => {
     mockAuth.mockResolvedValue(userSession);
     mockFindUnique.mockResolvedValue({ userId: 'someone-else' });
-    await expect(requireOrderAccess('order-1')).rejects.toThrow(
+    await expect(requireOrderOwner('order-1')).rejects.toThrow(
       'REDIRECT /unauthorized'
     );
   });
@@ -105,17 +105,24 @@ describe('requireOrderAccess', () => {
   it('allows the owner', async () => {
     mockAuth.mockResolvedValue(userSession);
     mockFindUnique.mockResolvedValue({ userId: 'user-1' });
-    await expect(requireOrderAccess('order-1')).resolves.toMatchObject({
+    await expect(requireOrderOwner('order-1')).resolves.toMatchObject({
       userId: 'user-1',
-      isAdmin: false,
     });
   });
 
-  it('allows an admin on any order', async () => {
+  it("sends an admin to the admin view of someone else's order", async () => {
     mockAuth.mockResolvedValue(adminSession);
     mockFindUnique.mockResolvedValue({ userId: 'someone-else' });
-    await expect(requireOrderAccess('order-1')).resolves.toMatchObject({
-      isAdmin: true,
+    await expect(requireOrderOwner('order-1')).rejects.toThrow(
+      'REDIRECT /admin/orders/order-1'
+    );
+  });
+
+  it('lets an admin see their own order as a customer', async () => {
+    mockAuth.mockResolvedValue(adminSession);
+    mockFindUnique.mockResolvedValue({ userId: 'admin-1' });
+    await expect(requireOrderOwner('order-1')).resolves.toMatchObject({
+      userId: 'admin-1',
     });
   });
 });

@@ -1,11 +1,15 @@
-import { siteConfig } from '@/config/site';
-import Image from 'next/image';
+import { Suspense } from 'react';
 import Link from 'next/link';
-import Menu from '@/components/layout/header/menu';
-import MainNav from './main-nav';
-import AdminSearch from '@/components/layout/admin-search';
+import { StoreIcon } from 'lucide-react';
 import { requireAdmin } from '@/lib/auth/guards';
+import AdminBrand from '@/components/admin/admin-brand';
+import AdminNav from '@/components/admin/admin-nav';
+import AdminMobileNav from '@/components/admin/admin-mobile-nav';
+import AdminSearch from '@/components/admin/admin-search';
+import AdminUserMenu from '@/components/admin/admin-user-menu';
 
+// The admin shell shares nothing with the storefront besides the root layout
+// (fonts, Toaster): no store header, footer, bag or store search.
 export default async function AdminLayout({
   children,
 }: Readonly<{
@@ -16,30 +20,33 @@ export default async function AdminLayout({
   await requireAdmin();
 
   return (
-    <>
-      <div className='flex flex-col'>
-        <div className='border-b container mx-auto'>
-          <div className='flex items-center h-16 px-4'>
-            <Link href='/' className='w-22'>
-              <Image
-                src='/images/logo.svg'
-                height={48}
-                width={48}
-                alt={siteConfig.name}
-              />
-            </Link>
-            <MainNav className='mx-6' />
-            <div className='ml-auto items-center flex space-x-4'>
-              <AdminSearch />
-              <Menu />
-            </div>
-          </div>
+    <div className='flex min-h-screen bg-muted/40'>
+      <aside className='sticky top-0 hidden h-screen w-60 shrink-0 flex-col gap-6 border-r bg-background py-5 lg:flex'>
+        <AdminBrand />
+        <div className='px-3'>
+          <AdminNav />
         </div>
+        <Link
+          href='/'
+          className='mx-3 mt-auto flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground'
+        >
+          <StoreIcon className='size-4' aria-hidden='true' />
+          View store
+        </Link>
+      </aside>
 
-        <div className='flex-1 space-y-4 p-8 pt-6 container mx-auto'>
-          {children}
-        </div>
+      <div className='flex min-w-0 flex-1 flex-col'>
+        <header className='sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background px-4 md:px-8'>
+          <AdminMobileNav brand={<AdminBrand />} />
+          <Suspense>
+            <AdminSearch />
+          </Suspense>
+          <div className='ml-auto'>
+            <AdminUserMenu />
+          </div>
+        </header>
+        <main className='flex-1 space-y-4 p-4 md:p-8'>{children}</main>
       </div>
-    </>
+    </div>
   );
 }

@@ -45,8 +45,10 @@ export async function requireAdmin() {
   return { session, userId };
 }
 
-// Allows the order's owner and admins. 404s for an unknown order id.
-export async function requireOrderAccess(orderId: string) {
+// For the customer's order page: only the order's owner gets through. An admin
+// opening someone else's order goes to the admin view of it instead. 404s for
+// an unknown order id.
+export async function requireOrderOwner(orderId: string) {
   const { session, userId } = await requireUser();
 
   const order = await prisma.order.findUnique({
@@ -56,9 +58,10 @@ export async function requireOrderAccess(orderId: string) {
 
   if (!order) notFound();
 
-  const isAdmin = session.user.role === 'admin';
+  if (order.userId !== userId) {
+    if (session.user.role === 'admin') redirect(`/admin/orders/${orderId}`);
+    redirect('/unauthorized');
+  }
 
-  if (order.userId !== userId && !isAdmin) redirect('/unauthorized');
-
-  return { session, userId, isAdmin };
+  return { session, userId };
 }

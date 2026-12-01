@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import Link from 'next/link';
 import {
   LayoutDashboardIcon,
@@ -19,43 +18,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-
-// Round profile picture (User.image, from Google) or the name's initial
-const Avatar = ({
-  name,
-  image,
-  size,
-}: {
-  name: string;
-  image?: string | null;
-  size: 32 | 40;
-}) => {
-  const sizeClass = size === 32 ? 'size-8 text-sm' : 'size-10 text-base';
-
-  if (image) {
-    return (
-      <Image
-        src={image}
-        alt=''
-        width={size}
-        height={size}
-        className={cn('shrink-0 rounded-full object-cover', sizeClass)}
-      />
-    );
-  }
-
-  return (
-    <span
-      aria-hidden='true'
-      className={cn(
-        'flex shrink-0 items-center justify-center rounded-full bg-brand-blue font-bold text-white',
-        sizeClass
-      )}
-    >
-      {name.charAt(0).toUpperCase() || 'U'}
-    </span>
-  );
-};
+import Avatar from '@/components/shared/avatar';
 
 const menuItemClass = 'cursor-pointer gap-3 rounded-lg px-3 py-2.5';
 

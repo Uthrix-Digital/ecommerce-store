@@ -52,6 +52,15 @@ export async function uploadProductImage(formData: FormData) {
   }
 }
 
+// Refresh the admin list and the storefront pages that show products, so a
+// change made in admin is live in the store at once
+function revalidateProductPages(...slugs: string[]) {
+  revalidatePath('/admin/products');
+  revalidatePath('/');
+  revalidatePath('/search');
+  for (const slug of new Set(slugs)) revalidatePath(`/product/${slug}`);
+}
+
 // Delete a product
 export async function deleteProduct(id: string) {
   await requireAdmin();
@@ -66,7 +75,7 @@ export async function deleteProduct(id: string) {
     await prisma.product.delete({ where: { id } });
     await deleteUnusedProductImages(productImageUrls(productExists));
 
-    revalidatePath('/admin/products');
+    revalidateProductPages(productExists.slug);
 
     return {
       success: true,
@@ -85,7 +94,7 @@ export async function createProduct(data: z.infer<typeof insertProductSchema>) {
     const product = insertProductSchema.parse(data);
     await prisma.product.create({ data: product });
 
-    revalidatePath('/admin/products');
+    revalidateProductPages(product.slug);
 
     return {
       success: true,
@@ -119,7 +128,7 @@ export async function updateProduct(data: z.infer<typeof updateProductSchema>) {
       productImageUrls(productExists).filter((url) => !kept.has(url))
     );
 
-    revalidatePath('/admin/products');
+    revalidateProductPages(productExists.slug, product.slug);
 
     return {
       success: true,

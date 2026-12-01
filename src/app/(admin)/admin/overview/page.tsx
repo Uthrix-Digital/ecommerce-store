@@ -113,7 +113,7 @@ const AdminOverviewPage = async () => {
                     </TableCell>
                     <TableCell>{formatCurrency(order.totalPrice)}</TableCell>
                     <TableCell>
-                      <Link href={`/order/${order.id}`}>
+                      <Link href={`/admin/orders/${order.id}`}>
                         <span className='px-2'>Details</span>
                       </Link>
                     </TableCell>

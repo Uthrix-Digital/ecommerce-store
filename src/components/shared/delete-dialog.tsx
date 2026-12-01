@@ -17,9 +17,12 @@ import {
 const DeleteDialog = ({
   id,
   action,
+  onDeleted,
 }: {
   id: string;
   action: (id: string) => Promise<{ success: boolean; message: string }>;
+  // Runs after a successful delete, e.g. to leave a page that no longer exists
+  onDeleted?: () => void;
 }) => {
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -39,6 +42,7 @@ const DeleteDialog = ({
         toast({
           description: res.message,
         });
+        onDeleted?.();
       }
     });
   };

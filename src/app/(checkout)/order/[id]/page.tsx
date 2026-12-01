@@ -1,9 +1,9 @@
 import { Metadata } from 'next';
 import { getOrderById } from '@/features/orders/queries';
 import { notFound } from 'next/navigation';
-import OrderDetailsTable from '@/features/orders/components/order-details-table';
+import OrderDetails from '@/features/orders/components/order-details';
 import { ShippingAddress } from '@/features/checkout/types';
-import { requireOrderAccess } from '@/lib/auth/guards';
+import { requireOrderOwner } from '@/lib/auth/guards';
 import CheckoutShell from '@/features/checkout/components/checkout-shell';
 import { formatId } from '@/lib/utils';
 
@@ -18,8 +18,8 @@ const OrderDetailsPage = async (props: {
 }) => {
   const { id } = await props.params;
 
-  // Only the order's owner or an admin gets past this
-  const { isAdmin } = await requireOrderAccess(id);
+  // Only the order's owner gets past this; admins are sent to /admin/orders/[id]
+  await requireOrderOwner(id);
 
   const order = await getOrderById(id);
   if (!order) notFound();
@@ -38,12 +38,11 @@ const OrderDetailsPage = async (props: {
         { label: `Order ${formatId(order.id)}` },
       ]}
     >
-      <OrderDetailsTable
+      <OrderDetails
         order={{
           ...orderDetails,
           shippingAddress: order.shippingAddress as ShippingAddress,
         }}
-        isAdmin={isAdmin}
       />
     </CheckoutShell>
   );
