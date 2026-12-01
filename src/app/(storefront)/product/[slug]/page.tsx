@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Banknote, CreditCard, Wallet } from 'lucide-react';
+import { Banknote } from 'lucide-react';
 import {
   getAllProducts,
   getProductBySlug,
@@ -10,23 +10,15 @@ import ProductImages from '@/features/products/components/product-images';
 import ProductTabs from '@/features/products/components/product-tabs';
 import ProductCard from '@/features/products/components/product-card';
 import Rating from '@/features/products/components/rating';
-import AddToCart from '@/features/cart/components/add-to-cart';
-import { getMyCart } from '@/features/cart/queries';
+import AddToBag from '@/features/bag/components/add-to-bag';
+import { getMyBag } from '@/features/bag/queries';
 import ReviewList from '@/features/reviews/components/review-list';
 import Breadcrumbs from '@/components/shared/breadcrumbs';
 import { Product } from '@/features/products/types';
-import { auth } from '@/lib/auth';
-import { PAYMENT_METHODS, SERVER_URL } from '@/config';
+import { getSession } from '@/lib/auth/guards';
+import { PAYMENT_METHODS, paymentMethodLabel } from '@/features/checkout/payment-methods';
+import { siteConfig } from '@/config/site';
 import { convertToPlainObject, formatCurrency, formatId } from '@/lib/utils';
-
-const PAYMENT_LABELS: Record<
-  string,
-  { label: string; icon: React.ComponentType<{ className?: string }> }
-> = {
-  PayPal: { label: 'PayPal', icon: Wallet },
-  Stripe: { label: 'Credit / debit card', icon: CreditCard },
-  CashOnDelivery: { label: 'Cash on delivery', icon: Banknote },
-};
 
 const ProductDetailsPage = async (props: {
   params: Promise<{ slug: string }>;
@@ -36,11 +28,11 @@ const ProductDetailsPage = async (props: {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const session = await auth();
+  const session = await getSession();
   const userId = session?.user?.id;
 
-  const [cart, related] = await Promise.all([
-    getMyCart(),
+  const [bag, related] = await Promise.all([
+    getMyBag(),
     getAllProducts({
       query: 'all',
       category: product.category,
@@ -54,7 +46,7 @@ const ProductDetailsPage = async (props: {
     .slice(0, 4);
 
   const inStock = product.stock > 0;
-  const pageUrl = encodeURIComponent(`${SERVER_URL}/product/${product.slug}`);
+  const pageUrl = encodeURIComponent(`${siteConfig.url}/product/${product.slug}`);
   const shareLinks = [
     {
       name: 'Twitter',
@@ -128,8 +120,8 @@ const ProductDetailsPage = async (props: {
             <div className='flex flex-col gap-2'>
               {inStock ? (
                 <div className='w-full max-w-[240px]'>
-                  <AddToCart
-                    cart={cart}
+                  <AddToBag
+                    bag={bag}
                     item={{
                       productId: product.id,
                       name: product.name,
@@ -192,22 +184,18 @@ const ProductDetailsPage = async (props: {
 
             <div className='flex flex-col gap-4 rounded-[10px] border border-brand-line px-4 py-3.5'>
               <h2 className='font-semibold text-brand-ink'>
-                Guaranteed Safe Checkout
+                Payment options
               </h2>
               <ul className='flex flex-wrap gap-2'>
-                {PAYMENT_METHODS.map((m) => {
-                  const info = PAYMENT_LABELS[m] ?? { label: m, icon: Wallet };
-                  const Icon = info.icon;
-                  return (
-                    <li
-                      key={m}
-                      className='flex items-center gap-1.5 rounded-md border border-brand-line bg-white px-2.5 py-1.5 text-xs font-semibold text-brand-ink2'
-                    >
-                      <Icon className='size-4 text-brand-blue' />
-                      {info.label}
-                    </li>
-                  );
-                })}
+                {PAYMENT_METHODS.map((m) => (
+                  <li
+                    key={m}
+                    className='flex items-center gap-1.5 rounded-md border border-brand-line bg-white px-2.5 py-1.5 text-xs font-semibold text-brand-ink2'
+                  >
+                    <Banknote className='size-4 text-brand-blue' />
+                    {paymentMethodLabel(m)}
+                  </li>
+                ))}
               </ul>
             </div>
           </div>

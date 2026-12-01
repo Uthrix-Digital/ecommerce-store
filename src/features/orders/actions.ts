@@ -2,35 +2,29 @@
 
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
 import { formatError } from '@/lib/utils';
-import { auth } from '@/lib/auth';
-import { getMyCart } from '@/features/cart/queries';
+import { getMyBag } from '@/features/bag/queries';
 import { getUserById } from '@/features/users/queries';
 import { insertOrderSchema } from '@/features/orders/schemas';
 import { prisma } from '@/lib/db/prisma';
-import { CartItem } from '@/features/cart/types';
-import { PaymentResult } from '@/features/orders/types';
-import { paypal } from '@/lib/payments/paypal';
+import { BagItem } from '@/features/bag/types';
+import { PAYMENT_METHODS } from '@/features/checkout/payment-methods';
 import { revalidatePath } from 'next/cache';
-import { requireAdmin } from '@/lib/auth/guards';
+import { requireAdmin, requireUser } from '@/lib/auth/guards';
 import { updateOrderToPaid } from '@/features/orders/service';
 
 // Create order and create the order items
 export async function createOrder() {
+  const { userId } = await requireUser();
+
   try {
-    const session = await auth();
-    if (!session) throw new Error('User is not authenticated');
-
-    const cart = await getMyCart();
-    const userId = session?.user?.id;
-    if (!userId) throw new Error('User not found');
-
+    const bag = await getMyBag();
     const user = await getUserById(userId);
 
-    if (!cart || cart.items.length === 0) {
+    if (!bag || bag.items.length === 0) {
       return {
         success: false,
-        message: 'Your cart is empty',
-        redirectTo: '/cart',
+        message: 'Your bag is empty',
+        redirectTo: '/bag',
       };
     }
 
@@ -42,7 +36,8 @@ export async function createOrder() {
       };
     }
 
-    if (!user.paymentMethod) {
+    // A saved method the store no longer offers (e.g. PayPal) must be re-picked
+    if (!user.paymentMethod || !PAYMENT_METHODS.includes(user.paymentMethod)) {
       return {
         success: false,
         message: 'No payment method',
@@ -55,18 +50,18 @@ export async function createOrder() {
       userId: user.id,
       shippingAddress: user.address,
       paymentMethod: user.paymentMethod,
-      itemsPrice: cart.itemsPrice,
-      shippingPrice: cart.shippingPrice,
-      taxPrice: cart.taxPrice,
-      totalPrice: cart.totalPrice,
+      itemsPrice: bag.itemsPrice,
+      shippingPrice: bag.shippingPrice,
+      taxPrice: bag.taxPrice,
+      totalPrice: bag.totalPrice,
     });
 
     // Create a transaction to create order and order items in database
     const insertedOrderId = await prisma.$transaction(async (tx) => {
       // Create order
       const insertedOrder = await tx.order.create({ data: order });
-      // Create order items from the cart items
-      for (const item of cart.items as CartItem[]) {
+      // Create order items from the bag items
+      for (const item of bag.items as BagItem[]) {
         await tx.orderItem.create({
           data: {
             ...item,
@@ -75,9 +70,9 @@ export async function createOrder() {
           },
         });
       }
-      // Clear cart
+      // Clear bag
       await tx.cart.update({
-        where: { id: cart.id },
+        where: { id: bag.id },
         data: {
           items: [],
           totalPrice: 0,
@@ -103,94 +98,6 @@ export async function createOrder() {
   }
 }
 
-// Create new paypal order
-export async function createPayPalOrder(orderId: string) {
-  try {
-    // Get order from database
-    const order = await prisma.order.findFirst({
-      where: {
-        id: orderId,
-      },
-    });
-
-    if (order) {
-      // Create paypal order
-      const paypalOrder = await paypal.createOrder(Number(order.totalPrice));
-
-      // Update order with paypal order id
-      await prisma.order.update({
-        where: { id: orderId },
-        data: {
-          paymentResult: {
-            id: paypalOrder.id,
-            email_address: '',
-            status: '',
-            pricePaid: 0,
-          },
-        },
-      });
-
-      return {
-        success: true,
-        message: 'Item order created successfully',
-        data: paypalOrder.id,
-      };
-    } else {
-      throw new Error('Order not found');
-    }
-  } catch (error) {
-    return { success: false, message: formatError(error) };
-  }
-}
-
-// Approve paypal order and update order to paid
-export async function approvePayPalOrder(
-  orderId: string,
-  data: { orderID: string }
-) {
-  try {
-    // Get order from database
-    const order = await prisma.order.findFirst({
-      where: {
-        id: orderId,
-      },
-    });
-
-    if (!order) throw new Error('Order not found');
-
-    const captureData = await paypal.capturePayment(data.orderID);
-
-    if (
-      !captureData ||
-      captureData.id !== (order.paymentResult as PaymentResult)?.id ||
-      captureData.status !== 'COMPLETED'
-    ) {
-      throw new Error('Error in PayPal payment');
-    }
-
-    // Update order to paid
-    await updateOrderToPaid({
-      orderId,
-      paymentResult: {
-        id: captureData.id,
-        status: captureData.status,
-        email_address: captureData.payer.email_address,
-        pricePaid:
-          captureData.purchase_units[0]?.payments?.captures[0]?.amount?.value,
-      },
-    });
-
-    revalidatePath(`/order/${orderId}`);
-
-    return {
-      success: true,
-      message: 'Your order has been paid',
-    };
-  } catch (error) {
-    return { success: false, message: formatError(error) };
-  }
-}
-
 // Delete an order
 export async function deleteOrder(id: string) {
   await requireAdmin();
@@ -209,8 +116,8 @@ export async function deleteOrder(id: string) {
   }
 }
 
-// Update COD order to paid
-export async function updateOrderToPaidCOD(orderId: string) {
+// Record the cash collected on delivery: marks the order paid
+export async function markOrderAsPaid(orderId: string) {
   await requireAdmin();
 
   try {
@@ -224,7 +131,7 @@ export async function updateOrderToPaidCOD(orderId: string) {
   }
 }
 
-// Update COD order to delivered
+// Mark a paid order as delivered
 export async function deliverOrder(orderId: string) {
   await requireAdmin();
 

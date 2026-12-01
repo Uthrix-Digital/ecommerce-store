@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PAYMENT_METHODS } from '@/config';
+import { PAYMENT_METHODS } from '@/features/checkout/payment-methods';
 
 // Schema for the shipping address
 export const shippingAddressSchema = z.object({

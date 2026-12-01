@@ -1,11 +1,10 @@
 import 'server-only';
 
 import { convertToPlainObject } from '@/lib/utils';
-import { auth } from '@/lib/auth';
 import { prisma } from '@/lib/db/prisma';
-import { PAGE_SIZE } from '@/config';
+import { PAGE_SIZE } from '@/config/pagination';
 import { Prisma } from '@prisma/client';
-import { requireAdmin } from '@/lib/auth/guards';
+import { requireAdmin, requireUser } from '@/lib/auth/guards';
 
 // Get order by id
 export async function getOrderById(orderId: string) {
@@ -22,7 +21,7 @@ export async function getOrderById(orderId: string) {
   return convertToPlainObject(data);
 }
 
-// Get user's orders
+// Get the signed-in user's orders, newest first, with their items
 export async function getMyOrders({
   limit = PAGE_SIZE,
   page,
@@ -30,23 +29,46 @@ export async function getMyOrders({
   limit?: number;
   page: number;
 }) {
-  const session = await auth();
-  if (!session) throw new Error('User is not authorized');
+  const { userId } = await requireUser();
 
-  const data = await prisma.order.findMany({
-    where: { userId: session?.user?.id },
-    orderBy: { createdAt: 'desc' },
-    take: limit,
-    skip: (page - 1) * limit,
-  });
-
-  const dataCount = await prisma.order.count({
-    where: { userId: session?.user?.id },
-  });
+  const [data, dataCount] = await Promise.all([
+    prisma.order.findMany({
+      where: { userId },
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+      skip: (page - 1) * limit,
+      include: { orderitems: true },
+      // paymentResult is legacy PayPal/Stripe data; keep it off the page
+      omit: { paymentResult: true },
+    }),
+    prisma.order.count({ where: { userId } }),
+  ]);
 
   return {
-    data,
-    totalPages: Math.ceil(dataCount / limit),
+    data: convertToPlainObject(data),
+    totalCount: dataCount,
+    totalPages: Math.max(1, Math.ceil(dataCount / limit)),
+  };
+}
+
+// Totals for the signed-in user's account overview
+export async function getMyOrderStats() {
+  const { userId } = await requireUser();
+
+  const [total, inProgress, spent] = await Promise.all([
+    prisma.order.count({ where: { userId } }),
+    prisma.order.count({ where: { userId, isDelivered: false } }),
+    prisma.order.aggregate({
+      where: { userId, isPaid: true },
+      _sum: { totalPrice: true },
+    }),
+  ]);
+
+  return {
+    total,
+    inProgress,
+    // Cash is recorded when an admin marks the order paid
+    totalSpent: spent._sum.totalPrice?.toString() ?? '0',
   };
 }
 

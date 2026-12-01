@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { Search as SearchIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const Search = ({ className }: { className?: string }) => {
@@ -12,17 +12,13 @@ const Search = ({ className }: { className?: string }) => {
           aria-label='Search products'
           className='h-full w-full rounded-[26px] bg-transparent pl-5 pr-14 text-base font-semibold text-brand-ink placeholder:text-brand-gray focus:outline-none'
         />
+        {/* Sits inside the field, vertically centred */}
         <button
           type='submit'
           aria-label='Search'
-          className='absolute -right-0.5 -top-0.5 size-[46px] rounded-full transition-opacity hover:opacity-90'
+          className='absolute right-1.5 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-brand-blue text-white transition-opacity hover:opacity-90'
         >
-          <Image
-            src='/images/icons/search-button.svg'
-            alt=''
-            width={46}
-            height={46}
-          />
+          <SearchIcon className='size-4' strokeWidth={2.5} />
         </button>
       </div>
     </form>

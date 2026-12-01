@@ -11,7 +11,7 @@ type SummaryItem = {
   qty: number;
 };
 
-// "Your order" panel: works for both a cart and a placed order
+// "Your order" panel: works for both a bag and a placed order
 const OrderSummary = ({
   items,
   itemsPrice,

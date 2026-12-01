@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PAYMENT_METHODS } from '@/config';
+import { PAYMENT_METHODS } from '@/features/checkout/payment-methods';
 import { currency } from '@/lib/validation';
 import { shippingAddressSchema } from '@/features/checkout/schemas';
 

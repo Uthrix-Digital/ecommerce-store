@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { CONTACT } from '@/features/contact/info';
+import { siteConfig } from '@/config/site';
 
 const inputClass =
   'w-full rounded-[10px] border-2 border-brand-line bg-white px-3.5 text-base text-brand-ink placeholder:text-brand-gray focus:border-brand-blue focus:outline-none';
@@ -30,7 +30,7 @@ const ContactForm = () => {
       .filter((line) => line !== '')
       .join('\n');
 
-    const href = `mailto:${CONTACT.email}?subject=${encodeURIComponent(
+    const href = `mailto:${siteConfig.contact.email}?subject=${encodeURIComponent(
       `Message from ${name}`
     )}&body=${encodeURIComponent(body)}`;
 
@@ -87,10 +87,10 @@ const ContactForm = () => {
             Your email app should open with your message. If it doesn&apos;t,
             write to{' '}
             <a
-              href={`mailto:${CONTACT.email}`}
+              href={`mailto:${siteConfig.contact.email}`}
               className='font-semibold text-brand-blue'
             >
-              {CONTACT.email}
+              {siteConfig.contact.email}
             </a>
             .
           </p>

@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { APP_NAME } from '@/config';
+import { siteConfig } from '@/config/site';
 import Toolbar from '@/components/layout/header/toolbar';
 import Menu from '@/components/layout/header/menu';
 import NavLinks from '@/components/layout/header/nav-links';
@@ -15,7 +15,7 @@ const Header = () => {
         <Link href='/' className='shrink-0'>
           <Image
             src='/images/brand/logo.png'
-            alt={`${APP_NAME} logo`}
+            alt={`${siteConfig.name} logo`}
             width={144}
             height={53}
             priority
@@ -24,15 +24,19 @@ const Header = () => {
         </Link>
         <div className='hidden items-center gap-6 xl:flex'>
           <Suspense>
-            <NavLinks className='flex items-center gap-6' />
+            <NavLinks
+              className='flex items-center gap-6'
+              categories={
+                <CategoryDrawer
+                  trigger={
+                    <button className='whitespace-nowrap py-2.5 text-base font-bold text-foreground transition-colors hover:text-brand-blue'>
+                      Categories
+                    </button>
+                  }
+                />
+              }
+            />
           </Suspense>
-          <CategoryDrawer
-            trigger={
-              <button className='whitespace-nowrap py-2.5 text-base font-bold text-foreground transition-colors hover:text-brand-blue'>
-                Categories
-              </button>
-            }
-          />
         </div>
         <Menu />
       </div>

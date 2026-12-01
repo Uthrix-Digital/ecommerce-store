@@ -1,15 +1,20 @@
-import { APP_NAME } from '@/config';
+import { siteConfig } from '@/config/site';
 import Image from 'next/image';
 import Link from 'next/link';
 import Menu from '@/components/layout/header/menu';
 import MainNav from './main-nav';
 import AdminSearch from '@/components/layout/admin-search';
+import { requireAdmin } from '@/lib/auth/guards';
 
-export default function AdminLayout({
+export default async function AdminLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Backstop only: layouts don't re-run on client navigation, so every admin
+  // page and action still calls requireAdmin() itself.
+  await requireAdmin();
+
   return (
     <>
       <div className='flex flex-col'>
@@ -20,7 +25,7 @@ export default function AdminLayout({
                 src='/images/logo.svg'
                 height={48}
                 width={48}
-                alt={APP_NAME}
+                alt={siteConfig.name}
               />
             </Link>
             <MainNav className='mx-6' />

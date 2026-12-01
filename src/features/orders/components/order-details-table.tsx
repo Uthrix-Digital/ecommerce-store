@@ -7,35 +7,15 @@ import OrderSummary from '@/features/checkout/components/order-summary';
 import AddressBlock from '@/features/checkout/components/address-block';
 import { useToast } from '@/hooks/use-toast';
 import { useTransition } from 'react';
-import {
-  PayPalButtons,
-  PayPalScriptProvider,
-  usePayPalScriptReducer,
-} from '@paypal/react-paypal-js';
-import {
-  createPayPalOrder,
-  approvePayPalOrder,
-  updateOrderToPaidCOD,
-  deliverOrder,
-} from '@/features/orders/actions';
-import StripePayment from '@/features/orders/components/stripe-payment';
-
-const PAYMENT_LABELS: Record<string, string> = {
-  PayPal: 'PayPal',
-  Stripe: 'Credit card (Stripe)',
-  CashOnDelivery: 'Cash on delivery',
-};
+import { markOrderAsPaid, deliverOrder } from '@/features/orders/actions';
+import { paymentMethodLabel } from '@/features/checkout/payment-methods';
 
 const OrderDetailsTable = ({
   order,
-  paypalClientId,
   isAdmin,
-  stripeClientSecret,
 }: {
-  order: Omit<Order, 'paymentResult'>;
-  paypalClientId: string;
+  order: Order;
   isAdmin: boolean;
-  stripeClientSecret: string | null;
 }) => {
   const {
     id,
@@ -52,43 +32,7 @@ const OrderDetailsTable = ({
     deliveredAt,
   } = order;
 
-  const { toast } = useToast();
-
-  const PrintLoadingState = () => {
-    const [{ isPending, isRejected }] = usePayPalScriptReducer();
-    let status = '';
-
-    if (isPending) {
-      status = 'Loading PayPal...';
-    } else if (isRejected) {
-      status = 'Error Loading PayPal';
-    }
-    return status;
-  };
-
-  const handleCreatePayPalOrder = async () => {
-    const res = await createPayPalOrder(order.id);
-
-    if (!res.success) {
-      toast({
-        variant: 'destructive',
-        description: res.message,
-      });
-    }
-
-    return res.data;
-  };
-
-  const handleApprovePayPalOrder = async (data: { orderID: string }) => {
-    const res = await approvePayPalOrder(order.id, data);
-
-    toast({
-      variant: res.success ? 'default' : 'destructive',
-      description: res.message,
-    });
-  };
-
-  // Button to mark order as paid
+  // Button for an admin to record the cash payment taken on delivery
   const MarkAsPaidButton = () => {
     const [isPending, startTransition] = useTransition();
     const { toast } = useToast();
@@ -99,7 +43,7 @@ const OrderDetailsTable = ({
         disabled={isPending}
         onClick={() =>
           startTransition(async () => {
-            const res = await updateOrderToPaidCOD(order.id);
+            const res = await markOrderAsPaid(order.id);
             toast({
               variant: res.success ? 'default' : 'destructive',
               description: res.message,
@@ -154,7 +98,7 @@ const OrderDetailsTable = ({
         <CheckoutCard title='Payment'>
           <div className='flex flex-col gap-3'>
             <p className='font-semibold text-brand-ink'>
-              {PAYMENT_LABELS[paymentMethod] ?? paymentMethod}
+              {paymentMethodLabel(paymentMethod)}
             </p>
             {statusPill(
               isPaid,
@@ -185,32 +129,10 @@ const OrderDetailsTable = ({
         totalPrice={totalPrice}
         title={`Order ${formatId(id)}`}
       >
-        {/* PayPal Payment */}
-        {!isPaid && paymentMethod === 'PayPal' && (
-          <div>
-            <PayPalScriptProvider options={{ clientId: paypalClientId }}>
-              <PrintLoadingState />
-              <PayPalButtons
-                createOrder={handleCreatePayPalOrder}
-                onApprove={handleApprovePayPalOrder}
-              />
-            </PayPalScriptProvider>
-          </div>
-        )}
-
-        {/* Stripe Payment */}
-        {!isPaid && paymentMethod === 'Stripe' && stripeClientSecret && (
-          <StripePayment
-            priceInCents={Number(order.totalPrice) * 100}
-            orderId={order.id}
-            clientSecret={stripeClientSecret}
-          />
-        )}
-
-        {/* Cash On Delivery */}
-        {isAdmin && !isPaid && paymentMethod === 'CashOnDelivery' && (
-          <MarkAsPaidButton />
-        )}
+        {/* Payment is collected in cash on delivery; an admin records it.
+            Older unpaid orders from removed online methods are settled the
+            same way. */}
+        {isAdmin && !isPaid && <MarkAsPaidButton />}
         {isAdmin && isPaid && !isDelivered && <MarkAsDeliveredButton />}
       </OrderSummary>
     </div>

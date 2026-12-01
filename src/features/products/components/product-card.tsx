@@ -1,10 +1,21 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { Product } from '@/features/products/types';
-import Rating from '@/features/products/components/rating';
+import { Bag } from '@/features/bag/types';
+import AddToBag from '@/features/bag/components/add-to-bag';
 import { formatCurrency } from '@/lib/utils';
 
-const ProductCard = ({ product }: { product: Product }) => {
+// Ratings only show on the product page, not on cards.
+// Pass `withAddToBag` (and the visitor's bag) to show the Add to bag button.
+const ProductCard = ({
+  product,
+  withAddToBag = false,
+  bag,
+}: {
+  product: Product;
+  withAddToBag?: boolean;
+  bag?: Bag;
+}) => {
   const inStock = product.stock > 0;
 
   return (
@@ -43,7 +54,19 @@ const ProductCard = ({ product }: { product: Product }) => {
             {formatCurrency(product.price)}
           </p>
         </div>
-        <Rating value={Number(product.rating)} />
+        {withAddToBag && inStock && (
+          <AddToBag
+            bag={bag}
+            item={{
+              productId: product.id,
+              name: product.name,
+              slug: product.slug,
+              price: product.price,
+              qty: 1,
+              image: product.images[0],
+            }}
+          />
+        )}
       </div>
     </div>
   );

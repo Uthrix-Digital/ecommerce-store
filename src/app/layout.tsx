@@ -1,8 +1,12 @@
 import type { Metadata } from 'next';
-import { Baloo_Bhaina_2, Comfortaa, Comic_Neue, Poppins } from 'next/font/google';
+import {
+  Baloo_Bhaina_2,
+  Comfortaa,
+  Comic_Neue,
+  Poppins,
+} from 'next/font/google';
 import '@/assets/styles/globals.css';
-import { APP_DESCRIPTION, APP_NAME, SERVER_URL } from '@/config';
-import { ThemeProvider } from 'next-themes';
+import { siteConfig } from '@/config/site';
 import { Toaster } from '@/components/ui/toaster';
 
 const comfortaa = Comfortaa({
@@ -32,11 +36,11 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   title: {
-    template: `%s | ${APP_NAME}`,
-    default: APP_NAME,
+    template: `%s | ${siteConfig.name}`,
+    default: siteConfig.name,
   },
-  description: APP_DESCRIPTION,
-  metadataBase: new URL(SERVER_URL),
+  description: siteConfig.description,
+  metadataBase: new URL(siteConfig.url),
 };
 
 export default function RootLayout({
@@ -45,19 +49,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang='en' suppressHydrationWarning>
+    <html lang='en'>
       <body
         className={`${comfortaa.variable} ${comicNeue.variable} ${baloo.variable} ${poppins.variable} font-sans antialiased`}
       >
-        <ThemeProvider
-          attribute='class'
-          defaultTheme='light'
-          enableSystem
-          disableTransitionOnChange
-        >
-          {children}
-          <Toaster />
-        </ThemeProvider>
+        {children}
+        <Toaster />
       </body>
     </html>
   );

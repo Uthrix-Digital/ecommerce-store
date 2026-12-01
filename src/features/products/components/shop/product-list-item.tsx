@@ -1,19 +1,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Product } from '@/features/products/types';
-import { Cart } from '@/features/cart/types';
-import Rating from '@/features/products/components/rating';
-import AddToCart from '@/features/cart/components/add-to-cart';
+import { Bag } from '@/features/bag/types';
+import AddToBag from '@/features/bag/components/add-to-bag';
 import { formatCurrency } from '@/lib/utils';
 
 // Row used by the shop's list view
-const ProductListItem = ({
-  product,
-  cart,
-}: {
-  product: Product;
-  cart?: Cart;
-}) => {
+const ProductListItem = ({ product, bag }: { product: Product; bag?: Bag }) => {
   const inStock = product.stock > 0;
 
   return (
@@ -46,22 +39,19 @@ const ProductListItem = ({
             {product.description}
           </p>
         </div>
-        <div className='flex flex-col gap-3'>
-          <p
-            className={
-              inStock
-                ? 'font-price text-lg font-semibold leading-[1.2] text-brand-green'
-                : 'font-price text-lg font-semibold leading-[1.2] text-brand-gray'
-            }
-          >
-            {formatCurrency(product.price)}
-          </p>
-          <Rating value={Number(product.rating)} />
-        </div>
+        <p
+          className={
+            inStock
+              ? 'font-price text-lg font-semibold leading-[1.2] text-brand-green'
+              : 'font-price text-lg font-semibold leading-[1.2] text-brand-gray'
+          }
+        >
+          {formatCurrency(product.price)}
+        </p>
         {inStock && (
           <div className='w-[160px]'>
-            <AddToCart
-              cart={cart}
+            <AddToBag
+              bag={bag}
               item={{
                 productId: product.id,
                 name: product.name,

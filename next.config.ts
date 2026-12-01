@@ -8,7 +8,17 @@ const nextConfig: NextConfig = {
         hostname: 'utfs.io',
         port: '',
       },
+      {
+        // Google profile pictures (User.image for Google sign-ins)
+        protocol: 'https',
+        hostname: 'lh3.googleusercontent.com',
+        port: '',
+      },
     ],
+  },
+  // The cart was renamed to "bag"; keep old links and bookmarks working
+  async redirects() {
+    return [{ source: '/cart', destination: '/bag', permanent: true }];
   },
 };
 

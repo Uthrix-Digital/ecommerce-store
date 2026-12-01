@@ -1,43 +1,45 @@
 # CLAUDE.md
 
-Prostore — full-stack e-commerce app. Next.js 16 (App Router, RSC) + React 19 + TypeScript (strict) + Prisma 6 on Neon Postgres + NextAuth v5 (beta) + Tailwind 3 / shadcn/ui.
+Prostore — full-stack e-commerce app. Next.js 16 (App Router, RSC) + React 19 + TypeScript (strict) + Prisma 6 on Neon Postgres + Better Auth + Tailwind 3 / shadcn/ui.
 
 ## Commands
 - Next 16 needs **Node ≥ 20.9**. The Bash tool's `node` is 18, so run `npm run build` and `npm run dev` from PowerShell, which has Node 24 via nvm.
-- `npm run dev` · `npm run build` · `npm run lint` (`eslint src`) · `npm test` (Jest + ts-jest, tests in `src/**/__tests__`)
-- `npx prisma migrate dev --name <name>` after editing `prisma/schema.prisma` (`postinstall` runs `prisma generate`)
-- `npm run db:seed` — **wipes** products/users/accounts/sessions, then reseeds from `prisma/seed/sample-data.ts`
+- `npm run dev` · `npm run build` · `npm run typecheck` · `npm run lint` (`eslint src`) · `npm test` (Jest + ts-jest, tests in `**/__tests__`)
+- `npm run db:migrate -- --name <name>` after editing `prisma/schema.prisma` (`postinstall` runs `prisma generate`). `db:status` / `db:deploy` also exist.
+- There is no seed script. Data is created through the app: products in `/admin/products`, users by signing up. To make a user an admin, set `User.role` to `admin` (e.g. in `npx prisma studio`).
+- `npm run env:pull` writes the Vercel development env into `.env` (Prisma reads `.env`, not `.env.local`).
 - `npx prisma studio` · `npm run email` previews React Email templates on :3001
-- Both `package-lock.json` and `bun.lock` exist. Use npm.
+- Both `package-lock.json` and `bun.lock` exist. Use npm. `bun.lock` is not kept in sync.
 
 ## Layout (alias `@/*` → `src/*`)
 ```
 src/
   app/                    routes only: pages, layouts, route handlers
-    (storefront)/         / · /product/[slug] · /search · /cart   (header+footer layout)
+    (storefront)/         / · /product/[slug] · /search · /bag    (header+footer layout)
     (checkout)/           /shipping-address · /payment-method · /place-order · /order/[id]
     (account)/user/       /user/orders · /user/profile
-    (auth)/               /sign-in · /sign-up
+    (auth)/               /sign-in · /sign-up · /verify-email · /forgot-password · /reset-password
     admin/                /admin/* (overview, products, orders, users)
-    api/                  auth/[...nextauth] · uploadthing · webhooks/stripe
-  features/<domain>/      products · cart · orders · reviews · users · auth · checkout
+    api/                  auth/[...all] (Better Auth) · uploadthing
+  features/<domain>/      products · bag · orders · reviews · users · auth · checkout
     queries.ts            reads; `import 'server-only'`; call from server components
     actions.ts            'use server' mutations (+ reads that client components need)
     service.ts            server-only internals (orders: updateOrderToPaid)
     schemas.ts            Zod schemas · types.ts → z.infer types
+    defaults.ts           form default values, typed z.input<typeof schema>
+    constants.ts          feature constants (checkout uses payment-methods.ts)
     components/           that domain's components (client forms, tables, cards)
   components/ui/          shadcn primitives (add via shadcn CLI)
   components/layout/      header/*, footer, admin-search
   components/shared/      pagination, delete-dialog, deal-countdown, icon-boxes…
-  lib/auth/               index.ts (NextAuth: auth/signIn/signOut) · config.ts (edge-safe) · guards.ts
+  lib/auth/               index.ts (Better Auth instance) · guards.ts (getSession/require*) · password.ts · hooks.ts
   lib/db/prisma.ts        Prisma + Neon adapter; $extends turns Decimals into strings
-  lib/payments/           paypal.ts · stripe.ts (getStripe(), lazy)
-  lib/email/              Resend + React Email (sendPurchaseReceipt)
+  lib/email/              Resend + React Email (sendPurchaseReceipt, sendVerifyEmail, sendResetPasswordEmail)
   lib/utils/              cn, format (currency/date/round2), errors (formatError), serialize, url
   lib/validation.ts       shared Zod primitives (currency)
-  config/                 constants.ts (env-backed) · defaults.ts (form defaults); import from '@/config'
-  middleware.ts           NextAuth edge middleware (protected paths + guest cart cookie)
-prisma/                   schema.prisma, migrations/, seed/
+  config/                 app-wide config only: site.ts (siteConfig: name, url, contact, socials) · currency.ts · pagination.ts (PAGE_SIZE). No barrel: import '@/config/site'
+  proxy.ts                optimistic redirect when no session cookie on protected paths + guest cart cookie
+prisma/                   schema.prisma, migrations/
 ```
 
 ## Adding a feature: where things go
@@ -45,34 +47,49 @@ prisma/                   schema.prisma, migrations/, seed/
 - Read used only by server components → `queries.ts`. Never put reads in `actions.ts`: every export of a `'use server'` file is a public endpoint.
 - Mutation, or a read a `'use client'` file must call → `actions.ts`.
 - Code that must never be client-callable (payment confirmation, etc.) → `service.ts` with `import 'server-only'`.
-- Cross-feature imports are fine (`orders` uses `cart/queries`, `checkout/schemas`). Import by full path, e.g. `@/features/cart/queries`. There are no feature barrels.
+- Cross-feature imports are fine (`orders` uses `bag/queries`, `checkout/schemas`). Import by full path, e.g. `@/features/bag/queries`. There are no feature barrels.
 
 ## Conventions
 - **Server action shape**: `try { schema.parse(data); prisma...; revalidatePath(...); return { success: true, message } } catch (e) { return { success: false, message: formatError(e) } }`.
-- **Guards** (`@/lib/auth/guards`): admin pages and admin actions call `await requireAdmin()` first, **outside the try**. It redirects by throwing, and `formatError` would otherwise swallow that. `requireUser()` returns `{ session, userId }` or throws.
+- **Guards** (`@/lib/auth/guards`): admin pages and admin actions call `await requireAdmin()` first, **outside the try**. It redirects by throwing, and `formatError` would otherwise swallow that. `requireUser()` returns `{ session, userId }` or redirects to `/sign-in`; `requireOrderAccess(id)` allows the owner or an admin. Read the session with `getSession()`, never `auth.api.getSession` directly in pages.
 - Pass Prisma results through `convertToPlainObject()` before handing them to client components.
-- Money: Decimal(12,2) in the DB, **strings** in app code (`'19.99'`). Compute with `round2`, display with `formatCurrency`. A new Decimal column needs a `compute` entry in `lib/db/prisma.ts`.
-- Cart pricing lives in `features/cart/pricing.ts` (`calcPrice`): free shipping over $100, else $10; tax 15%.
+- Money: Decimal(12,2) in the DB, **strings** in app code (`'19.99'`). The store currency is **LKR**, set once in `config/currency.ts` (code, locale `en-LK`, narrow symbol → `Rs 1,250.00`). Compute with `round2`; display only with `formatCurrency` (`{ cents: false }` for copy like `Rs 15,000`). Never hardcode a symbol or amount in UI text. A new Decimal column needs a `compute` entry in `lib/db/prisma.ts`.
+- Bag pricing lives in `features/bag/pricing.ts` (`calcPrice`): `FREE_SHIPPING_THRESHOLD` (Rs 15,000), `SHIPPING_FEE` (Rs 500), `TAX_RATE` (15%). Toolbar, home, FAQ and terms copy render these constants.
+- **Payments: cash on delivery only.** There is no payment provider. `PAYMENT_METHODS` (`['CashOnDelivery']`), `DEFAULT_PAYMENT_METHOD` and `paymentMethodLabel()` live in `features/checkout/payment-methods.ts` and are fixed in code, not env-backed. Checkout keeps its 3 steps (shipping → payment method → place order). An admin records the cash with "Mark as paid" (`markOrderAsPaid` → `service.updateOrderToPaid`, which decrements stock and emails the receipt), then "Mark as delivered".
 - Pages are async server components, and `params`/`searchParams` are **Promises**.
-- Forms: react-hook-form + `zodResolver(schema)`, defaults from `@/config`. Submit through `useTransition` + a server action, and give feedback with `useToast` (`@/hooks/use-toast`). Auth forms use `useActionState`.
+- Forms: react-hook-form + `zodResolver(schema)`, defaults from the feature's `defaults.ts`, typed `z.input<typeof schema>` (input, not output: it's what the form submits, and it catches fields that drift from the schema). Submit through `useTransition` + a server action, and give feedback with `useToast` (`@/hooks/use-toast`). Auth forms use `useActionState`.
 - Lists paginate with `PAGE_SIZE` and `components/shared/pagination.tsx`. Filters live in URL search params.
 - Style: Prettier — single quotes (also in JSX), semicolons, 2 spaces, trailing commas es5, 80 columns. Tailwind CSS vars and custom utilities (`flex-between`, `flex-center`, `wrapper`, `h1-bold`…) are in `src/assets/styles/globals.css`. Icons come from `lucide-react`.
 
 ## Auth
-- `lib/auth/config.ts` (used by middleware) defines the protected-path regexes and sets the `sessionCartId` cookie for guest carts.
-- `lib/auth/index.ts`: Credentials provider, 30-day JWT sessions, `session.user.{id,role,name}`. On sign-in it merges the guest cart into the user's cart. Types extend in `src/types/next-auth.d.ts`.
-- Roles are `'admin' | 'user'`, stored as a string. The seeded admin is `admin@example.com` / `123456`.
+- Better Auth (`lib/auth/index.ts`), Prisma adapter, ids generated by Postgres (`generateId: false`). Plugins: `admin` (role/ban fields) and `nextCookies` (lets server actions set auth cookies; keep it last).
+- Sessions are database rows, 30 days, **no cookie cache**: every request reads the session, so sign-outs, bans and role changes apply at once. `getSession()` in `guards.ts` caches it per request.
+- Email/password requires a verified email (`requireEmailVerification`). Sign-up doesn't sign in: the emailed link does (`autoSignInAfterVerification`) and lands on `/verify-email`. Signing in unverified resends the link.
+- Password reset: `/forgot-password` → email → `/api/auth/reset-password/<token>` → `/reset-password?token=`. A reset signs out every session.
+- Google sign-in is on only when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set (`isGoogleEnabled`). Accounts with the same email link automatically.
+- Passwords: scrypt (`password.ts`). Accounts from the Auth.js era still hold a hex HMAC hash keyed with `ENCRYPTION_KEY`; they verify, and `hooks.ts` re-hashes them on sign-in. Hashes live on `Account.password` (`providerId = 'credential'`), not on User.
+- `hooks.ts` runs after any endpoint that creates a session: merges the guest cart (`sessionCartId` cookie) into the user's cart when it has items. Sign-out keeps the user's cart and gives the browser a new `sessionCartId`.
+- Auth server actions (`features/auth/actions.ts`) call `auth.api.*` with `headers: await headers()` and map Better Auth error codes to messages.
+- In `next dev`, verification and reset links are also printed to the server console, and a Resend failure is only a warning.
+- Roles are `'admin' | 'user'`, stored as a string. New passwords need 8–128 characters (Better Auth's default); sign-in has no length rule so older passwords still work.
 
 ## Data model (prisma/schema.prisma)
-- Core tables: Product, User, Account, Session, VerificationToken.
-- Cart: `items` is a `Json[]` of CartItem, found by `sessionCartId` or `userId`.
-- Order: shippingAddress and paymentResult are JSON, plus isPaid/isDelivered flags. OrderItem has a composite PK (orderId + productId).
+- Core tables: Product, User, Account, Session, Verification, in Better Auth's schema (see `docs/AUTH_MIGRATION_PLAN.md`). `User.emailVerified` is a boolean; `role`, `banned`, `banReason`, `banExpires` come from the admin plugin.
+- Cart: `items` is a `Json[]` of BagItem, found by `sessionCartId` or `userId`.
+- **The shopping cart is called a "bag"** everywhere in code and UI (`features/bag`, `/bag`, `getMyBag`, `BagItem`; `/cart` redirects to `/bag` in `next.config.ts`). Only the database layer keeps "cart": the `Cart` model (`prisma.cart`), `Prisma.CartUpdateitemsInput` and the `sessionCartId` column/cookie, so no migration was needed. Don't rename those without a migration plan.
+- Order: shippingAddress is JSON, plus paymentMethod and isPaid/isDelivered flags. `Order.paymentResult` (JSON) and `User.paymentMethod` are legacy columns kept for older PayPal/Stripe orders: the code no longer writes `paymentResult`, and it treats a saved user method that is no longer offered as unset. OrderItem has a composite PK (orderId + productId).
 - Review: creating one updates Product.rating and numReviews.
 - All PKs are UUIDs from `gen_random_uuid()`.
 
+## Deployment (full guide: `docs/DEPLOYMENT.md`)
+- `main` → Vercel Production → Neon `production` branch. `development` → Vercel Preview (`dev.` domain) → Neon `development` branch. Feature branches → PR into `development`.
+- Vercel runs `vercel-build`: `prisma generate`, then `scripts/migrate-on-deploy.mjs` (migrates only for production and the `development` preview, or with `RUN_MIGRATIONS=true`), then `next build`. The build prerenders against the DB, so it needs a reachable database.
+- Migrations must work with the code that is currently live (they run before the new code is), so make breaking changes in two steps. CI (`.github/workflows/ci.yml`) fails on schema changes that have no migration.
+- `schema.prisma` has `directUrl = DATABASE_URL_UNPOOLED`; migrations need it, and `vercel-build` fails without it wherever migrations run. Database vars use the same names in every Vercel environment: Production → Neon `production`, Preview (all branches) and Development → Neon `development`.
+
 ## Gotchas
-- `ENCRYPTION_KEY` (HMAC key for password hashing, `lib/encrypt.ts`) must be set, or every sign-in fails with NextAuth `error=Configuration`. Changing it invalidates all stored passwords. `.env` has no `STRIPE_WEBHOOK_SECRET`, and the Stripe keys are empty. Never commit `.env`.
-- `next start` (production mode) also needs `AUTH_TRUST_HOST=true`, and `NEXTAUTH_URL` must match the port being served. `next dev` trusts localhost automatically.
-- Next 16 warns that `middleware.ts` is deprecated in favor of `proxy.ts`. It still works.
-- Two lint errors predate the restructure: `hooks/use-toast.ts` (unused `actionTypes`) and `lib/email/purchase-receipt.tsx` (`require('dotenv')`).
+- Auth env: `BETTER_AUTH_SECRET` (falls back to `NEXTAUTH_SECRET`), `BETTER_AUTH_URL` (falls back to `NEXT_PUBLIC_SERVER_URL`; must match the origin being served, e.g. `next start -p 3002`), `RESEND_API_KEY` + `SENDER_EMAIL` (verification and reset emails), optional `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`.
+- Keep `ENCRYPTION_KEY` set and unchanged while legacy HMAC hashes remain: without it those users can't sign in (they can still reset their password). Never commit `.env`.
+- Prisma's engine DLL is locked while `next dev` runs on Windows, so stop the dev server before `prisma generate` / `npm install`.
+- Lint is clean; CI enforces it, so keep it that way.
 - `README.md` is the original course README and documents env var setup.

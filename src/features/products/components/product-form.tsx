@@ -1,7 +1,7 @@
 'use client';
 
 import { useToast } from '@/hooks/use-toast';
-import { productDefaultValues } from '@/config';
+import { productDefaultValues } from '@/features/products/defaults';
 import {
   insertProductSchema,
   updateProductSchema,

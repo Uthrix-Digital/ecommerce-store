@@ -1,24 +1,31 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
-import LegalPage, { LegalSection } from '@/features/legal/components/legal-page';
-import { CONTACT, emailHref } from '@/features/contact/info';
-import { APP_NAME } from '@/config';
+import LegalPage, {
+  LegalSection,
+} from '@/features/legal/components/legal-page';
+import { emailHref, siteConfig } from '@/config/site';
+import {
+  FREE_SHIPPING_THRESHOLD,
+  SHIPPING_FEE,
+  TAX_RATE,
+} from '@/features/bag/pricing';
+import { formatCurrency } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: 'Terms & Conditions',
-  description: `The terms that apply when you shop with ${APP_NAME}.`,
+  description: `The terms that apply when you shop with ${siteConfig.name}.`,
 };
 
 // Prices, shipping, tax and payment methods below mirror
-// features/cart/pricing.ts and config PAYMENT_METHODS. Update both together.
+// features/bag/pricing.ts and config PAYMENT_METHODS. Update both together.
 const SECTIONS: LegalSection[] = [
   {
     id: 'about',
     title: 'About these terms',
     content: (
       <p>
-        These terms apply to your use of the {APP_NAME} online store and to
-        every order you place with us. By using the site or placing an order,
+        These terms apply to your use of the {siteConfig.name} online store and
+        to every order you place with us. By using the site or placing an order,
         you agree to them. Please also read our{' '}
         <Link href='/privacy-policy'>Privacy Policy</Link>, which explains how
         we handle your personal information.
@@ -42,10 +49,10 @@ const SECTIONS: LegalSection[] = [
     title: 'Your account',
     content: (
       <p>
-        You need an account to check out. You are responsible for keeping
-        your password private and for activity on your account. Tell us
-        straight away if you think someone else has used it. We may suspend
-        accounts that are used fraudulently or break these terms.
+        You need an account to check out. You are responsible for keeping your
+        password private and for activity on your account. Tell us straight away
+        if you think someone else has used it. We may suspend accounts that are
+        used fraudulently or break these terms.
       </p>
     ),
   },
@@ -61,10 +68,10 @@ const SECTIONS: LegalSection[] = [
           product, and supervise young children during play.
         </p>
         <p>
-          Prices are shown in US dollars. A 15% tax is added to the items in
-          your cart and shown separately before you pay. If a product is listed
-          at an obviously wrong price, we may cancel the order and refund you in
-          full.
+          Prices are shown in Sri Lankan rupees (LKR). A {TAX_RATE * 100}% tax
+          is added to the items in your bag and shown separately before you
+          pay. If a product is listed at an obviously wrong price, we may cancel
+          the order and refund you in full.
         </p>
       </>
     ),
@@ -75,7 +82,7 @@ const SECTIONS: LegalSection[] = [
     content: (
       <p>
         When you click <strong>Place order</strong>, you make an offer to buy
-        the items in your cart. Your order page confirms that we have received
+        the items in your bag. Your order page confirms that we have received
         it. We may decline or cancel an order, for example if an item is out of
         stock, the price was wrong, or we suspect fraud. If that happens, we
         will let you know and refund anything you have paid.
@@ -87,11 +94,9 @@ const SECTIONS: LegalSection[] = [
     title: 'Payment',
     content: (
       <p>
-        You can pay by PayPal, by credit or debit card (processed securely by
-        Stripe), or with cash on delivery where available. Online payments are
-        taken when you complete payment on your order page. For cash on
-        delivery, please have the exact order total ready when your order
-        arrives.
+        We accept cash on delivery only. You pay the order total in cash when
+        your order arrives, so please have the exact amount ready. We do not
+        take card or other online payments.
       </p>
     ),
   },
@@ -102,13 +107,15 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           We are an online-only store and deliver to the address you give at
-          checkout. Shipping is free on orders over $100; smaller orders have a
-          flat $10 shipping fee, shown in your cart before you pay.
+          checkout. Shipping is free on orders over{' '}
+          {formatCurrency(FREE_SHIPPING_THRESHOLD, { cents: false })}; smaller
+          orders have a flat {formatCurrency(SHIPPING_FEE, { cents: false })}{' '}
+          shipping fee, shown in your bag before you pay.
         </p>
         <p>
-          Delivery times are estimates. We are not responsible for delays
-          caused by events outside our control, or by an incorrect address
-          entered at checkout. You can follow your order&apos;s status in{' '}
+          Delivery times are estimates. We are not responsible for delays caused
+          by events outside our control, or by an incorrect address entered at
+          checkout. You can follow your order&apos;s status in{' '}
           <Link href='/user/orders'>My orders</Link>.
         </p>
       </>
@@ -119,10 +126,10 @@ const SECTIONS: LegalSection[] = [
     title: 'Cancellations',
     content: (
       <p>
-        Orders can&apos;t be cancelled from your account. If you need to
-        cancel, contact us as soon as possible with your order number. We can
-        cancel orders that have not yet been shipped and will refund any
-        payment in full.
+        Orders can&apos;t be cancelled from your account. If you need to cancel,
+        contact us as soon as possible with your order number. We can cancel
+        orders that have not yet been shipped and will refund any payment in
+        full.
       </p>
     ),
   },
@@ -150,8 +157,8 @@ const SECTIONS: LegalSection[] = [
           </li>
         </ul>
         <p>
-          Refunds are made to your original payment method once we have
-          received and checked the returned item.
+          Refunds are made to your original payment method once we have received
+          and checked the returned item.
         </p>
       </>
     ),
@@ -174,10 +181,10 @@ const SECTIONS: LegalSection[] = [
     content: (
       <p>
         Please do not misuse the site: for example, by trying to access other
-        people&apos;s accounts, interfering with how the site works, or using
-        it for anything unlawful. All content on the site, including text,
-        images and logos, belongs to us or our licensors and may not be copied
-        for commercial use without permission.
+        people&apos;s accounts, interfering with how the site works, or using it
+        for anything unlawful. All content on the site, including text, images
+        and logos, belongs to us or our licensors and may not be copied for
+        commercial use without permission.
       </p>
     ),
   },
@@ -187,10 +194,10 @@ const SECTIONS: LegalSection[] = [
     content: (
       <p>
         We are responsible for losses you suffer that are a foreseeable result
-        of us breaking these terms. We are not responsible for losses that
-        were not foreseeable, or for indirect losses such as lost profits.
-        Nothing in these terms limits any rights you have by law as a consumer,
-        or our liability where it cannot legally be limited.
+        of us breaking these terms. We are not responsible for losses that were
+        not foreseeable, or for indirect losses such as lost profits. Nothing in
+        these terms limits any rights you have by law as a consumer, or our
+        liability where it cannot legally be limited.
       </p>
     ),
   },
@@ -211,8 +218,9 @@ const SECTIONS: LegalSection[] = [
     content: (
       <p>
         Questions about these terms or an order? Email{' '}
-        <a href={emailHref}>{CONTACT.email}</a>, call {CONTACT.phone} (
-        {CONTACT.hours}, {CONTACT.hoursTime}), or use our{' '}
+        <a href={emailHref}>{siteConfig.contact.email}</a>, call{' '}
+        {siteConfig.contact.phone} ({siteConfig.contact.hours.days},{' '}
+        {siteConfig.contact.hours.time}), or use our{' '}
         <Link href='/contact'>contact page</Link>.
       </p>
     ),
@@ -225,7 +233,7 @@ const TermsPage = () => (
     updated='November 30, 2026'
     intro={
       <p>
-        Thank you for shopping with {APP_NAME}. Please read these terms
+        Thank you for shopping with {siteConfig.name}. Please read these terms
         carefully before placing an order.
       </p>
     }

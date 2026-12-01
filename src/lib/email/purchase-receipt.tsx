@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import {
   Body,
   Column,
@@ -13,10 +14,9 @@ import {
   Text,
 } from '@react-email/components';
 import { Order } from '@/features/orders/types';
+import { siteConfig } from '@/config/site';
 import { formatCurrency } from '@/lib/utils';
-import sampleData from '../../../prisma/seed/sample-data';
-require('dotenv').config();
-
+// Sample order for `npm run email` previews only.
 PurchaseReceiptEmail.PreviewProps = {
   order: {
     id: crypto.randomUUID(),
@@ -25,38 +25,41 @@ PurchaseReceiptEmail.PreviewProps = {
       name: 'John Doe',
       email: 'test@test.com',
     },
-    paymentMethod: 'Stripe',
+    paymentMethod: 'CashOnDelivery',
     shippingAddress: {
       fullName: 'John Doe',
-      streetAddress: '123 Main st',
-      city: 'New York',
-      postalCode: '10001',
-      country: 'US',
+      streetAddress: '12 Galle Road',
+      city: 'Colombo',
+      postalCode: '00300',
+      country: 'Sri Lanka',
     },
     createdAt: new Date(),
-    totalPrice: '100',
-    taxPrice: '10',
-    shippingPrice: '10',
-    itemsPrice: '80',
-    orderitems: sampleData.products.map((x) => ({
-      name: x.name,
-      orderId: '123',
-      productId: '123',
-      slug: x.slug,
-      qty: x.stock,
-      image: x.images[0],
-      price: x.price.toString(),
-    })),
+    totalPrice: '4927.50',
+    taxPrice: '577.50',
+    shippingPrice: '500.00',
+    itemsPrice: '3850.00',
+    orderitems: [
+      {
+        name: 'Felt Cot Mobile',
+        productId: '1',
+        slug: 'felt-cot-mobile',
+        qty: 1,
+        image: '/images/products/placeholder.png',
+        price: '2850.00',
+      },
+      {
+        name: 'Felt Finger Puppets – 3 Animal Pack',
+        productId: '2',
+        slug: 'felt-finger-puppets-3-pack',
+        qty: 2,
+        image: '/images/products/placeholder.png',
+        price: '500.00',
+      },
+    ],
     isDelivered: true,
     deliveredAt: new Date(),
     isPaid: true,
     paidAt: new Date(),
-    paymentResult: {
-      id: '123',
-      status: 'succeeded',
-      pricePaid: '100',
-      email_address: 'test@test.com',
-    },
   },
 } satisfies OrderInformationProps;
 
@@ -111,7 +114,7 @@ export default function PurchaseReceiptEmail({ order }: OrderInformationProps) {
                       className='rounded'
                       src={
                         item.image.startsWith('/')
-                          ? `${process.env.NEXT_PUBLIC_SERVER_URL}${item.image}`
+                          ? `${siteConfig.url}${item.image}`
                           : item.image
                       }
                     />

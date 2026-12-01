@@ -1,7 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Product } from '@/features/products/types';
-import Rating from '@/features/products/components/rating';
 import { formatCurrency } from '@/lib/utils';
 
 const PopularProducts = ({ products }: { products: Product[] }) => {
@@ -22,16 +21,13 @@ const PopularProducts = ({ products }: { products: Product[] }) => {
                 className='object-cover'
               />
             </div>
-            <div className='flex flex-col gap-3'>
-              <div className='flex flex-col gap-1.5'>
-                <span className='line-clamp-2 text-lg font-bold leading-[1.2] text-foreground group-hover:text-brand-blue'>
-                  {p.name}
-                </span>
-                <span className='font-price text-lg font-semibold leading-[1.2] text-foreground'>
-                  {formatCurrency(p.price)}
-                </span>
-              </div>
-              <Rating value={Number(p.rating)} />
+            <div className='flex flex-col gap-1.5'>
+              <span className='line-clamp-2 text-lg font-bold leading-[1.2] text-foreground group-hover:text-brand-blue'>
+                {p.name}
+              </span>
+              <span className='font-price text-lg font-semibold leading-[1.2] text-foreground'>
+                {formatCurrency(p.price)}
+              </span>
             </div>
           </Link>
         </li>

@@ -2,7 +2,8 @@ import 'server-only';
 
 import { prisma } from '@/lib/db/prisma';
 import { convertToPlainObject } from '@/lib/utils';
-import { LATEST_PRODUCTS_LIMIT, PAGE_SIZE } from '@/config';
+import { LATEST_PRODUCTS_LIMIT } from '@/features/products/constants';
+import { PAGE_SIZE } from '@/config/pagination';
 import { Prisma } from '@prisma/client';
 
 // Get latest products
@@ -38,7 +39,6 @@ export async function getAllProducts({
   page,
   category,
   price,
-  rating,
   sort,
 }: {
   query: string;
@@ -46,7 +46,6 @@ export async function getAllProducts({
   page: number;
   category?: string;
   price?: string;
-  rating?: string;
   sort?: string;
 }) {
   // Query filter
@@ -74,31 +73,20 @@ export async function getAllProducts({
         }
       : {};
 
-  // Rating filter
-  const ratingFilter =
-    rating && rating !== 'all'
-      ? {
-          rating: {
-            gte: Number(rating),
-          },
-        }
-      : {};
-
   const data = await prisma.product.findMany({
     where: {
       ...queryFilter,
       ...categoryFilter,
       ...priceFilter,
-      ...ratingFilter,
     },
     orderBy:
       sort === 'lowest'
         ? { price: 'asc' }
         : sort === 'highest'
-        ? { price: 'desc' }
-        : sort === 'rating'
-        ? { rating: 'desc' }
-        : { createdAt: 'desc' },
+          ? { price: 'desc' }
+          : sort === 'rating'
+            ? { rating: 'desc' }
+            : { createdAt: 'desc' },
     skip: (page - 1) * limit,
     take: limit,
   });

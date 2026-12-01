@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
+import { Search as SearchIcon } from 'lucide-react';
 import SidebarCard from '@/features/products/components/shop/sidebar-card';
 import PillButton from '@/features/home/components/pill-button';
 import {
@@ -35,14 +36,9 @@ const BlogSidebar = ({
           <button
             type='submit'
             aria-label='Search'
-            className='absolute -right-0.5 -top-0.5 size-10'
+            className='absolute right-1 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-brand-blue text-white transition-opacity hover:opacity-90'
           >
-            <Image
-              src='/images/icons/search-button.svg'
-              alt=''
-              width={40}
-              height={40}
-            />
+            <SearchIcon className='size-3.5' strokeWidth={2.5} />
           </button>
         </div>
       </form>
@@ -54,7 +50,9 @@ const BlogSidebar = ({
             return (
               <li key={c}>
                 <Link
-                  href={active ? '/blog' : `/blog?category=${encodeURIComponent(c)}`}
+                  href={
+                    active ? '/blog' : `/blog?category=${encodeURIComponent(c)}`
+                  }
                   className={cn(
                     'flex items-center gap-2 text-sm font-semibold hover:text-brand-blue',
                     active ? 'text-brand-blue' : 'text-[#171717]'

@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 import { Clock, Mail, PhoneCall } from 'lucide-react';
 import Breadcrumbs from '@/components/shared/breadcrumbs';
 import ContactForm from '@/features/contact/components/contact-form';
-import { CONTACT, emailHref, phoneHref } from '@/features/contact/info';
+import { emailHref, phoneHref, siteConfig } from '@/config/site';
 
 export const metadata: Metadata = {
   title: 'Contact',
@@ -14,26 +14,28 @@ const CARDS = [
   {
     icon: PhoneCall,
     title: 'Phone number',
-    lines: [CONTACT.phone],
+    lines: [siteConfig.contact.phone],
     href: phoneHref,
   },
   {
     icon: Mail,
     title: 'Email',
-    lines: [CONTACT.email],
+    lines: [siteConfig.contact.email],
     href: emailHref,
   },
   {
     icon: Clock,
     title: 'Support hours',
-    lines: [CONTACT.hours, CONTACT.hoursTime],
+    lines: [siteConfig.contact.hours.days, siteConfig.contact.hours.time],
   },
 ];
 
 const ContactPage = () => {
   return (
     <>
-      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Contact' }]} />
+      <Breadcrumbs
+        items={[{ label: 'Home', href: '/' }, { label: 'Contact' }]}
+      />
       <div className='wrapper flex flex-col gap-10 !pb-24 !pt-10 md:gap-[38px]'>
         <h1 className='section-title'>Contact</h1>
 

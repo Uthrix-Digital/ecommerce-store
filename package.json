@@ -5,13 +5,18 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "vercel-build": "prisma generate && node scripts/migrate-on-deploy.mjs && next build",
     "start": "next start",
     "lint": "eslint src --ext .ts,.tsx",
+    "typecheck": "tsc --noEmit",
     "postinstall": "prisma generate",
     "test": "jest",
     "test:watch": "jest --watch",
     "email": "cp .env ./node_modules/react-email && email dev --dir src/lib/email --port 3001",
-    "db:seed": "npx tsx prisma/seed/seed.ts"
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:status": "prisma migrate status",
+    "env:pull": "npx vercel env pull .env --environment=preview --git-branch=development"
   },
   "dependencies": {
     "@auth/core": "0.37.4",
@@ -23,7 +28,6 @@
     "@neon/config": "^1.14.8",
     "@neon/env": "^2.1.11",
     "@neondatabase/serverless": "^0.10.3",
-    "@paypal/react-paypal-js": "^8.7.0",
     "@prisma/adapter-neon": "6.5.0",
     "@radix-ui/react-alert-dialog": "^1.1.2",
     "@radix-ui/react-checkbox": "^1.1.2",
@@ -35,9 +39,8 @@
     "@radix-ui/react-slot": "^1.1.0",
     "@radix-ui/react-toast": "^1.2.2",
     "@react-email/components": "^0.0.31",
-    "@stripe/react-stripe-js": "^3.0.0",
-    "@stripe/stripe-js": "^5.2.0",
     "@uploadthing/react": "^7.1.2",
+    "better-auth": "1.7.29",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",
     "embla-carousel-autoplay": "^8.5.1",
@@ -45,8 +48,6 @@
     "files-sdk": "^3.2.1",
     "lucide-react": "^0.456.0",
     "next": "^16.4.6",
-    "next-auth": "^5.0.0-beta.25",
-    "next-themes": "^0.4.3",
     "query-string": "^9.1.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -56,7 +57,6 @@
     "resend": "^4.0.1",
     "server-only": "^0.0.1",
     "slugify": "^1.6.6",
-    "stripe": "^17.4.0",
     "tailwind-merge": "^2.5.4",
     "tailwindcss-animate": "^1.0.7",
     "uploadthing": "^7.4.0",
@@ -82,8 +82,5 @@
     "ts-jest": "^29.2.5",
     "ts-node": "^10.9.2",
     "typescript": "^5"
-  },
-  "prisma": {
-    "seed": "npx tsx prisma/seed/seed.ts"
   }
 }

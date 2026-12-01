@@ -1,0 +1,165 @@
+# Deployment
+
+Two long-lived environments on Vercel, each with its own Neon database branch.
+
+| | Production | Development (staging) | Local |
+|---|---|---|---|
+| Git branch | `main` | `development` | `feature/*` |
+| Vercel environment | Production | Preview (all branches, incl. `feature/*` previews) | Development (`vercel env pull`) |
+| URL | `yourstore.com` | `dev.yourstore.com`, protected | `localhost:3000` |
+| Neon branch | `production` (root) | `development` (child of production) | `development` |
+| Payments | Cash on delivery only (no payment provider or keys) | same | same |
+| Data | real customers | test data | test data |
+
+## Git flow
+
+```
+feature/xyz ──PR──▶ development ──release PR──▶ main
+                         │                        │
+                  deploys to dev            deploys to prod
+                  migrates dev DB           migrates prod DB
+
+hotfix/xyz (from main) ──PR──▶ main, then merge main back into development
+```
+
+- `main` and `development` are protected: changes only go in by pull request, after **CI** (typecheck, lint,
+  tests, migration check) and the **Vercel** deployment check pass.
+- `main` only takes PRs from `development` or `hotfix/*`.
+
+## What happens on deploy
+
+Vercel runs `npm run vercel-build`:
+
+1. `prisma generate`
+2. `scripts/migrate-on-deploy.mjs`, which runs `prisma migrate deploy` **only** for:
+   - Production deployments (production database)
+   - Preview deployments of the `development` branch (development database)
+   - Any build with `RUN_MIGRATIONS=true`, for when the Neon integration gives each preview its own branch
+
+   Previews of feature branches skip migrations because they share the development database, and
+   unmerged migrations must not reach it. A feature preview that needs a new migration will error until
+   the migration is merged into `development` (or until per-preview Neon branches are enabled).
+3. `next build`. The build prerenders pages against the database, so each environment needs working
+   `DATABASE_URL` and `DATABASE_URL_UNPOOLED` values.
+
+## Local development
+
+```powershell
+npm run env:pull      # writes development values from Vercel into .env
+npm run db:status     # check which migrations are applied
+npm run dev
+```
+
+`.env` must point at the **development** Neon branch (`NEON_BRANCH=development`). Production database
+credentials never live on a laptop. Use the Neon console to inspect production.
+
+### Changing the schema
+
+```powershell
+git switch development; git pull; git switch -c feature/wishlist
+# edit prisma/schema.prisma
+npm run db:migrate -- --name add_wishlist   # creates + applies the migration on the dev DB
+```
+
+Rules:
+- Only create migrations with `prisma migrate dev`. Never edit one after it has been merged.
+- Migrations run *before* the new code goes live, while the old code is still serving traffic. Every
+  migration must work with the code currently deployed, so make breaking changes in two steps:
+  1. Add the new column or table and ship code that uses it.
+  2. Remove the old column in a later release.
+- CI fails if `schema.prisma` has changes without a migration.
+
+## Environment variables
+
+Use the **same variable names** in every environment and let Vercel's environment scoping pick the
+value. Never invent per-environment names like `PROD_DATABASE_URL`.
+
+### Database URLs
+
+Each Neon branch has its own compute endpoint with two connection strings, so there are four URLs.
+Copy them from Neon → **Connect** → pick the branch → toggle **Connection pooling**:
+
+| Variable | Used by | Neon `production` | Neon `development` |
+|---|---|---|---|
+| `DATABASE_URL` | the app (pooled, PgBouncer) | `ep-prod-…-pooler` host | `ep-dev-…-pooler` host |
+| `DATABASE_URL_UNPOOLED` | `prisma migrate deploy` (`directUrl`) | `ep-prod-…` host, no `-pooler` | `ep-dev-…` host, no `-pooler` |
+
+How they map to Vercel environments:
+
+| Vercel environment | Git branches | Database values |
+|---|---|---|
+| Production | `main` | Neon `production` |
+| Preview, **all branches** (leave the Git branch blank) | `development`, `feature/*` | Neon `development` |
+| Development (what `npm run env:pull` reads) | local machines | Neon `development` |
+
+Preview must cover all branches, not only `development`: feature previews skip migrations but
+`next build` still prerenders against the database, so they need `DATABASE_URL` to build.
+`DATABASE_URL_UNPOOLED` is required wherever migrations run (Production and the `development`
+preview). Without it `scripts/migrate-on-deploy.mjs` fails the build with
+`DATABASE_URL_UNPOOLED is not set for this environment`.
+
+Mark the Production values **Sensitive** in Vercel. Production database URLs never go in `.env`.
+
+Setting them by hand (each command prompts for the value; for `preview`, leave the Git branch blank):
+
+```powershell
+vercel env add DATABASE_URL production
+vercel env add DATABASE_URL_UNPOOLED production
+vercel env add DATABASE_URL preview
+vercel env add DATABASE_URL_UNPOOLED preview
+vercel env add DATABASE_URL development
+vercel env add DATABASE_URL_UNPOOLED development
+vercel env ls   # check every variable has Production, Preview and Development values
+```
+
+If you use the Vercel ↔ Neon integration instead, let it own these variables. Don't also set them by
+hand, because it can overwrite them. Turn off its per-preview branches (see One-time setup).
+
+### Other variables
+
+These must also have **different values** in Production and Preview:
+
+- `BETTER_AUTH_SECRET` (generate with `openssl rand -base64 32`).
+- `BETTER_AUTH_URL`, `NEXT_PUBLIC_SERVER_URL`: the environment's public origin (the `dev.` domain for Preview).
+- `ENCRYPTION_KEY`: only verifies passwords from before the Better Auth switch. Never change it while those remain.
+- `RESEND_API_KEY`, `SENDER_EMAIL`: sign-up needs email verification, so without these nobody can finish signing up. The sender's domain must be verified in Resend.
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (optional; Google sign-in is hidden without them). Use a separate OAuth client per environment. Authorized redirect URI: `<origin>/api/auth/callback/google`. Per-branch preview URLs change on every deploy, so Google sign-in works on the `dev.` domain and production only.
+- `UPLOADTHING_*` (one app per environment)
+
+The app no longer reads any `STRIPE_*`, `PAYPAL_*`, `PAYMENT_METHODS` or `DEFAULT_PAYMENT_METHOD`
+variables. The store accepts cash on delivery only, and the payment methods list is fixed in
+`src/config/constants.ts`.
+
+`NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `NEXTAUTH_URL_INTERNAL` and `AUTH_TRUST_HOST` are no longer needed once `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` are set.
+
+## One-time setup (dashboards)
+
+**Neon**
+1. Rename the root branch to `production` and set it as the default. Turn on point-in-time restore.
+2. Create a `development` branch from `production`, then replace its customer data with test data
+   (through the app or Prisma Studio) rather than keeping real customer data in it.
+3. On the `development` branch, go to **Roles** and reset the password of `neondb_owner` (or create a
+   separate role such as `app_dev`). A child branch copies its parent's roles *with their passwords*, so
+   otherwise the development URL also works against the production host.
+
+**Vercel**
+1. Settings → Git: production branch is `main`.
+2. Neon integration: turn off automatic branch-per-preview (or set its parent to `development` and add
+   `RUN_MIGRATIONS=true` to Preview).
+3. Environment Variables: Production gets the production values. Preview (all branches) and
+   Development get the development values. See [Database URLs](#database-urls).
+4. Domains: assign `dev.yourstore.com` to the `development` branch. Turn on Deployment Protection for
+   previews.
+
+**GitHub**: add branch protection for `main` and `development`, requiring the `CI` and Vercel checks.
+
+## Rotating database credentials
+
+If a connection string leaks: reset that branch's role password in Neon, update both its URLs in the
+matching Vercel environment(s), redeploy, and run `npm run env:pull` again if it was the development branch.
+
+## Rollback
+
+- Code: Vercel → Deployments → Instant Rollback to the previous production deployment.
+- Data: in Neon, restore the `production` branch to a point in time just before the bad migration
+  (or create a branch at that time and compare first).

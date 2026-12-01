@@ -27,7 +27,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { reviewFormDefaultValues } from '@/config';
+import { reviewFormDefaultValues } from '@/features/reviews/defaults';
 import { insertReviewSchema } from '@/features/reviews/schemas';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { StarIcon } from 'lucide-react';

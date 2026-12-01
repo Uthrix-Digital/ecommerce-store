@@ -2,26 +2,35 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import { Minus, Plus } from 'lucide-react';
 import Breadcrumbs from '@/components/shared/breadcrumbs';
-import { CONTACT, emailHref } from '@/features/contact/info';
+import { emailHref, siteConfig } from '@/config/site';
+import {
+  FREE_SHIPPING_THRESHOLD,
+  SHIPPING_FEE,
+  TAX_RATE,
+} from '@/features/bag/pricing';
+import { formatCurrency } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: "FAQ's",
-  description: 'Answers to common questions about orders, delivery and payment.',
+  description:
+    'Answers to common questions about orders, delivery and payment.',
 };
 
 const linkClass = 'font-semibold text-brand-blue hover:underline';
 
-// Answers describe how the store currently works (see features/cart/pricing.ts,
+// Answers describe how the store currently works (see features/bag/pricing.ts,
 // config PAYMENT_METHODS and the orders flow). Update them if that changes.
 const FAQS: { q: string; a: React.ReactNode }[] = [
   {
     q: 'How will my order be delivered to me?',
     a: (
       <>
-        We are an online-only store and ship every order to the delivery
-        address you enter at checkout. Shipping is free on orders over $100;
-        smaller orders have a flat $10 shipping fee. You will see the exact
-        shipping cost in your cart before you pay.
+        We are an online-only store and ship every order to the delivery address
+        you enter at checkout. Shipping is free on orders over{' '}
+        {formatCurrency(FREE_SHIPPING_THRESHOLD, { cents: false })}; smaller
+        orders have a flat {formatCurrency(SHIPPING_FEE, { cents: false })}{' '}
+        shipping fee. You will see the exact shipping cost in your bag before
+        you pay.
       </>
     ),
   },
@@ -37,9 +46,10 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
         <Link href='/sign-in' className={linkClass}>
           log in
         </Link>{' '}
-        first (anything already in your cart is kept). You can pay with
-        PayPal, a credit or debit card, or cash on delivery. A 15% tax is added
-        to your items at checkout and shown separately in your order summary.
+        first (anything already in your bag is kept). We accept cash on
+        delivery only: you pay in cash when your order arrives. A{' '}
+        {TAX_RATE * 100}% tax is added to your items at checkout and shown
+        separately in your order summary.
       </>
     ),
   },
@@ -47,10 +57,10 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
     q: 'How will I know if order is placed successfully?',
     a: (
       <>
-        After you click <strong>Place order</strong> you are taken to your
-        order page, which shows your order number, items, delivery address and
-        payment status. Once your payment is confirmed, we also send a receipt
-        to the email address on your account.
+        After you click <strong>Place order</strong> you are taken to your order
+        page, which shows your order number, items, delivery address and payment
+        status. Once your payment is confirmed, we also send a receipt to the
+        email address on your account.
       </>
     ),
   },
@@ -77,7 +87,7 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
         </Link>{' '}
         or email{' '}
         <a href={emailHref} className={linkClass}>
-          {CONTACT.email}
+          {siteConfig.contact.email}
         </a>{' '}
         as soon as possible with your order number and we&apos;ll help.
       </>

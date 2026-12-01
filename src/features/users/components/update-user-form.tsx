@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { updateUser } from '@/features/users/actions';
-import { USER_ROLES } from '@/config';
+import { USER_ROLES } from '@/features/users/constants';
 import { updateUserSchema } from '@/features/users/schemas';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
