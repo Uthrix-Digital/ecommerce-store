@@ -24,15 +24,19 @@ const Header = () => {
         </Link>
         <div className='hidden items-center gap-6 xl:flex'>
           <Suspense>
-            <NavLinks className='flex items-center gap-6' />
+            <NavLinks
+              className='flex items-center gap-6'
+              categories={
+                <CategoryDrawer
+                  trigger={
+                    <button className='whitespace-nowrap py-2.5 text-base font-bold text-foreground transition-colors hover:text-brand-blue'>
+                      Categories
+                    </button>
+                  }
+                />
+              }
+            />
           </Suspense>
-          <CategoryDrawer
-            trigger={
-              <button className='whitespace-nowrap py-2.5 text-base font-bold text-foreground transition-colors hover:text-brand-blue'>
-                Categories
-              </button>
-            }
-          />
         </div>
         <Menu />
       </div>

@@ -24,15 +24,19 @@ const Menu = async () => {
         <SheetDescription className='sr-only'>Site navigation</SheetDescription>
         <Search />
         <Suspense>
-          <NavLinks className='flex flex-col gap-1' />
+          <NavLinks
+            className='flex flex-col gap-1'
+            categories={
+              <CategoryDrawer
+                trigger={
+                  <button className='py-2.5 text-left text-base font-bold hover:text-brand-blue'>
+                    Categories
+                  </button>
+                }
+              />
+            }
+          />
         </Suspense>
-        <CategoryDrawer
-          trigger={
-            <button className='text-left text-base font-bold hover:text-brand-blue'>
-              Categories
-            </button>
-          }
-        />
         {!session && (
           <div className='mt-auto flex gap-4 font-bold'>
             <Link href='/sign-in'>Login</Link>
