@@ -10,15 +10,20 @@ import { BagItem } from '@/features/bag/types';
 import { PAYMENT_METHODS } from '@/features/checkout/payment-methods';
 import { revalidatePath } from 'next/cache';
 import { requireAdmin, requireUser } from '@/lib/auth/guards';
-import { updateOrderToPaid } from '@/features/orders/service';
+import { transitionOrderStatus } from '@/features/orders/service';
+import { isOrderStatus, ORDER_STATUS_LABELS } from '@/features/orders/status';
 
-// Refresh both views of an order: the admin's and the customer's
+// Refresh both views of an order (the admin's and the customer's) and the
+// pages that show stock
 function revalidateOrderPages(orderId: string) {
   revalidatePath('/admin/orders');
   revalidatePath(`/admin/orders/${orderId}`);
   revalidatePath('/admin/overview');
   revalidatePath(`/order/${orderId}`);
   revalidatePath('/user/profile');
+  // Paying or cancelling changes stock
+  revalidatePath('/admin/products');
+  revalidatePath('/product/[slug]', 'page');
 }
 
 // Create order and create the order items
@@ -107,11 +112,21 @@ export async function createOrder() {
   }
 }
 
-// Delete an order
+// Delete an order. A paid order that hasn't been delivered still holds its
+// stock, so it has to be cancelled first (which puts the stock back).
 export async function deleteOrder(id: string) {
   await requireAdmin();
 
   try {
+    const order = await prisma.order.findUnique({
+      where: { id },
+      select: { status: true },
+    });
+    if (!order) throw new Error('Order not found');
+    if (order.status === 'PAID') {
+      throw new Error('Cancel this order first to put its stock back');
+    }
+
     await prisma.order.delete({ where: { id } });
 
     revalidatePath('/admin/orders');
@@ -126,48 +141,21 @@ export async function deleteOrder(id: string) {
   }
 }
 
-// Record the cash collected on delivery: marks the order paid
-export async function markOrderAsPaid(orderId: string) {
-  await requireAdmin();
+// Move an order to a new status (PAID records the cash collected on
+// delivery). The allowed moves are in features/orders/status.ts.
+export async function updateOrderStatus(orderId: string, status: string) {
+  const { userId } = await requireAdmin();
 
   try {
-    await updateOrderToPaid({ orderId });
+    if (!isOrderStatus(status)) throw new Error('Invalid order status');
 
-    revalidateOrderPages(orderId);
-
-    return { success: true, message: 'Order marked as paid' };
-  } catch (error) {
-    return { success: false, message: formatError(error) };
-  }
-}
-
-// Mark a paid order as delivered
-export async function deliverOrder(orderId: string) {
-  await requireAdmin();
-
-  try {
-    const order = await prisma.order.findFirst({
-      where: {
-        id: orderId,
-      },
-    });
-
-    if (!order) throw new Error('Order not found');
-    if (!order.isPaid) throw new Error('Order is not paid');
-
-    await prisma.order.update({
-      where: { id: orderId },
-      data: {
-        isDelivered: true,
-        deliveredAt: new Date(),
-      },
-    });
+    await transitionOrderStatus({ orderId, to: status, actorId: userId });
 
     revalidateOrderPages(orderId);
 
     return {
       success: true,
-      message: 'Order has been marked delivered',
+      message: `Order marked ${ORDER_STATUS_LABELS[status].toLowerCase()}`,
     };
   } catch (error) {
     return { success: false, message: formatError(error) };

@@ -56,9 +56,9 @@ PurchaseReceiptEmail.PreviewProps = {
         price: '500.00',
       },
     ],
-    isDelivered: true,
+    status: 'DELIVERED',
+    cancelledAt: null,
     deliveredAt: new Date(),
-    isPaid: true,
     paidAt: new Date(),
   },
 } satisfies OrderInformationProps;

@@ -14,6 +14,11 @@ import AccountCard, {
 } from '@/features/users/components/account/account-card';
 import { ShippingAddress } from '@/features/checkout/types';
 import { OrderItem } from '@/features/orders/types';
+import {
+  isDeliveredStatus,
+  isPaidStatus,
+  type OrderStatus,
+} from '@/features/orders/status';
 import { cn, formatCurrency, formatDateTime, formatId } from '@/lib/utils';
 
 type AccountOrder = {
@@ -25,9 +30,8 @@ type AccountOrder = {
   taxPrice: string;
   paymentMethod: string;
   shippingAddress: unknown;
-  isPaid: boolean;
+  status: OrderStatus;
   paidAt: Date | null;
-  isDelivered: boolean;
   deliveredAt: Date | null;
   orderitems: OrderItem[];
 };
@@ -94,18 +98,26 @@ const OrderCard = ({ order }: { order: AccountOrder }) => {
           </div>
         </div>
         <div className='flex flex-wrap gap-2'>
-          <StatusBadge
-            done={order.isPaid}
-            doneLabel='Paid'
-            pendingLabel='Pay on delivery'
-            date={order.paidAt}
-          />
-          <StatusBadge
-            done={order.isDelivered}
-            doneLabel='Delivered'
-            pendingLabel='On its way'
-            date={order.deliveredAt}
-          />
+          {order.status === 'CANCELLED' ? (
+            <span className='inline-flex items-center rounded-full bg-brand-red/10 px-3 py-1 text-xs font-bold text-brand-red'>
+              Cancelled
+            </span>
+          ) : (
+            <>
+              <StatusBadge
+                done={isPaidStatus(order.status)}
+                doneLabel='Paid'
+                pendingLabel='Pay on delivery'
+                date={order.paidAt}
+              />
+              <StatusBadge
+                done={isDeliveredStatus(order.status)}
+                doneLabel='Delivered'
+                pendingLabel='On its way'
+                date={order.deliveredAt}
+              />
+            </>
+          )}
         </div>
       </header>
 

@@ -1,5 +1,6 @@
 import ProductForm from '@/features/products/components/product-form';
-import { getProductById } from '@/features/products/queries';
+import { getProductById, getStockMovements } from '@/features/products/queries';
+import StockHistory from '@/features/products/components/admin/stock-history';
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/auth/guards';
@@ -17,7 +18,10 @@ const AdminProductUpdatePage = async (props: {
 
   const { id } = await props.params;
 
-  const product = await getProductById(id);
+  const [product, movements] = await Promise.all([
+    getProductById(id),
+    getStockMovements(id),
+  ]);
 
   if (!product) return notFound();
 
@@ -26,6 +30,8 @@ const AdminProductUpdatePage = async (props: {
       <h1 className='h2-bold'>Update Product</h1>
 
       <ProductForm type='Update' product={product} productId={product.id} />
+
+      <StockHistory movements={movements} />
     </div>
   );
 };

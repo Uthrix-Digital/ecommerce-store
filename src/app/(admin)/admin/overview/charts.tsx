@@ -1,5 +1,6 @@
 'use client';
 import { BarChart, Bar, XAxis, YAxis, ResponsiveContainer } from 'recharts';
+import { formatCurrency } from '@/lib/utils';
 
 const Charts = ({
   data: { salesData },
@@ -21,7 +22,8 @@ const Charts = ({
           fontSize={12}
           tickLine={false}
           axisLine={false}
-          tickFormatter={(value) => `$${value}`}
+          width={80}
+          tickFormatter={(value) => formatCurrency(value, { cents: false })}
         />
         <Bar
           dataKey='totalSales'

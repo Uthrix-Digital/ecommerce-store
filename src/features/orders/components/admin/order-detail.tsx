@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,26 +13,8 @@ import {
 import { Order } from '@/features/orders/types';
 import { paymentMethodLabel } from '@/features/checkout/payment-methods';
 import OrderActions from '@/features/orders/components/admin/order-actions';
-import {
-  cn,
-  formatCurrency,
-  formatDateTime,
-  formatId,
-  round2,
-} from '@/lib/utils';
-
-const StatusBadge = ({ ok, children }: { ok: boolean; children: string }) => (
-  <span
-    className={cn(
-      'inline-flex w-fit items-center rounded-full px-2.5 py-0.5 text-xs font-semibold',
-      ok
-        ? 'bg-brand-green/10 text-brand-green'
-        : 'bg-brand-red/10 text-brand-red'
-    )}
-  >
-    {children}
-  </span>
-);
+import OrderStatusBadge from '@/features/orders/components/admin/order-status-badge';
+import { formatCurrency, formatDateTime, formatId, round2 } from '@/lib/utils';
 
 // The admin's view of an order: who bought it, what, where it goes, and the
 // cash-on-delivery workflow controls.
@@ -48,11 +31,17 @@ const AdminOrderDetail = ({ order }: { order: Order }) => {
     taxPrice,
     totalPrice,
     paymentMethod,
-    isPaid,
+    status,
     paidAt,
-    isDelivered,
     deliveredAt,
+    cancelledAt,
   } = order;
+
+  const timeline = [
+    { label: 'Paid', at: paidAt },
+    { label: 'Delivered', at: deliveredAt },
+    { label: 'Cancelled', at: cancelledAt },
+  ];
 
   return (
     <div className='space-y-6'>
@@ -62,16 +51,9 @@ const AdminOrderDetail = ({ order }: { order: Order }) => {
           <p className='text-sm text-muted-foreground'>
             Placed {formatDateTime(createdAt).dateTime}
           </p>
-          <div className='flex gap-2'>
-            <StatusBadge ok={isPaid}>
-              {isPaid ? 'Paid' : 'Not paid'}
-            </StatusBadge>
-            <StatusBadge ok={isDelivered}>
-              {isDelivered ? 'Delivered' : 'Not delivered'}
-            </StatusBadge>
-          </div>
+          <OrderStatusBadge status={status} />
         </div>
-        <OrderActions orderId={id} isPaid={isPaid} isDelivered={isDelivered} />
+        <OrderActions orderId={id} status={status} />
       </div>
 
       <div className='grid items-start gap-6 lg:grid-cols-3'>
@@ -149,7 +131,7 @@ const AdminOrderDetail = ({ order }: { order: Order }) => {
               >
                 {user.name}
               </Link>
-              <p className='text-muted-foreground'>{user.email}</p>
+              <p className='break-all text-muted-foreground'>{user.email}</p>
             </CardContent>
           </Card>
 
@@ -176,16 +158,15 @@ const AdminOrderDetail = ({ order }: { order: Order }) => {
               <dl className='grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm'>
                 <dt className='text-muted-foreground'>Method</dt>
                 <dd>{paymentMethodLabel(paymentMethod)}</dd>
-                <dt className='text-muted-foreground'>Paid</dt>
-                <dd>
-                  {isPaid && paidAt ? formatDateTime(paidAt).dateTime : 'No'}
-                </dd>
-                <dt className='text-muted-foreground'>Delivered</dt>
-                <dd>
-                  {isDelivered && deliveredAt
-                    ? formatDateTime(deliveredAt).dateTime
-                    : 'No'}
-                </dd>
+                {timeline.map(({ label, at }) =>
+                  // Cancelled only shows on cancelled orders
+                  label === 'Cancelled' && !at ? null : (
+                    <Fragment key={label}>
+                      <dt className='text-muted-foreground'>{label}</dt>
+                      <dd>{at ? formatDateTime(at).dateTime : 'No'}</dd>
+                    </Fragment>
+                  )
+                )}
               </dl>
             </CardContent>
           </Card>

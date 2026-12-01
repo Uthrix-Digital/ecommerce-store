@@ -5,6 +5,7 @@ import { convertToPlainObject } from '@/lib/utils';
 import { LATEST_PRODUCTS_LIMIT } from '@/features/products/constants';
 import { PAGE_SIZE } from '@/config/pagination';
 import { Prisma } from '@prisma/client';
+import { requireAdmin } from '@/lib/auth/guards';
 
 // Get latest products
 export async function getLatestProducts() {
@@ -118,4 +119,16 @@ export async function getFeaturedProducts() {
   });
 
   return convertToPlainObject(data);
+}
+
+// A product's stock ledger, newest first, for the admin product page
+export async function getStockMovements(productId: string, take = 20) {
+  await requireAdmin();
+
+  return prisma.stockMovement.findMany({
+    where: { productId },
+    orderBy: { createdAt: 'desc' },
+    take,
+    include: { user: { select: { name: true } } },
+  });
 }

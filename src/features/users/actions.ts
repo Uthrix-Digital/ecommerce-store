@@ -17,6 +17,7 @@ import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import { requireAdmin, requireUser } from '@/lib/auth/guards';
+import { OPEN_ORDER_STATUSES } from '@/features/orders/status';
 import { USER_ROLES } from '@/features/users/constants';
 
 // Update the user's address
@@ -156,7 +157,7 @@ export async function deleteMyAccount(
     }
 
     const openOrders = await prisma.order.count({
-      where: { userId, isDelivered: false },
+      where: { userId, status: { in: OPEN_ORDER_STATUSES } },
     });
     if (openOrders > 0) {
       const plural = openOrders > 1;

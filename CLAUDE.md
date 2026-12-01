@@ -24,7 +24,9 @@ src/
   features/<domain>/      products · bag · orders · reviews · users · auth · checkout
     queries.ts            reads; `import 'server-only'`; call from server components
     actions.ts            'use server' mutations (+ reads that client components need)
-    service.ts            server-only internals (orders: updateOrderToPaid)
+    service.ts            server-only internals (orders: transitionOrderStatus)
+    status.ts             orders: the status state machine (client-safe)
+    stock.ts              products: changeStock/recordStockSet, the only writers of Product.stock
     schemas.ts            Zod schemas · types.ts → z.infer types
     defaults.ts           form default values, typed z.input<typeof schema>
     constants.ts          feature constants (checkout uses payment-methods.ts)
@@ -58,7 +60,9 @@ prisma/                   schema.prisma, migrations/
 - Pass Prisma results through `convertToPlainObject()` before handing them to client components.
 - Money: Decimal(12,2) in the DB, **strings** in app code (`'19.99'`). The store currency is **LKR**, set once in `config/currency.ts` (code, locale `en-LK`, narrow symbol → `Rs 1,250.00`). Compute with `round2`; display only with `formatCurrency` (`{ cents: false }` for copy like `Rs 15,000`). Never hardcode a symbol or amount in UI text. A new Decimal column needs a `compute` entry in `lib/db/prisma.ts`.
 - Bag pricing lives in `features/bag/pricing.ts` (`calcPrice`): `FREE_SHIPPING_THRESHOLD` (Rs 15,000), `SHIPPING_FEE` (Rs 500), `TAX_RATE` (15%). Toolbar, home, FAQ and terms copy render these constants.
-- **Payments: cash on delivery only.** There is no payment provider. `PAYMENT_METHODS` (`['CashOnDelivery']`), `DEFAULT_PAYMENT_METHOD` and `paymentMethodLabel()` live in `features/checkout/payment-methods.ts` and are fixed in code, not env-backed. Checkout keeps its 3 steps (shipping → payment method → place order). An admin records the cash with "Mark as paid" (`markOrderAsPaid` → `service.updateOrderToPaid`, which decrements stock and emails the receipt), then "Mark as delivered".
+- **Payments: cash on delivery only.** There is no payment provider. `PAYMENT_METHODS` (`['CashOnDelivery']`), `DEFAULT_PAYMENT_METHOD` and `paymentMethodLabel()` live in `features/checkout/payment-methods.ts` and are fixed in code, not env-backed. Checkout keeps its 3 steps (shipping → payment method → place order). An admin records the cash with "Mark as paid", then "Mark as delivered" (both `updateOrderStatus` → `service.transitionOrderStatus`).
+- **Order status** (`Order.status`, enum `OrderStatus`) is the source of truth: PENDING → PAID → DELIVERED, and PENDING/PAID → CANCELLED. Allowed moves are `ORDER_TRANSITIONS` in `features/orders/status.ts`; never set `status` anywhere but `transitionOrderStatus`. It claims the move with `updateMany where status = from` (so concurrent clicks can't double-take stock), takes stock on PAID, puts it back when a PAID order is cancelled, and emails the receipt on PAID. A PAID order can't be deleted (cancel it first). Query with `OPEN_ORDER_STATUSES` / `PAID_ORDER_STATUSES`.
+- **Stock ledger**: every change to `Product.stock` goes through `features/products/stock.ts` inside a transaction and appends a `StockMovement` row (delta, stockAfter, reason, order, admin). The ledger is append-only. Shown on `/admin/products/[id]`. Products at or below `LOW_STOCK_THRESHOLD` show on the overview.
 - Pages are async server components, and `params`/`searchParams` are **Promises**.
 - Forms: react-hook-form + `zodResolver(schema)`, defaults from the feature's `defaults.ts`, typed `z.input<typeof schema>` (input, not output: it's what the form submits, and it catches fields that drift from the schema). Submit through `useTransition` + a server action, and give feedback with `useToast` (`@/hooks/use-toast`). Auth forms use `useActionState`.
 - Lists paginate with `PAGE_SIZE` and `components/shared/pagination.tsx`. Filters live in URL search params.
@@ -80,7 +84,7 @@ prisma/                   schema.prisma, migrations/
 - Core tables: Product, User, Account, Session, Verification, in Better Auth's schema (see `docs/AUTH_MIGRATION_PLAN.md`). `User.emailVerified` is a boolean; `role`, `banned`, `banReason`, `banExpires` come from the admin plugin.
 - Cart: `items` is a `Json[]` of BagItem, found by `sessionCartId` or `userId`.
 - **The shopping cart is called a "bag"** everywhere in code and UI (`features/bag`, `/bag`, `getMyBag`, `BagItem`; `/cart` redirects to `/bag` in `next.config.ts`). Only the database layer keeps "cart": the `Cart` model (`prisma.cart`), `Prisma.CartUpdateitemsInput` and the `sessionCartId` column/cookie, so no migration was needed. Don't rename those without a migration plan.
-- Order: shippingAddress is JSON, plus paymentMethod and isPaid/isDelivered flags. `Order.paymentResult` (JSON) and `User.paymentMethod` are legacy columns kept for older PayPal/Stripe orders: the code no longer writes `paymentResult`, and it treats a saved user method that is no longer offered as unset. OrderItem has a composite PK (orderId + productId).
+- Order: shippingAddress is JSON, plus paymentMethod, `status` and paidAt/deliveredAt/cancelledAt. There are no paid/delivered flags: use `isPaidStatus` / `isDeliveredStatus` from `features/orders/status.ts`. **Deploy order:** migration `20261202090000_drop_order_legacy_flags` drops the old `isPaid`/`isDelivered` columns, so it must ship in a deploy after the one that introduced `status` (`20261201171634_order_status_and_stock_ledger`) is live in that environment; it re-syncs `status` from the flags first. `Order.paymentResult` (JSON) and `User.paymentMethod` are legacy columns kept for older PayPal/Stripe orders: the code no longer writes `paymentResult`, and it treats a saved user method that is no longer offered as unset. OrderItem has a composite PK (orderId + productId).
 - Review: creating one updates Product.rating and numReviews.
 - All PKs are UUIDs from `gen_random_uuid()`.
 

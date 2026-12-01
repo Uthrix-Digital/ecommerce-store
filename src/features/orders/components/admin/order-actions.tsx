@@ -1,71 +1,108 @@
 'use client';
 
-import { useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import DeleteDialog from '@/components/shared/delete-dialog';
 import { useToast } from '@/hooks/use-toast';
+import { deleteOrder, updateOrderStatus } from '@/features/orders/actions';
 import {
-  deleteOrder,
-  deliverOrder,
-  markOrderAsPaid,
-} from '@/features/orders/actions';
+  ORDER_ACTION_LABELS,
+  ORDER_TRANSITIONS,
+  OrderStatus,
+} from '@/features/orders/status';
 
-// Admin controls for one order. Cash on delivery: the admin records the cash
-// ("Mark as paid", which also decrements stock and emails the receipt), then
-// marks it delivered.
+// Admin controls for one order: a button per move the state machine allows
+// from the current status. "Mark as paid" records the cash, takes the stock
+// and emails the receipt; cancelling a paid order puts the stock back.
 const OrderActions = ({
   orderId,
-  isPaid,
-  isDelivered,
+  status,
 }: {
   orderId: string;
-  isPaid: boolean;
-  isDelivered: boolean;
+  status: OrderStatus;
 }) => {
   const [isPending, startTransition] = useTransition();
+  const [confirmCancel, setConfirmCancel] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
 
-  const run = (
-    action: (id: string) => Promise<{
-      success: boolean;
-      message: string;
-    }>
-  ) =>
+  const moveTo = (to: OrderStatus) =>
     startTransition(async () => {
-      const res = await action(orderId);
+      const res = await updateOrderStatus(orderId, to);
       toast({
         variant: res.success ? 'default' : 'destructive',
         description: res.message,
       });
+      setConfirmCancel(false);
     });
+
+  const next = ORDER_TRANSITIONS[status];
 
   return (
     <div className='flex flex-wrap items-center gap-2'>
-      {!isPaid && (
-        <Button
-          size='sm'
-          disabled={isPending}
-          onClick={() => run(markOrderAsPaid)}
-        >
-          {isPending ? 'Saving...' : 'Mark as paid'}
-        </Button>
+      {next
+        .filter((to) => to !== 'CANCELLED')
+        .map((to) => (
+          <Button
+            key={to}
+            size='sm'
+            disabled={isPending}
+            onClick={() => moveTo(to)}
+          >
+            {isPending ? 'Saving...' : ORDER_ACTION_LABELS[to]}
+          </Button>
+        ))}
+
+      {next.includes('CANCELLED') && (
+        <AlertDialog open={confirmCancel} onOpenChange={setConfirmCancel}>
+          <AlertDialogTrigger asChild>
+            <Button size='sm' variant='outline' disabled={isPending}>
+              {ORDER_ACTION_LABELS.CANCELLED}
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Cancel this order?</AlertDialogTitle>
+              <AlertDialogDescription>
+                {status === 'PAID'
+                  ? 'The items go back into stock. This cannot be undone.'
+                  : 'This cannot be undone.'}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Keep order</AlertDialogCancel>
+              <Button
+                variant='destructive'
+                size='sm'
+                disabled={isPending}
+                onClick={() => moveTo('CANCELLED')}
+              >
+                {isPending ? 'Cancelling...' : 'Cancel order'}
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       )}
-      {isPaid && !isDelivered && (
-        <Button
-          size='sm'
-          disabled={isPending}
-          onClick={() => run(deliverOrder)}
-        >
-          {isPending ? 'Saving...' : 'Mark as delivered'}
-        </Button>
+
+      {/* A paid order holds stock: cancel it (restocks) before deleting */}
+      {status !== 'PAID' && (
+        <DeleteDialog
+          id={orderId}
+          action={deleteOrder}
+          onDeleted={() => router.replace('/admin/orders')}
+        />
       )}
-      <DeleteDialog
-        id={orderId}
-        action={deleteOrder}
-        onDeleted={() => router.replace('/admin/orders')}
-      />
     </div>
   );
 };

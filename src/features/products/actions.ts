@@ -20,6 +20,7 @@ import {
   deleteUnusedProductImages,
   productImageUrls,
 } from '@/features/products/service';
+import { recordStockSet } from '@/features/products/stock';
 
 // Upload a product image or banner to Neon Object Storage. Returns the
 // app-relative URL to store in Product.images / Product.banner.
@@ -88,11 +89,17 @@ export async function deleteProduct(id: string) {
 
 // Create a product
 export async function createProduct(data: z.infer<typeof insertProductSchema>) {
-  await requireAdmin();
+  const { userId } = await requireAdmin();
 
   try {
     const product = insertProductSchema.parse(data);
-    await prisma.product.create({ data: product });
+    await prisma.$transaction(async (tx) => {
+      const created = await tx.product.create({ data: product });
+      await recordStockSet(tx, created, 0, {
+        reason: 'PRODUCT_CREATED',
+        userId,
+      });
+    });
 
     revalidateProductPages(product.slug);
 
@@ -107,7 +114,7 @@ export async function createProduct(data: z.infer<typeof insertProductSchema>) {
 
 // Update a product
 export async function updateProduct(data: z.infer<typeof updateProductSchema>) {
-  await requireAdmin();
+  const { userId } = await requireAdmin();
 
   try {
     const product = updateProductSchema.parse(data);
@@ -117,9 +124,20 @@ export async function updateProduct(data: z.infer<typeof updateProductSchema>) {
 
     if (!productExists) throw new Error('Product not found');
 
-    await prisma.product.update({
-      where: { id: product.id },
-      data: product,
+    // The stock field sets the count; the ledger records the difference
+    await prisma.$transaction(async (tx) => {
+      const before = await tx.product.findUniqueOrThrow({
+        where: { id: product.id },
+        select: { stock: true },
+      });
+      const updated = await tx.product.update({
+        where: { id: product.id },
+        data: product,
+      });
+      await recordStockSet(tx, updated, before.stock, {
+        reason: 'ADJUSTMENT',
+        userId,
+      });
     });
 
     // Delete the stored files of images removed in this edit

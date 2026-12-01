@@ -5,6 +5,13 @@ import { prisma } from '@/lib/db/prisma';
 import { PAGE_SIZE } from '@/config/pagination';
 import { Prisma } from '@prisma/client';
 import { requireAdmin, requireUser } from '@/lib/auth/guards';
+import { LOW_STOCK_THRESHOLD } from '@/features/products/constants';
+import {
+  OPEN_ORDER_STATUSES,
+  ORDER_STATUSES,
+  OrderStatus,
+  PAID_ORDER_STATUSES,
+} from '@/features/orders/status';
 
 // Get order by id
 export async function getOrderById(orderId: string) {
@@ -57,9 +64,11 @@ export async function getMyOrderStats() {
 
   const [total, inProgress, spent] = await Promise.all([
     prisma.order.count({ where: { userId } }),
-    prisma.order.count({ where: { userId, isDelivered: false } }),
+    prisma.order.count({
+      where: { userId, status: { in: OPEN_ORDER_STATUSES } },
+    }),
     prisma.order.aggregate({
-      where: { userId, isPaid: true },
+      where: { userId, status: { in: PAID_ORDER_STATUSES } },
       _sum: { totalPrice: true },
     }),
   ]);
@@ -72,89 +81,107 @@ export async function getMyOrderStats() {
   };
 }
 
-type SalesDataType = {
-  month: string;
-  totalSales: number;
-}[];
-
-// Get sales data and order summary
+// Everything the admin overview shows, computed in the database (counts,
+// sums and GROUP BYs) rather than by loading rows into JavaScript
 export async function getOrderSummary() {
   await requireAdmin();
 
-  // Get counts for each resource
-  const ordersCount = await prisma.order.count();
-  const productsCount = await prisma.product.count();
-  const usersCount = await prisma.user.count();
+  const paid = { status: { in: PAID_ORDER_STATUSES } };
 
-  // Calculate the total sales
-  const totalSales = await prisma.order.aggregate({
-    _sum: { totalPrice: true },
-  });
-
-  // Get monthly sales
-  const salesDataRaw = await prisma.$queryRaw<
-    Array<{ month: string; totalSales: Prisma.Decimal }>
-  >`SELECT to_char("createdAt", 'MM/YY') as "month", sum("totalPrice") as "totalSales" FROM "Order" GROUP BY to_char("createdAt", 'MM/YY')`;
-
-  const salesData: SalesDataType = salesDataRaw.map((entry) => ({
-    month: entry.month,
-    totalSales: Number(entry.totalSales),
-  }));
-
-  // Get latest sales
-  const latestSales = await prisma.order.findMany({
-    orderBy: { createdAt: 'desc' },
-    include: {
-      user: { select: { name: true } },
-    },
-    take: 6,
-  });
-
-  return {
-    ordersCount,
+  const [
     productsCount,
     usersCount,
-    totalSales,
+    revenue,
+    statusGroups,
+    salesRows,
     latestSales,
+    lowStock,
+  ] = await Promise.all([
+    prisma.product.count(),
+    prisma.user.count(),
+    prisma.order.aggregate({ where: paid, _sum: { totalPrice: true } }),
+    prisma.order.groupBy({ by: ['status'], _count: { _all: true } }),
+    // Paid revenue per month for the last 12 months, oldest first
+    prisma.$queryRaw<Array<{ month: Date; totalSales: Prisma.Decimal }>>`
+      SELECT date_trunc('month', "paidAt") AS "month",
+             sum("totalPrice") AS "totalSales"
+      FROM "Order"
+      WHERE "status" IN ('PAID', 'DELIVERED')
+        AND "paidAt" >= date_trunc('month', now()) - interval '11 months'
+      GROUP BY 1
+      ORDER BY 1`,
+    prisma.order.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: { user: { select: { name: true } } },
+      take: 6,
+    }),
+    prisma.product.findMany({
+      where: { stock: { lte: LOW_STOCK_THRESHOLD } },
+      orderBy: [{ stock: 'asc' }, { name: 'asc' }],
+      select: { id: true, name: true, stock: true },
+      take: 8,
+    }),
+  ]);
+
+  const ordersByStatus = Object.fromEntries(
+    ORDER_STATUSES.map((status) => [status, 0])
+  ) as Record<OrderStatus, number>;
+  for (const group of statusGroups) {
+    ordersByStatus[group.status] = group._count._all;
+  }
+
+  const salesData = salesRows.map((row) => ({
+    month: row.month.toLocaleDateString('en', {
+      month: 'short',
+      year: '2-digit',
+      timeZone: 'UTC',
+    }),
+    totalSales: Number(row.totalSales),
+  }));
+
+  return {
+    ordersCount: Object.values(ordersByStatus).reduce((a, b) => a + b, 0),
+    ordersByStatus,
+    productsCount,
+    usersCount,
+    revenue: revenue._sum.totalPrice?.toString() ?? '0',
     salesData,
+    latestSales,
+    lowStock,
   };
 }
 
-// Get all orders
+// Get all orders, optionally filtered by buyer name and status
 export async function getAllOrders({
   limit = PAGE_SIZE,
   page,
   query,
+  status,
 }: {
   limit?: number;
   page: number;
-  query: string;
+  query?: string;
+  status?: OrderStatus;
 }) {
   await requireAdmin();
 
-  const queryFilter: Prisma.OrderWhereInput =
-    query && query !== 'all'
-      ? {
-          user: {
-            name: {
-              contains: query,
-              mode: 'insensitive',
-            } as Prisma.StringFilter,
-          },
-        }
-      : {};
+  const where: Prisma.OrderWhereInput = {
+    ...(query && query !== 'all'
+      ? { user: { name: { contains: query, mode: 'insensitive' } } }
+      : {}),
+    ...(status ? { status } : {}),
+  };
 
-  const data = await prisma.order.findMany({
-    where: {
-      ...queryFilter,
-    },
-    orderBy: { createdAt: 'desc' },
-    take: limit,
-    skip: (page - 1) * limit,
-    include: { user: { select: { name: true } } },
-  });
-
-  const dataCount = await prisma.order.count();
+  const [data, dataCount] = await Promise.all([
+    prisma.order.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+      skip: (page - 1) * limit,
+      include: { user: { select: { name: true } } },
+    }),
+    prisma.order.count({ where }),
+  ]);
 
   return {
     data,

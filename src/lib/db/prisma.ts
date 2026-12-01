@@ -92,3 +92,12 @@ export const prisma = new PrismaClient({ adapter }).$extends({
     },
   },
 });
+
+// The client handed to an interactive $transaction callback, for helpers
+// that must run inside the caller's transaction
+export type Tx = Parameters<
+  Extract<
+    Parameters<typeof prisma.$transaction>[0],
+    (...args: never[]) => unknown
+  >
+>[0];
