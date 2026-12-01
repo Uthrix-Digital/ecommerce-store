@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import { Minus, Plus } from 'lucide-react';
 import Breadcrumbs from '@/components/shared/breadcrumbs';
-import { emailHref, siteConfig } from '@/config';
+import { emailHref, siteConfig } from '@/config/site';
 
 export const metadata: Metadata = {
   title: "FAQ's",

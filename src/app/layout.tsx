@@ -6,7 +6,7 @@ import {
   Poppins,
 } from 'next/font/google';
 import '@/assets/styles/globals.css';
-import { siteConfig } from '@/config';
+import { siteConfig } from '@/config/site';
 import { ThemeProvider } from 'next-themes';
 import { Toaster } from '@/components/ui/toaster';
 

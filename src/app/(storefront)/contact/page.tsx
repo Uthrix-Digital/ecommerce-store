@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 import { Clock, Mail, PhoneCall } from 'lucide-react';
 import Breadcrumbs from '@/components/shared/breadcrumbs';
 import ContactForm from '@/features/contact/components/contact-form';
-import { emailHref, phoneHref, siteConfig } from '@/config';
+import { emailHref, phoneHref, siteConfig } from '@/config/site';
 
 export const metadata: Metadata = {
   title: 'Contact',

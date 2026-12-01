@@ -17,7 +17,7 @@ import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import { requireAdmin, requireUser } from '@/lib/auth/guards';
-import { USER_ROLES } from '@/config';
+import { USER_ROLES } from '@/features/users/constants';
 
 // Update the user's address
 export async function updateUserAddress(data: ShippingAddress) {

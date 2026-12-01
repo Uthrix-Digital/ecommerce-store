@@ -6,7 +6,10 @@ import { paymentMethodSchema } from '@/features/checkout/schemas';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { DEFAULT_PAYMENT_METHOD, PAYMENT_METHODS } from '@/config';
+import {
+  DEFAULT_PAYMENT_METHOD,
+  PAYMENT_METHODS,
+} from '@/features/checkout/payment-methods';
 import {
   Form,
   FormControl,

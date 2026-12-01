@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { siteConfig } from '@/config';
+import { siteConfig } from '@/config/site';
 import Toolbar from '@/components/layout/header/toolbar';
 import Menu from '@/components/layout/header/menu';
 import NavLinks from '@/components/layout/header/nav-links';

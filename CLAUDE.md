@@ -26,6 +26,8 @@ src/
     actions.ts            'use server' mutations (+ reads that client components need)
     service.ts            server-only internals (orders: updateOrderToPaid)
     schemas.ts            Zod schemas · types.ts → z.infer types
+    defaults.ts           form default values, typed z.input<typeof schema>
+    constants.ts          feature constants (checkout uses payment-methods.ts)
     components/           that domain's components (client forms, tables, cards)
   components/ui/          shadcn primitives (add via shadcn CLI)
   components/layout/      header/*, footer, admin-search
@@ -35,7 +37,7 @@ src/
   lib/email/              Resend + React Email (sendPurchaseReceipt, sendVerifyEmail, sendResetPasswordEmail)
   lib/utils/              cn, format (currency/date/round2), errors (formatError), serialize, url
   lib/validation.ts       shared Zod primitives (currency)
-  config/                 constants.ts (env-backed) · defaults.ts (form defaults); import from '@/config'
+  config/                 app-wide config only: site.ts (siteConfig: name, url, contact, socials) · pagination.ts (PAGE_SIZE). No barrel: import '@/config/site'
   proxy.ts                optimistic redirect when no session cookie on protected paths + guest cart cookie
 prisma/                   schema.prisma, migrations/, seed/
 ```
@@ -53,9 +55,9 @@ prisma/                   schema.prisma, migrations/, seed/
 - Pass Prisma results through `convertToPlainObject()` before handing them to client components.
 - Money: Decimal(12,2) in the DB, **strings** in app code (`'19.99'`). Compute with `round2`, display with `formatCurrency`. A new Decimal column needs a `compute` entry in `lib/db/prisma.ts`.
 - Cart pricing lives in `features/cart/pricing.ts` (`calcPrice`): free shipping over $100, else $10; tax 15%.
-- **Payments: cash on delivery only.** There is no payment provider. `PAYMENT_METHODS` (`['CashOnDelivery']`), `DEFAULT_PAYMENT_METHOD` and `paymentMethodLabel()` live in `config/constants.ts` and are fixed in code, not env-backed. Checkout keeps its 3 steps (shipping → payment method → place order). An admin records the cash with "Mark as paid" (`markOrderAsPaid` → `service.updateOrderToPaid`, which decrements stock and emails the receipt), then "Mark as delivered".
+- **Payments: cash on delivery only.** There is no payment provider. `PAYMENT_METHODS` (`['CashOnDelivery']`), `DEFAULT_PAYMENT_METHOD` and `paymentMethodLabel()` live in `features/checkout/payment-methods.ts` and are fixed in code, not env-backed. Checkout keeps its 3 steps (shipping → payment method → place order). An admin records the cash with "Mark as paid" (`markOrderAsPaid` → `service.updateOrderToPaid`, which decrements stock and emails the receipt), then "Mark as delivered".
 - Pages are async server components, and `params`/`searchParams` are **Promises**.
-- Forms: react-hook-form + `zodResolver(schema)`, defaults from `@/config`. Submit through `useTransition` + a server action, and give feedback with `useToast` (`@/hooks/use-toast`). Auth forms use `useActionState`.
+- Forms: react-hook-form + `zodResolver(schema)`, defaults from the feature's `defaults.ts`, typed `z.input<typeof schema>` (input, not output: it's what the form submits, and it catches fields that drift from the schema). Submit through `useTransition` + a server action, and give feedback with `useToast` (`@/hooks/use-toast`). Auth forms use `useActionState`.
 - Lists paginate with `PAGE_SIZE` and `components/shared/pagination.tsx`. Filters live in URL search params.
 - Style: Prettier — single quotes (also in JSX), semicolons, 2 spaces, trailing commas es5, 80 columns. Tailwind CSS vars and custom utilities (`flex-between`, `flex-center`, `wrapper`, `h1-bold`…) are in `src/assets/styles/globals.css`. Icons come from `lucide-react`.
 

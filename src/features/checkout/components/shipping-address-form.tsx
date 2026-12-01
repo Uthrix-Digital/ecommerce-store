@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/form';
 import { Loader } from 'lucide-react';
 import { updateUserAddress } from '@/features/users/actions';
-import { shippingAddressDefaultValues } from '@/config';
+import { shippingAddressDefaultValues } from '@/features/checkout/defaults';
 import CheckoutCard from '@/features/checkout/components/checkout-card';
 import { cn } from '@/lib/utils';
 

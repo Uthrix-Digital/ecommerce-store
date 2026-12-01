@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { emailHref, phoneHref, siteConfig } from '@/config';
+import { emailHref, phoneHref, siteConfig } from '@/config/site';
 
 const accountLinks = [
   { title: 'Track my order', href: '/user/profile?tab=orders' },

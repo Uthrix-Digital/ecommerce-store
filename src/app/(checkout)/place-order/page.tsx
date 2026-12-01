@@ -10,7 +10,10 @@ import CheckoutCard from '@/features/checkout/components/checkout-card';
 import OrderSummary from '@/features/checkout/components/order-summary';
 import AddressBlock from '@/features/checkout/components/address-block';
 import PlaceOrderForm from '@/features/orders/components/place-order-form';
-import { PAYMENT_METHODS, paymentMethodLabel } from '@/config';
+import {
+  PAYMENT_METHODS,
+  paymentMethodLabel,
+} from '@/features/checkout/payment-methods';
 
 export const metadata: Metadata = {
   title: 'Place Order',

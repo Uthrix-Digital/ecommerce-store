@@ -10,7 +10,7 @@ import {
   Tailwind,
   Text,
 } from '@react-email/components';
-import { siteConfig } from '@/config';
+import { siteConfig } from '@/config/site';
 
 // One template for both auth emails (verify email, reset password): a short
 // message and a single button. The link expires after an hour.

@@ -9,7 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { updateUserAddress } from '@/features/users/actions';
 import { shippingAddressSchema } from '@/features/checkout/schemas';
 import { ShippingAddress } from '@/features/checkout/types';
-import { shippingAddressDefaultValues } from '@/config';
+import { shippingAddressDefaultValues } from '@/features/checkout/defaults';
 import {
   ADDRESS_FIELDS,
   checkoutInputClass,

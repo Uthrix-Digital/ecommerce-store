@@ -1,11 +1,13 @@
 import { Resend } from 'resend';
-import { SENDER_EMAIL, siteConfig } from '@/config';
+import { siteConfig } from '@/config/site';
 import { Order } from '@/features/orders/types';
 import dotenv from 'dotenv';
 dotenv.config();
 
 import PurchaseReceiptEmail from './purchase-receipt';
 import AuthLinkEmail from './auth-link-email';
+
+const SENDER_EMAIL = process.env.SENDER_EMAIL || 'onboarding@resend.dev';
 
 const resend = new Resend(process.env.RESEND_API_KEY as string);
 

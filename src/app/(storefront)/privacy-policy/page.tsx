@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 import LegalPage, {
   LegalSection,
 } from '@/features/legal/components/legal-page';
-import { emailHref, siteConfig } from '@/config';
+import { emailHref, siteConfig } from '@/config/site';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',

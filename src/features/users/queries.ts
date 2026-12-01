@@ -1,7 +1,7 @@
 import 'server-only';
 
 import { prisma } from '@/lib/db/prisma';
-import { PAGE_SIZE } from '@/config';
+import { PAGE_SIZE } from '@/config/pagination';
 import { Prisma } from '@prisma/client';
 import { requireAdmin, requireUser } from '@/lib/auth/guards';
 import { ShippingAddress } from '@/features/checkout/types';

@@ -8,7 +8,7 @@ import AddressBlock from '@/features/checkout/components/address-block';
 import { useToast } from '@/hooks/use-toast';
 import { useTransition } from 'react';
 import { markOrderAsPaid, deliverOrder } from '@/features/orders/actions';
-import { paymentMethodLabel } from '@/config';
+import { paymentMethodLabel } from '@/features/checkout/payment-methods';
 
 const OrderDetailsTable = ({
   order,

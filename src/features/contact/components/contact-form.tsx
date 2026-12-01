@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { siteConfig } from '@/config';
+import { siteConfig } from '@/config/site';
 
 const inputClass =
   'w-full rounded-[10px] border-2 border-brand-line bg-white px-3.5 text-base text-brand-ink placeholder:text-brand-gray focus:border-brand-blue focus:outline-none';

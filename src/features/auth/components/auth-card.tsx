@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { siteConfig } from '@/config';
+import { siteConfig } from '@/config/site';
 
 // Logo, title and description around an auth page's content
 const AuthCard = ({

@@ -7,7 +7,7 @@ import { getUserById } from '@/features/users/queries';
 import { insertOrderSchema } from '@/features/orders/schemas';
 import { prisma } from '@/lib/db/prisma';
 import { CartItem } from '@/features/cart/types';
-import { PAYMENT_METHODS } from '@/config';
+import { PAYMENT_METHODS } from '@/features/checkout/payment-methods';
 import { revalidatePath } from 'next/cache';
 import { requireAdmin, requireUser } from '@/lib/auth/guards';
 import { updateOrderToPaid } from '@/features/orders/service';

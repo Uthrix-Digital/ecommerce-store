@@ -7,7 +7,7 @@ import {
   PackageIcon,
   TruckIcon,
 } from 'lucide-react';
-import { paymentMethodLabel } from '@/config';
+import { paymentMethodLabel } from '@/features/checkout/payment-methods';
 import Pagination from '@/components/shared/pagination';
 import AccountCard, {
   primaryButtonClass,

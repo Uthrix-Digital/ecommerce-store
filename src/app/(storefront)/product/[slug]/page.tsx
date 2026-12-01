@@ -16,7 +16,8 @@ import ReviewList from '@/features/reviews/components/review-list';
 import Breadcrumbs from '@/components/shared/breadcrumbs';
 import { Product } from '@/features/products/types';
 import { getSession } from '@/lib/auth/guards';
-import { PAYMENT_METHODS, paymentMethodLabel, siteConfig } from '@/config';
+import { PAYMENT_METHODS, paymentMethodLabel } from '@/features/checkout/payment-methods';
+import { siteConfig } from '@/config/site';
 import { convertToPlainObject, formatCurrency, formatId } from '@/lib/utils';
 
 const ProductDetailsPage = async (props: {

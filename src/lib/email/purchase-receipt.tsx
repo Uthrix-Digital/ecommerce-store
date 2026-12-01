@@ -14,7 +14,7 @@ import {
   Text,
 } from '@react-email/components';
 import { Order } from '@/features/orders/types';
-import { siteConfig } from '@/config';
+import { siteConfig } from '@/config/site';
 import { formatCurrency } from '@/lib/utils';
 import sampleData from '../../../prisma/seed/sample-data';
 

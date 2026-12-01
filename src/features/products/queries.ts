@@ -2,7 +2,8 @@ import 'server-only';
 
 import { prisma } from '@/lib/db/prisma';
 import { convertToPlainObject } from '@/lib/utils';
-import { LATEST_PRODUCTS_LIMIT, PAGE_SIZE } from '@/config';
+import { LATEST_PRODUCTS_LIMIT } from '@/features/products/constants';
+import { PAGE_SIZE } from '@/config/pagination';
 import { Prisma } from '@prisma/client';
 
 // Get latest products
@@ -95,10 +96,10 @@ export async function getAllProducts({
       sort === 'lowest'
         ? { price: 'asc' }
         : sort === 'highest'
-        ? { price: 'desc' }
-        : sort === 'rating'
-        ? { rating: 'desc' }
-        : { createdAt: 'desc' },
+          ? { price: 'desc' }
+          : sort === 'rating'
+            ? { rating: 'desc' }
+            : { createdAt: 'desc' },
     skip: (page - 1) * limit,
     take: limit,
   });
