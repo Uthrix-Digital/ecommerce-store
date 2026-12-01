@@ -6,9 +6,9 @@ import CartLink from '@/components/layout/header/cart-link';
 import Search from '@/components/layout/header/search';
 import NavLinks from '@/components/layout/header/nav-links';
 import CategoryDrawer from '@/components/layout/header/category-drawer';
+import MobileMenuContent from '@/components/layout/header/mobile-menu-content';
 import {
   Sheet,
-  SheetContent,
   SheetDescription,
   SheetTitle,
   SheetTrigger,
@@ -36,7 +36,7 @@ const Menu = async () => {
         >
           <MenuIcon className='size-5' />
         </SheetTrigger>
-        <SheetContent className='flex flex-col gap-6'>
+        <MobileMenuContent className='flex flex-col gap-6'>
           <SheetTitle className='font-heading text-2xl'>Menu</SheetTitle>
           <SheetDescription className='sr-only'>
             Site navigation
@@ -61,7 +61,7 @@ const Menu = async () => {
               </div>
             )}
           </div>
-        </SheetContent>
+        </MobileMenuContent>
       </Sheet>
     </div>
   );
