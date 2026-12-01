@@ -52,46 +52,51 @@ const AccountSidebar = ({
   isAdmin: boolean;
 }) => {
   return (
-    <aside className='flex flex-col gap-5 lg:sticky lg:top-6'>
-      <div className='flex flex-col items-center gap-3 rounded-2xl border border-brand-line bg-white p-6 text-center'>
+    <aside className='flex min-w-0 flex-col gap-4 lg:sticky lg:top-6 lg:gap-5'>
+      {/* Phones: avatar beside the text. Desktop: stacked and centered. */}
+      <div className='flex items-center gap-4 rounded-2xl border border-brand-line bg-white p-4 lg:flex-col lg:gap-3 lg:p-6 lg:text-center'>
         {image ? (
           <Image
             src={image}
             alt=''
             width={96}
             height={96}
-            className='size-24 rounded-full object-cover ring-4 ring-brand-blue/10'
+            className='size-16 shrink-0 rounded-full object-cover ring-4 ring-brand-blue/10 lg:size-24'
           />
         ) : (
           <span
             aria-hidden='true'
-            className='flex size-24 items-center justify-center rounded-full bg-brand-blue font-heading text-4xl font-bold text-white ring-4 ring-brand-blue/10'
+            className='flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-blue font-heading text-2xl font-bold text-white ring-4 ring-brand-blue/10 lg:size-24 lg:text-4xl'
           >
             {name.charAt(0).toUpperCase() || 'U'}
           </span>
         )}
-        <div className='min-w-0 max-w-full'>
-          <p className='truncate font-heading text-xl font-bold text-brand-ink'>
-            {name}
-          </p>
-          <p className='truncate text-sm text-brand-body'>{email}</p>
+        <div className='flex min-w-0 max-w-full flex-1 flex-col gap-0.5 lg:gap-3'>
+          <div className='min-w-0'>
+            <p className='truncate font-heading text-lg font-bold text-brand-ink lg:text-xl'>
+              {name}
+            </p>
+            <p className='truncate text-sm text-brand-body'>{email}</p>
+          </div>
+          <p className='text-xs text-brand-gray'>Member since {memberSince}</p>
         </div>
-        <p className='text-xs text-brand-gray'>Member since {memberSince}</p>
       </div>
 
+      {/* Phones: a 2-column grid of tabs (3 on small tablets), no sideways
+          scrolling. Desktop: a vertical list. */}
       <nav
         aria-label='Account sections'
         className='rounded-2xl border border-brand-line bg-white p-2'
       >
-        <ul className='flex gap-1 overflow-x-auto lg:flex-col'>
+        <ul className='grid grid-cols-2 gap-1 sm:grid-cols-3 lg:flex lg:flex-col'>
           {TAB_LINKS.map(({ id, label, icon: Icon }) => (
-            <li key={id} className='shrink-0'>
+            <li key={id} className='min-w-0'>
               <Link
                 href={accountTabHref(id)}
                 scroll={false}
                 aria-current={active === id ? 'page' : undefined}
                 className={cn(
-                  'flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold transition-colors',
+                  'flex h-full items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-semibold leading-tight transition-colors sm:text-sm lg:gap-3 lg:px-4 lg:py-3',
                   active === id
                     ? id === 'delete'
                       ? 'bg-destructive text-white'
@@ -107,10 +112,10 @@ const AccountSidebar = ({
             </li>
           ))}
           {isAdmin && (
-            <li className='shrink-0 lg:mt-1 lg:border-t lg:border-brand-line lg:pt-1'>
+            <li className='min-w-0 lg:mt-1 lg:border-t lg:border-brand-line lg:pt-1'>
               <Link
                 href='/admin/overview'
-                className='flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-brand-ink2 transition-colors hover:bg-brand-blue/10 hover:text-brand-blue'
+                className='flex h-full items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-semibold leading-tight text-brand-ink2 transition-colors hover:bg-brand-blue/10 hover:text-brand-blue sm:text-sm lg:gap-3 lg:px-4 lg:py-3'
               >
                 <LayoutDashboardIcon
                   className='size-4 shrink-0'

@@ -24,7 +24,7 @@ const AccountCard = ({
       id={id}
       aria-labelledby={`${id}-title`}
       className={cn(
-        'scroll-mt-28 rounded-2xl border bg-white p-5 md:p-7',
+        'scroll-mt-28 rounded-2xl border bg-white p-4 sm:p-5 md:p-7',
         tone === 'danger' ? 'border-destructive/30' : 'border-brand-line'
       )}
     >

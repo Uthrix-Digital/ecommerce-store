@@ -62,11 +62,13 @@ const StatusBadge = ({
 );
 
 const Stat = ({ label, value }: { label: string; value: string }) => (
-  <div className='rounded-xl bg-brand-blue/5 px-4 py-3'>
-    <p className='text-xs font-semibold uppercase tracking-wide text-brand-gray'>
+  <div className='flex min-w-0 flex-col justify-between rounded-xl bg-brand-blue/5 px-3 py-2.5 sm:px-4 sm:py-3'>
+    <p className='text-[10px] font-semibold uppercase leading-tight tracking-wide text-brand-gray sm:text-xs'>
       {label}
     </p>
-    <p className='mt-1 font-price text-2xl font-bold text-brand-ink'>{value}</p>
+    <p className='mt-1 truncate font-price text-base font-bold text-brand-ink sm:text-2xl'>
+      {value}
+    </p>
   </div>
 );
 
@@ -192,7 +194,7 @@ const OrdersSection = ({
       title='My orders'
       description='Track your orders. You pay in cash when they are delivered.'
     >
-      <div className='mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3'>
+      <div className='mb-6 grid grid-cols-3 gap-2 sm:gap-3'>
         <Stat label='Orders' value={String(stats.total)} />
         <Stat label='In progress' value={String(stats.inProgress)} />
         <Stat label='Total paid' value={formatCurrency(stats.totalSpent)} />
