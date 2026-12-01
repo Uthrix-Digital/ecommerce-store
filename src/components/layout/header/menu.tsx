@@ -1,6 +1,5 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
-import ModeToggle from '@/components/layout/header/mode-toggle';
 import CartLink from '@/components/layout/header/cart-link';
 import Search from '@/components/layout/header/search';
 import NavLinks from '@/components/layout/header/nav-links';
@@ -16,9 +15,6 @@ const Menu = async () => {
   return (
     <div className='flex items-center gap-2 md:gap-4'>
       <Search className='hidden w-[260px] xl:block xl:w-[295px]' />
-      <div className='hidden md:block'>
-        <ModeToggle />
-      </div>
       <CartLink />
       {session && <UserButton />}
 
@@ -37,15 +33,12 @@ const Menu = async () => {
             </button>
           }
         />
-        <div className='mt-auto flex items-center justify-between'>
-          <ModeToggle />
-          {!session && (
-            <div className='flex gap-4 font-bold'>
-              <Link href='/sign-in'>Login</Link>
-              <Link href='/sign-up'>Register</Link>
-            </div>
-          )}
-        </div>
+        {!session && (
+          <div className='mt-auto flex gap-4 font-bold'>
+            <Link href='/sign-in'>Login</Link>
+            <Link href='/sign-up'>Register</Link>
+          </div>
+        )}
       </MobileMenu>
     </div>
   );
