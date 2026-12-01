@@ -9,7 +9,7 @@ Two long-lived environments on Vercel, each with its own Neon database branch.
 | URL | `yourstore.com` | `dev.yourstore.com`, protected | `localhost:3000` |
 | Neon branch | `production` (root) | `development` (child of production) | `development` |
 | Payments | Cash on delivery only (no payment provider or keys) | same | same |
-| Data | real customers | seeded sample data | seeded sample data |
+| Data | real customers | test data | test data |
 
 ## Git flow
 
@@ -69,12 +69,6 @@ Rules:
   2. Remove the old column in a later release.
 - CI fails if `schema.prisma` has changes without a migration.
 
-### Seeding
-
-`npm run db:seed` **wipes** products, users, accounts and sessions. It refuses to run when
-`VERCEL_ENV=production`, when `NEON_BRANCH` is `production` or `main`, or when `DATABASE_URL` contains
-`PRODUCTION_DB_HOST`. Only seed the development branch.
-
 ## Environment variables
 
 Use the **same variable names** in every environment and let Vercel's environment scoping pick the
@@ -89,7 +83,6 @@ Copy them from Neon → **Connect** → pick the branch → toggle **Connection 
 |---|---|---|---|
 | `DATABASE_URL` | the app (pooled, PgBouncer) | `ep-prod-…-pooler` host | `ep-dev-…-pooler` host |
 | `DATABASE_URL_UNPOOLED` | `prisma migrate deploy` (`directUrl`) | `ep-prod-…` host, no `-pooler` | `ep-dev-…` host, no `-pooler` |
-| `NEON_BRANCH` | seed guard | `production` | `development` |
 
 How they map to Vercel environments:
 
@@ -143,8 +136,8 @@ variables. The store accepts cash on delivery only, and the payment methods list
 
 **Neon**
 1. Rename the root branch to `production` and set it as the default. Turn on point-in-time restore.
-2. Create a `development` branch from `production`, then wipe and seed it with sample data rather than
-   keeping real customer data in it.
+2. Create a `development` branch from `production`, then replace its customer data with test data
+   (through the app or Prisma Studio) rather than keeping real customer data in it.
 3. On the `development` branch, go to **Roles** and reset the password of `neondb_owner` (or create a
    separate role such as `app_dev`). A child branch copies its parent's roles *with their passwords*, so
    otherwise the development URL also works against the production host.

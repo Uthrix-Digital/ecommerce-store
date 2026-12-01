@@ -4,6 +4,12 @@ import LegalPage, {
   LegalSection,
 } from '@/features/legal/components/legal-page';
 import { emailHref, siteConfig } from '@/config/site';
+import {
+  FREE_SHIPPING_THRESHOLD,
+  SHIPPING_FEE,
+  TAX_RATE,
+} from '@/features/cart/pricing';
+import { formatCurrency } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: 'Terms & Conditions',
@@ -62,10 +68,10 @@ const SECTIONS: LegalSection[] = [
           product, and supervise young children during play.
         </p>
         <p>
-          Prices are shown in US dollars. A 15% tax is added to the items in
-          your cart and shown separately before you pay. If a product is listed
-          at an obviously wrong price, we may cancel the order and refund you in
-          full.
+          Prices are shown in Sri Lankan rupees (LKR). A {TAX_RATE * 100}% tax
+          is added to the items in your cart and shown separately before you
+          pay. If a product is listed at an obviously wrong price, we may cancel
+          the order and refund you in full.
         </p>
       </>
     ),
@@ -101,8 +107,10 @@ const SECTIONS: LegalSection[] = [
       <>
         <p>
           We are an online-only store and deliver to the address you give at
-          checkout. Shipping is free on orders over $100; smaller orders have a
-          flat $10 shipping fee, shown in your cart before you pay.
+          checkout. Shipping is free on orders over{' '}
+          {formatCurrency(FREE_SHIPPING_THRESHOLD, { cents: false })}; smaller
+          orders have a flat {formatCurrency(SHIPPING_FEE, { cents: false })}{' '}
+          shipping fee, shown in your cart before you pay.
         </p>
         <p>
           Delivery times are estimates. We are not responsible for delays caused

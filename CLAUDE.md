@@ -6,8 +6,8 @@ Prostore — full-stack e-commerce app. Next.js 16 (App Router, RSC) + React 19 
 - Next 16 needs **Node ≥ 20.9**. The Bash tool's `node` is 18, so run `npm run build` and `npm run dev` from PowerShell, which has Node 24 via nvm.
 - `npm run dev` · `npm run build` · `npm run typecheck` · `npm run lint` (`eslint src`) · `npm test` (Jest + ts-jest, tests in `**/__tests__`)
 - `npm run db:migrate -- --name <name>` after editing `prisma/schema.prisma` (`postinstall` runs `prisma generate`). `db:status` / `db:deploy` also exist.
-- `npm run db:seed` — **wipes** products/users/accounts/sessions, then reseeds from `prisma/seed/sample-data.ts`. `prisma/seed/guard.ts` blocks it on production (`VERCEL_ENV`, `NEON_BRANCH`=production/main).
-- `npm run env:pull` writes the Vercel development env into `.env` (Prisma and the seed script read `.env`, not `.env.local`).
+- There is no seed script. Data is created through the app: products in `/admin/products`, users by signing up. To make a user an admin, set `User.role` to `admin` (e.g. in `npx prisma studio`).
+- `npm run env:pull` writes the Vercel development env into `.env` (Prisma reads `.env`, not `.env.local`).
 - `npx prisma studio` · `npm run email` previews React Email templates on :3001
 - Both `package-lock.json` and `bun.lock` exist. Use npm. `bun.lock` is not kept in sync.
 
@@ -37,9 +37,9 @@ src/
   lib/email/              Resend + React Email (sendPurchaseReceipt, sendVerifyEmail, sendResetPasswordEmail)
   lib/utils/              cn, format (currency/date/round2), errors (formatError), serialize, url
   lib/validation.ts       shared Zod primitives (currency)
-  config/                 app-wide config only: site.ts (siteConfig: name, url, contact, socials) · pagination.ts (PAGE_SIZE). No barrel: import '@/config/site'
+  config/                 app-wide config only: site.ts (siteConfig: name, url, contact, socials) · currency.ts · pagination.ts (PAGE_SIZE). No barrel: import '@/config/site'
   proxy.ts                optimistic redirect when no session cookie on protected paths + guest cart cookie
-prisma/                   schema.prisma, migrations/, seed/
+prisma/                   schema.prisma, migrations/
 ```
 
 ## Adding a feature: where things go
@@ -53,8 +53,8 @@ prisma/                   schema.prisma, migrations/, seed/
 - **Server action shape**: `try { schema.parse(data); prisma...; revalidatePath(...); return { success: true, message } } catch (e) { return { success: false, message: formatError(e) } }`.
 - **Guards** (`@/lib/auth/guards`): admin pages and admin actions call `await requireAdmin()` first, **outside the try**. It redirects by throwing, and `formatError` would otherwise swallow that. `requireUser()` returns `{ session, userId }` or redirects to `/sign-in`; `requireOrderAccess(id)` allows the owner or an admin. Read the session with `getSession()`, never `auth.api.getSession` directly in pages.
 - Pass Prisma results through `convertToPlainObject()` before handing them to client components.
-- Money: Decimal(12,2) in the DB, **strings** in app code (`'19.99'`). Compute with `round2`, display with `formatCurrency`. A new Decimal column needs a `compute` entry in `lib/db/prisma.ts`.
-- Cart pricing lives in `features/cart/pricing.ts` (`calcPrice`): free shipping over $100, else $10; tax 15%.
+- Money: Decimal(12,2) in the DB, **strings** in app code (`'19.99'`). The store currency is **LKR**, set once in `config/currency.ts` (code, locale `en-LK`, narrow symbol → `Rs 1,250.00`). Compute with `round2`; display only with `formatCurrency` (`{ cents: false }` for copy like `Rs 15,000`). Never hardcode a symbol or amount in UI text. A new Decimal column needs a `compute` entry in `lib/db/prisma.ts`.
+- Cart pricing lives in `features/cart/pricing.ts` (`calcPrice`): `FREE_SHIPPING_THRESHOLD` (Rs 15,000), `SHIPPING_FEE` (Rs 500), `TAX_RATE` (15%). Toolbar, home, FAQ and terms copy render these constants.
 - **Payments: cash on delivery only.** There is no payment provider. `PAYMENT_METHODS` (`['CashOnDelivery']`), `DEFAULT_PAYMENT_METHOD` and `paymentMethodLabel()` live in `features/checkout/payment-methods.ts` and are fixed in code, not env-backed. Checkout keeps its 3 steps (shipping → payment method → place order). An admin records the cash with "Mark as paid" (`markOrderAsPaid` → `service.updateOrderToPaid`, which decrements stock and emails the receipt), then "Mark as delivered".
 - Pages are async server components, and `params`/`searchParams` are **Promises**.
 - Forms: react-hook-form + `zodResolver(schema)`, defaults from the feature's `defaults.ts`, typed `z.input<typeof schema>` (input, not output: it's what the form submits, and it catches fields that drift from the schema). Submit through `useTransition` + a server action, and give feedback with `useToast` (`@/hooks/use-toast`). Auth forms use `useActionState`.
@@ -71,7 +71,7 @@ prisma/                   schema.prisma, migrations/, seed/
 - `hooks.ts` runs after any endpoint that creates a session: merges the guest cart (`sessionCartId` cookie) into the user's cart when it has items. Sign-out keeps the user's cart and gives the browser a new `sessionCartId`.
 - Auth server actions (`features/auth/actions.ts`) call `auth.api.*` with `headers: await headers()` and map Better Auth error codes to messages.
 - In `next dev`, verification and reset links are also printed to the server console, and a Resend failure is only a warning.
-- Roles are `'admin' | 'user'`, stored as a string. The seeded admin is `admin@example.com` / `12345678` (and `user@example.com` / `12345678`); the sign-in form prefills it only under `next dev`. New passwords need 8–128 characters (Better Auth's default); sign-in has no length rule so older passwords still work.
+- Roles are `'admin' | 'user'`, stored as a string. New passwords need 8–128 characters (Better Auth's default); sign-in has no length rule so older passwords still work.
 
 ## Data model (prisma/schema.prisma)
 - Core tables: Product, User, Account, Session, Verification, in Better Auth's schema (see `docs/AUTH_MIGRATION_PLAN.md`). `User.emailVerified` is a boolean; `role`, `banned`, `banReason`, `banExpires` come from the admin plugin.

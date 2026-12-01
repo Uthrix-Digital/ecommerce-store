@@ -1,5 +1,7 @@
-import { DollarSign, Headset, ShoppingBag, WalletCards } from 'lucide-react';
+import { Banknote, Headset, ShoppingBag, WalletCards } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
+import { FREE_SHIPPING_THRESHOLD } from '@/features/cart/pricing';
+import { formatCurrency } from '@/lib/utils';
 
 const IconBoxes = () => {
   return (
@@ -10,11 +12,12 @@ const IconBoxes = () => {
             <ShoppingBag />
             <div className='text-sm font-bold'>Free Shipping</div>
             <div className='text-sm text-muted-foreground'>
-              Free shipping on orders above $100
+              Free shipping on orders above{' '}
+              {formatCurrency(FREE_SHIPPING_THRESHOLD, { cents: false })}
             </div>
           </div>
           <div className='space-y-2'>
-            <DollarSign />
+            <Banknote />
             <div className='text-sm font-bold'>Money Back Guarantee</div>
             <div className='text-sm text-muted-foreground'>
               Within 30 days of purchase

@@ -3,6 +3,12 @@ import { Metadata } from 'next';
 import { Minus, Plus } from 'lucide-react';
 import Breadcrumbs from '@/components/shared/breadcrumbs';
 import { emailHref, siteConfig } from '@/config/site';
+import {
+  FREE_SHIPPING_THRESHOLD,
+  SHIPPING_FEE,
+  TAX_RATE,
+} from '@/features/cart/pricing';
+import { formatCurrency } from '@/lib/utils';
 
 export const metadata: Metadata = {
   title: "FAQ's",
@@ -20,9 +26,11 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
     a: (
       <>
         We are an online-only store and ship every order to the delivery address
-        you enter at checkout. Shipping is free on orders over $100; smaller
-        orders have a flat $10 shipping fee. You will see the exact shipping
-        cost in your cart before you pay.
+        you enter at checkout. Shipping is free on orders over{' '}
+        {formatCurrency(FREE_SHIPPING_THRESHOLD, { cents: false })}; smaller
+        orders have a flat {formatCurrency(SHIPPING_FEE, { cents: false })}{' '}
+        shipping fee. You will see the exact shipping cost in your cart before
+        you pay.
       </>
     ),
   },
@@ -39,9 +47,9 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
           log in
         </Link>{' '}
         first (anything already in your cart is kept). We accept cash on
-        delivery only: you pay in cash when your order arrives. A 15% tax is
-        added to your items at checkout and shown separately in your order
-        summary.
+        delivery only: you pay in cash when your order arrives. A{' '}
+        {TAX_RATE * 100}% tax is added to your items at checkout and shown
+        separately in your order summary.
       </>
     ),
   },

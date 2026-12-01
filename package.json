@@ -13,7 +13,6 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "email": "cp .env ./node_modules/react-email && email dev --dir src/lib/email --port 3001",
-    "db:seed": "npx tsx prisma/seed/seed.ts",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:status": "prisma migrate status",
@@ -76,8 +75,5 @@
     "ts-jest": "^29.2.5",
     "ts-node": "^10.9.2",
     "typescript": "^5"
-  },
-  "prisma": {
-    "seed": "npx tsx prisma/seed/seed.ts"
   }
 }
