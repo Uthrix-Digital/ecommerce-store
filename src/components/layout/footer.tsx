@@ -5,7 +5,7 @@ import { emailHref, phoneHref, siteConfig } from '@/config/site';
 const accountLinks = [
   { title: 'Track my order', href: '/user/profile?tab=orders' },
   { title: 'My profile', href: '/user/profile?tab=details' },
-  { title: 'Shopping cart', href: '/cart' },
+  { title: 'Shopping bag', href: '/bag' },
   { title: 'Shop all toys', href: '/search' },
   { title: "FAQ's", href: '/faq' },
 ];

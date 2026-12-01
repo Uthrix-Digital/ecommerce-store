@@ -1,5 +1,5 @@
 import { requireUser } from '@/lib/auth/guards';
-import { getMyCart } from '@/features/cart/queries';
+import { getMyBag } from '@/features/bag/queries';
 import { getUserById } from '@/features/users/queries';
 import { ShippingAddress } from '@/features/checkout/types';
 import { Metadata } from 'next';
@@ -29,12 +29,12 @@ const EditLink = ({ href }: { href: string }) => (
 );
 
 const PlaceOrderPage = async () => {
-  const cart = await getMyCart();
+  const bag = await getMyBag();
   const { userId } = await requireUser();
 
   const user = await getUserById(userId);
 
-  if (!cart || cart.items.length === 0) redirect('/cart');
+  if (!bag || bag.items.length === 0) redirect('/bag');
   if (!user.address) redirect('/shipping-address');
   // A saved method the store no longer offers (e.g. PayPal) must be re-picked
   if (!user.paymentMethod || !PAYMENT_METHODS.includes(user.paymentMethod)) {
@@ -64,7 +64,7 @@ const PlaceOrderPage = async () => {
             </p>
           </CheckoutCard>
         </div>
-        <OrderSummary {...cart}>
+        <OrderSummary {...bag}>
           <PlaceOrderForm />
         </OrderSummary>
       </div>

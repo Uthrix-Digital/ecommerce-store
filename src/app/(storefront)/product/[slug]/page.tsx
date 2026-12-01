@@ -10,8 +10,8 @@ import ProductImages from '@/features/products/components/product-images';
 import ProductTabs from '@/features/products/components/product-tabs';
 import ProductCard from '@/features/products/components/product-card';
 import Rating from '@/features/products/components/rating';
-import AddToCart from '@/features/cart/components/add-to-cart';
-import { getMyCart } from '@/features/cart/queries';
+import AddToBag from '@/features/bag/components/add-to-bag';
+import { getMyBag } from '@/features/bag/queries';
 import ReviewList from '@/features/reviews/components/review-list';
 import Breadcrumbs from '@/components/shared/breadcrumbs';
 import { Product } from '@/features/products/types';
@@ -31,8 +31,8 @@ const ProductDetailsPage = async (props: {
   const session = await getSession();
   const userId = session?.user?.id;
 
-  const [cart, related] = await Promise.all([
-    getMyCart(),
+  const [bag, related] = await Promise.all([
+    getMyBag(),
     getAllProducts({
       query: 'all',
       category: product.category,
@@ -120,8 +120,8 @@ const ProductDetailsPage = async (props: {
             <div className='flex flex-col gap-2'>
               {inStock ? (
                 <div className='w-full max-w-[240px]'>
-                  <AddToCart
-                    cart={cart}
+                  <AddToBag
+                    bag={bag}
                     item={{
                       productId: product.id,
                       name: product.name,

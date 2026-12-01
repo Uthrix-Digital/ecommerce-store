@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { getSession } from '@/lib/auth/guards';
-import { FREE_SHIPPING_THRESHOLD } from '@/features/cart/pricing';
+import { FREE_SHIPPING_THRESHOLD } from '@/features/bag/pricing';
 import { formatCurrency } from '@/lib/utils';
 
 const Toolbar = async () => {

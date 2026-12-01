@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { currency } from '@/lib/validation';
 
-// Cart Schemas
-export const cartItemSchema = z.object({
+// Bag Schemas
+export const bagItemSchema = z.object({
   productId: z.string().min(1, 'Product is required'),
   name: z.string().min(1, 'Name is required'),
   slug: z.string().min(1, 'Slug is required'),
@@ -11,12 +11,12 @@ export const cartItemSchema = z.object({
   price: currency,
 });
 
-export const insertCartSchema = z.object({
-  items: z.array(cartItemSchema),
+export const insertBagSchema = z.object({
+  items: z.array(bagItemSchema),
   itemsPrice: currency,
   totalPrice: currency,
   shippingPrice: currency,
   taxPrice: currency,
-  sessionCartId: z.string().min(1, 'Session cart id is required'),
+  sessionCartId: z.string().min(1, 'Session bag id is required'),
   userId: z.string().optional().nullable(),
 });

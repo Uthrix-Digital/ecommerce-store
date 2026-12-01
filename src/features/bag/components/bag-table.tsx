@@ -2,16 +2,16 @@
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { useTransition } from 'react';
-import { addItemToCart, removeItemFromCart } from '@/features/cart/actions';
+import { addItemToBag, removeItemFromBag } from '@/features/bag/actions';
 import { Loader, Minus, Plus, Trash2, X } from 'lucide-react';
-import { Cart, CartItem } from '@/features/cart/types';
+import { Bag, BagItem } from '@/features/bag/types';
 import Link from 'next/link';
 import Image from 'next/image';
 import { formatCurrency, round2 } from '@/lib/utils';
 
 // NOTE: Each button keeps its own transition so loaders show independently
-// for each item in the cart
-function AddButton({ item }: { item: CartItem }) {
+// for each item in the bag
+function AddButton({ item }: { item: BagItem }) {
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
   return (
@@ -22,7 +22,7 @@ function AddButton({ item }: { item: CartItem }) {
       className='flex w-9 items-center justify-center hover:bg-brand-blue/10 disabled:opacity-60'
       onClick={() =>
         startTransition(async () => {
-          const res = await addItemToCart(item);
+          const res = await addItemToBag(item);
 
           if (!res.success) {
             toast({
@@ -42,7 +42,7 @@ function AddButton({ item }: { item: CartItem }) {
   );
 }
 
-function RemoveButton({ item }: { item: CartItem }) {
+function RemoveButton({ item }: { item: BagItem }) {
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
   return (
@@ -53,7 +53,7 @@ function RemoveButton({ item }: { item: CartItem }) {
       className='flex w-9 items-center justify-center hover:bg-brand-blue/10 disabled:opacity-60'
       onClick={() =>
         startTransition(async () => {
-          const res = await removeItemFromCart(item.productId);
+          const res = await removeItemFromBag(item.productId);
 
           if (!res.success) {
             toast({
@@ -74,12 +74,12 @@ function RemoveButton({ item }: { item: CartItem }) {
 }
 
 // Removes the whole line by calling the existing remove action once per unit.
-// The cart drawer shows a trash icon so it isn't confused with its close X.
+// The bag drawer shows a trash icon so it isn't confused with its close X.
 export function DeleteButton({
   item,
   icon = 'x',
 }: {
-  item: CartItem;
+  item: BagItem;
   icon?: 'x' | 'trash';
 }) {
   const { toast } = useToast();
@@ -88,18 +88,18 @@ export function DeleteButton({
     <button
       disabled={isPending}
       type='button'
-      aria-label={`Remove ${item.name} from cart`}
+      aria-label={`Remove ${item.name} from bag`}
       className='flex size-9 items-center justify-center rounded-full text-brand-ink transition-colors hover:bg-brand-red/10 hover:text-brand-red disabled:opacity-60'
       onClick={() =>
         startTransition(async () => {
           for (let i = 0; i < item.qty; i++) {
-            const res = await removeItemFromCart(item.productId);
+            const res = await removeItemFromBag(item.productId);
             if (!res.success) {
               toast({ variant: 'destructive', description: res.message });
               return;
             }
           }
-          toast({ description: `${item.name} removed from cart` });
+          toast({ description: `${item.name} removed from bag` });
         })
       }
     >
@@ -114,7 +114,7 @@ export function DeleteButton({
   );
 }
 
-export const QuantityStepper = ({ item }: { item: CartItem }) => (
+export const QuantityStepper = ({ item }: { item: BagItem }) => (
   <div className='flex h-[38px] w-fit items-stretch overflow-hidden rounded-lg border-2 border-brand-blue text-brand-blue'>
     <RemoveButton item={item} />
     <span className='flex min-w-[46px] items-center justify-center border-x-2 border-brand-blue text-sm font-semibold text-brand-ink'>
@@ -124,14 +124,14 @@ export const QuantityStepper = ({ item }: { item: CartItem }) => (
   </div>
 );
 
-const CartTable = ({ cart }: { cart?: Cart }) => {
+const BagTable = ({ bag }: { bag?: Bag }) => {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
-  if (!cart || cart.items.length === 0) {
+  if (!bag || bag.items.length === 0) {
     return (
       <div className='flex flex-col items-center gap-4 rounded-[20px] border border-dashed border-brand-line py-16 text-center'>
-        <p className='font-heading text-2xl font-bold'>Your cart is empty</p>
+        <p className='font-heading text-2xl font-bold'>Your bag is empty</p>
         <p className='text-brand-gray'>
           Find something fun for your little one.
         </p>
@@ -145,7 +145,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
     );
   }
 
-  const itemCount = cart.items.reduce((a, c) => a + c.qty, 0);
+  const itemCount = bag.items.reduce((a, c) => a + c.qty, 0);
 
   return (
     <div className='flex flex-col gap-10'>
@@ -159,7 +159,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
           <span className='text-center'>Action</span>
         </div>
         <ul>
-          {cart.items.map((item) => (
+          {bag.items.map((item) => (
             <li
               key={item.slug}
               className='grid grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 border-b border-brand-line py-6 lg:grid-cols-[minmax(0,1fr)_120px_160px_120px_80px] lg:gap-x-0 lg:px-2 lg:py-8'
@@ -221,29 +221,29 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
       {/* Totals */}
       <div className='flex justify-end'>
         <section className='flex w-full max-w-[490px] flex-col gap-5 rounded-[10px] border border-brand-line px-4 py-5'>
-          <h2 className='font-heading text-xl font-bold'>Cart total</h2>
+          <h2 className='font-heading text-xl font-bold'>Bag total</h2>
           <dl className='flex flex-col gap-4 text-brand-ink'>
             <div className='flex justify-between'>
               <dt>
                 Subtotal ({itemCount} {itemCount === 1 ? 'item' : 'items'})
               </dt>
-              <dd className='font-price'>{formatCurrency(cart.itemsPrice)}</dd>
+              <dd className='font-price'>{formatCurrency(bag.itemsPrice)}</dd>
             </div>
             <div className='flex justify-between'>
               <dt>Shipping</dt>
               <dd className='font-price'>
-                {Number(cart.shippingPrice) === 0
+                {Number(bag.shippingPrice) === 0
                   ? 'Free'
-                  : formatCurrency(cart.shippingPrice)}
+                  : formatCurrency(bag.shippingPrice)}
               </dd>
             </div>
             <div className='flex justify-between'>
               <dt>Tax</dt>
-              <dd className='font-price'>{formatCurrency(cart.taxPrice)}</dd>
+              <dd className='font-price'>{formatCurrency(bag.taxPrice)}</dd>
             </div>
             <div className='flex justify-between border-t border-brand-line pt-4 font-semibold'>
               <dt>Total</dt>
-              <dd className='font-price'>{formatCurrency(cart.totalPrice)}</dd>
+              <dd className='font-price'>{formatCurrency(bag.totalPrice)}</dd>
             </div>
           </dl>
           <button
@@ -263,4 +263,4 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
   );
 };
 
-export default CartTable;
+export default BagTable;

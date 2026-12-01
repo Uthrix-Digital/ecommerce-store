@@ -1,4 +1,4 @@
-import { CartItem } from '@/features/cart/types';
+import { BagItem } from '@/features/bag/types';
 import { round2 } from '@/lib/utils';
 
 // Amounts are in the store currency (config/currency.ts).
@@ -6,8 +6,8 @@ export const FREE_SHIPPING_THRESHOLD = 15000;
 export const SHIPPING_FEE = 500;
 export const TAX_RATE = 0.15;
 
-// Calculate cart prices
-export const calcPrice = (items: CartItem[]) => {
+// Calculate bag prices
+export const calcPrice = (items: BagItem[]) => {
   const itemsPrice = round2(
       items.reduce((acc, item) => acc + Number(item.price) * item.qty, 0)
     ),

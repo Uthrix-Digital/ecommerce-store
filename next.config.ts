@@ -16,6 +16,10 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // The cart was renamed to "bag"; keep old links and bookmarks working
+  async redirects() {
+    return [{ source: '/cart', destination: '/bag', permanent: true }];
+  },
 };
 
 export default nextConfig;

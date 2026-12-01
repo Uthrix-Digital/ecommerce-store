@@ -8,7 +8,7 @@ import {
   FREE_SHIPPING_THRESHOLD,
   SHIPPING_FEE,
   TAX_RATE,
-} from '@/features/cart/pricing';
+} from '@/features/bag/pricing';
 import { formatCurrency } from '@/lib/utils';
 
 export const metadata: Metadata = {
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 // Prices, shipping, tax and payment methods below mirror
-// features/cart/pricing.ts and config PAYMENT_METHODS. Update both together.
+// features/bag/pricing.ts and config PAYMENT_METHODS. Update both together.
 const SECTIONS: LegalSection[] = [
   {
     id: 'about',
@@ -69,7 +69,7 @@ const SECTIONS: LegalSection[] = [
         </p>
         <p>
           Prices are shown in Sri Lankan rupees (LKR). A {TAX_RATE * 100}% tax
-          is added to the items in your cart and shown separately before you
+          is added to the items in your bag and shown separately before you
           pay. If a product is listed at an obviously wrong price, we may cancel
           the order and refund you in full.
         </p>
@@ -82,7 +82,7 @@ const SECTIONS: LegalSection[] = [
     content: (
       <p>
         When you click <strong>Place order</strong>, you make an offer to buy
-        the items in your cart. Your order page confirms that we have received
+        the items in your bag. Your order page confirms that we have received
         it. We may decline or cancel an order, for example if an item is out of
         stock, the price was wrong, or we suspect fraud. If that happens, we
         will let you know and refund anything you have paid.
@@ -110,7 +110,7 @@ const SECTIONS: LegalSection[] = [
           checkout. Shipping is free on orders over{' '}
           {formatCurrency(FREE_SHIPPING_THRESHOLD, { cents: false })}; smaller
           orders have a flat {formatCurrency(SHIPPING_FEE, { cents: false })}{' '}
-          shipping fee, shown in your cart before you pay.
+          shipping fee, shown in your bag before you pay.
         </p>
         <p>
           Delivery times are estimates. We are not responsible for delays caused

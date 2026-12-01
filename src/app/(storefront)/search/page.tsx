@@ -11,7 +11,7 @@ import ProductListItem from '@/features/products/components/shop/product-list-it
 import Breadcrumbs, { Crumb } from '@/components/shared/breadcrumbs';
 import Pagination from '@/components/shared/pagination';
 import { getAllProducts, getAllCategories } from '@/features/products/queries';
-import { getMyCart } from '@/features/cart/queries';
+import { getMyBag } from '@/features/bag/queries';
 import { Product } from '@/features/products/types';
 import { convertToPlainObject, cn, formatCurrency } from '@/lib/utils';
 
@@ -53,11 +53,11 @@ export async function generateMetadata(props: {
   }
 }
 
-const getCartSafe = async () => {
+const getBagSafe = async () => {
   try {
-    return await getMyCart();
+    return await getMyBag();
   } catch {
-    return undefined; // no cart cookie yet
+    return undefined; // no bag cookie yet
   }
 };
 
@@ -116,7 +116,7 @@ const SearchPage = async (props: {
     return `/search?${new URLSearchParams(params).toString()}`;
   };
 
-  const [products, categories, popular, cart] = await Promise.all([
+  const [products, categories, popular, bag] = await Promise.all([
     getAllProducts({
       query: q,
       category,
@@ -127,7 +127,7 @@ const SearchPage = async (props: {
     }),
     getAllCategories(),
     getAllProducts({ query: 'all', page: 1, limit: 3, sort: 'rating' }),
-    isList ? getCartSafe() : Promise.resolve(undefined),
+    isList ? getBagSafe() : Promise.resolve(undefined),
   ]);
 
   const items = convertToPlainObject(products.data) as Product[];
@@ -337,7 +337,7 @@ const SearchPage = async (props: {
                 <ProductListItem
                   key={product.id}
                   product={product}
-                  cart={cart}
+                  bag={bag}
                 />
               ))}
             </div>

@@ -1,18 +1,18 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { Product } from '@/features/products/types';
-import { Cart } from '@/features/cart/types';
+import { Bag } from '@/features/bag/types';
 import Rating from '@/features/products/components/rating';
-import AddToCart from '@/features/cart/components/add-to-cart';
+import AddToBag from '@/features/bag/components/add-to-bag';
 import { formatCurrency } from '@/lib/utils';
 
 // Row used by the shop's list view
 const ProductListItem = ({
   product,
-  cart,
+  bag,
 }: {
   product: Product;
-  cart?: Cart;
+  bag?: Bag;
 }) => {
   const inStock = product.stock > 0;
 
@@ -60,8 +60,8 @@ const ProductListItem = ({
         </div>
         {inStock && (
           <div className='w-[160px]'>
-            <AddToCart
-              cart={cart}
+            <AddToBag
+              bag={bag}
               item={{
                 productId: product.id,
                 name: product.name,

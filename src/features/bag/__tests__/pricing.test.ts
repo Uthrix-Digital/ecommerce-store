@@ -7,10 +7,10 @@ import {
   calcPrice,
   FREE_SHIPPING_THRESHOLD,
   SHIPPING_FEE,
-} from '@/features/cart/pricing';
-import { CartItem } from '@/features/cart/types';
+} from '@/features/bag/pricing';
+import { BagItem } from '@/features/bag/types';
 
-const item = (price: string, qty: number): CartItem => ({
+const item = (price: string, qty: number): BagItem => ({
   productId: 'p1',
   name: 'Toy',
   slug: 'toy',
@@ -21,8 +21,8 @@ const item = (price: string, qty: number): CartItem => ({
 
 describe('calcPrice', () => {
   it('charges the flat fee up to the free-shipping threshold', () => {
-    const cart = calcPrice([item(String(FREE_SHIPPING_THRESHOLD), 1)]);
-    expect(cart.shippingPrice).toBe(SHIPPING_FEE.toFixed(2));
+    const bag = calcPrice([item(String(FREE_SHIPPING_THRESHOLD), 1)]);
+    expect(bag.shippingPrice).toBe(SHIPPING_FEE.toFixed(2));
   });
 
   it('ships free above the threshold and adds 15% tax', () => {

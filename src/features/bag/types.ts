@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { insertCartSchema, cartItemSchema } from '@/features/cart/schemas';
+import { insertBagSchema, bagItemSchema } from '@/features/bag/schemas';
 
-export type Cart = z.infer<typeof insertCartSchema>;
+export type Bag = z.infer<typeof insertBagSchema>;
 
-export type CartItem = z.infer<typeof cartItemSchema>;
+export type BagItem = z.infer<typeof bagItemSchema>;

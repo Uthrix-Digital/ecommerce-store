@@ -1,5 +1,5 @@
 import { requireUser } from '@/lib/auth/guards';
-import { getMyCart } from '@/features/cart/queries';
+import { getMyBag } from '@/features/bag/queries';
 import { getUserById } from '@/features/users/queries';
 import { Metadata } from 'next';
 import { redirect } from 'next/navigation';
@@ -13,9 +13,9 @@ export const metadata: Metadata = {
 };
 
 const ShippingAddressPage = async () => {
-  const cart = await getMyCart();
+  const bag = await getMyBag();
 
-  if (!cart || cart.items.length === 0) redirect('/cart');
+  if (!bag || bag.items.length === 0) redirect('/bag');
 
   const { userId } = await requireUser();
 
@@ -25,7 +25,7 @@ const ShippingAddressPage = async () => {
     <CheckoutShell step={1}>
       <div className='grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,492px)_minmax(0,400px)] lg:justify-between'>
         <ShippingAddressForm address={user.address as ShippingAddress} />
-        <OrderSummary {...cart} />
+        <OrderSummary {...bag} />
       </div>
     </CheckoutShell>
   );

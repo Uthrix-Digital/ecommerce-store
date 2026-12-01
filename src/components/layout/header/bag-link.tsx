@@ -1,18 +1,18 @@
-import CartDrawer from '@/features/cart/components/cart-drawer';
-import { getMyCart } from '@/features/cart/queries';
+import BagDrawer from '@/features/bag/components/bag-drawer';
+import { getMyBag } from '@/features/bag/queries';
 
-const getCart = async () => {
+const getBag = async () => {
   try {
-    return await getMyCart();
+    return await getMyBag();
   } catch {
-    // No cart cookie yet (first visit)
+    // No bag cookie yet (first visit)
     return undefined;
   }
 };
 
-const CartLink = async () => {
-  const cart = await getCart();
-  return <CartDrawer cart={cart} />;
+const BagLink = async () => {
+  const bag = await getBag();
+  return <BagDrawer bag={bag} />;
 };
 
-export default CartLink;
+export default BagLink;

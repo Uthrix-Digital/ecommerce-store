@@ -51,7 +51,7 @@ const DeleteAccount = ({
   return (
     <div className='flex flex-col gap-4'>
       <ul className='list-disc space-y-1 pl-5 text-sm text-brand-body'>
-        <li>Your profile, saved address, cart and reviews are removed.</li>
+        <li>Your profile, saved address, bag and reviews are removed.</li>
         <li>Your order history is removed too.</li>
         <li>This can&apos;t be undone.</li>
       </ul>

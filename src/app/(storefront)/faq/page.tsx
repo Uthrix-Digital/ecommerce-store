@@ -7,7 +7,7 @@ import {
   FREE_SHIPPING_THRESHOLD,
   SHIPPING_FEE,
   TAX_RATE,
-} from '@/features/cart/pricing';
+} from '@/features/bag/pricing';
 import { formatCurrency } from '@/lib/utils';
 
 export const metadata: Metadata = {
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 const linkClass = 'font-semibold text-brand-blue hover:underline';
 
-// Answers describe how the store currently works (see features/cart/pricing.ts,
+// Answers describe how the store currently works (see features/bag/pricing.ts,
 // config PAYMENT_METHODS and the orders flow). Update them if that changes.
 const FAQS: { q: string; a: React.ReactNode }[] = [
   {
@@ -29,7 +29,7 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
         you enter at checkout. Shipping is free on orders over{' '}
         {formatCurrency(FREE_SHIPPING_THRESHOLD, { cents: false })}; smaller
         orders have a flat {formatCurrency(SHIPPING_FEE, { cents: false })}{' '}
-        shipping fee. You will see the exact shipping cost in your cart before
+        shipping fee. You will see the exact shipping cost in your bag before
         you pay.
       </>
     ),
@@ -46,7 +46,7 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
         <Link href='/sign-in' className={linkClass}>
           log in
         </Link>{' '}
-        first (anything already in your cart is kept). We accept cash on
+        first (anything already in your bag is kept). We accept cash on
         delivery only: you pay in cash when your order arrives. A{' '}
         {TAX_RATE * 100}% tax is added to your items at checkout and shown
         separately in your order summary.

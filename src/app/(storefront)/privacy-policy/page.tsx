@@ -30,7 +30,7 @@ const SECTIONS: LegalSection[] = [
             enter at checkout (street, city, postal code and country).
           </li>
           <li>
-            <strong>Orders and cart:</strong> the products in your cart, the
+            <strong>Orders and bag:</strong> the products in your bag, the
             orders you place, your chosen payment method, and payment and
             delivery status.
           </li>
@@ -113,7 +113,7 @@ const SECTIONS: LegalSection[] = [
         <p>We use only essential cookies:</p>
         <ul>
           <li>
-            a <strong>cart cookie</strong> that remembers your shopping cart,
+            a <strong>bag cookie</strong> that remembers your shopping bag,
             even before you sign in; and
           </li>
           <li>
@@ -123,7 +123,7 @@ const SECTIONS: LegalSection[] = [
         </ul>
         <p>
           We do not use analytics or advertising cookies. If you block cookies,
-          the cart and sign-in will not work.
+          the bag and sign-in will not work.
         </p>
       </>
     ),

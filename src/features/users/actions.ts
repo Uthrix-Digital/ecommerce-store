@@ -142,7 +142,7 @@ export async function updateUser(user: z.infer<typeof updateUserSchema>) {
 // Delete the signed-in user's own account. They confirm by typing their
 // email. Refused while an order is still on its way, because the store needs
 // it to deliver and collect the cash. Deleting cascades to the user's
-// sessions, sign-in methods, cart, reviews and delivered orders.
+// sessions, sign-in methods, bag, reviews and delivered orders.
 export async function deleteMyAccount(
   prevState: unknown,
   formData: FormData
@@ -194,7 +194,7 @@ export async function deleteMyAccount(
     return { success: false, message: formatError(error) };
   }
 
-  // Fresh guest cart for whoever uses this browser next
+  // Fresh guest bag for whoever uses this browser next
   (await cookies()).set('sessionCartId', crypto.randomUUID());
   redirect('/');
 }

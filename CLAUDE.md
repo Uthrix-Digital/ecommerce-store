@@ -15,13 +15,13 @@ Prostore — full-stack e-commerce app. Next.js 16 (App Router, RSC) + React 19 
 ```
 src/
   app/                    routes only: pages, layouts, route handlers
-    (storefront)/         / · /product/[slug] · /search · /cart   (header+footer layout)
+    (storefront)/         / · /product/[slug] · /search · /bag    (header+footer layout)
     (checkout)/           /shipping-address · /payment-method · /place-order · /order/[id]
     (account)/user/       /user/orders · /user/profile
     (auth)/               /sign-in · /sign-up · /verify-email · /forgot-password · /reset-password
     admin/                /admin/* (overview, products, orders, users)
     api/                  auth/[...all] (Better Auth) · uploadthing
-  features/<domain>/      products · cart · orders · reviews · users · auth · checkout
+  features/<domain>/      products · bag · orders · reviews · users · auth · checkout
     queries.ts            reads; `import 'server-only'`; call from server components
     actions.ts            'use server' mutations (+ reads that client components need)
     service.ts            server-only internals (orders: updateOrderToPaid)
@@ -47,14 +47,14 @@ prisma/                   schema.prisma, migrations/
 - Read used only by server components → `queries.ts`. Never put reads in `actions.ts`: every export of a `'use server'` file is a public endpoint.
 - Mutation, or a read a `'use client'` file must call → `actions.ts`.
 - Code that must never be client-callable (payment confirmation, etc.) → `service.ts` with `import 'server-only'`.
-- Cross-feature imports are fine (`orders` uses `cart/queries`, `checkout/schemas`). Import by full path, e.g. `@/features/cart/queries`. There are no feature barrels.
+- Cross-feature imports are fine (`orders` uses `bag/queries`, `checkout/schemas`). Import by full path, e.g. `@/features/bag/queries`. There are no feature barrels.
 
 ## Conventions
 - **Server action shape**: `try { schema.parse(data); prisma...; revalidatePath(...); return { success: true, message } } catch (e) { return { success: false, message: formatError(e) } }`.
 - **Guards** (`@/lib/auth/guards`): admin pages and admin actions call `await requireAdmin()` first, **outside the try**. It redirects by throwing, and `formatError` would otherwise swallow that. `requireUser()` returns `{ session, userId }` or redirects to `/sign-in`; `requireOrderAccess(id)` allows the owner or an admin. Read the session with `getSession()`, never `auth.api.getSession` directly in pages.
 - Pass Prisma results through `convertToPlainObject()` before handing them to client components.
 - Money: Decimal(12,2) in the DB, **strings** in app code (`'19.99'`). The store currency is **LKR**, set once in `config/currency.ts` (code, locale `en-LK`, narrow symbol → `Rs 1,250.00`). Compute with `round2`; display only with `formatCurrency` (`{ cents: false }` for copy like `Rs 15,000`). Never hardcode a symbol or amount in UI text. A new Decimal column needs a `compute` entry in `lib/db/prisma.ts`.
-- Cart pricing lives in `features/cart/pricing.ts` (`calcPrice`): `FREE_SHIPPING_THRESHOLD` (Rs 15,000), `SHIPPING_FEE` (Rs 500), `TAX_RATE` (15%). Toolbar, home, FAQ and terms copy render these constants.
+- Bag pricing lives in `features/bag/pricing.ts` (`calcPrice`): `FREE_SHIPPING_THRESHOLD` (Rs 15,000), `SHIPPING_FEE` (Rs 500), `TAX_RATE` (15%). Toolbar, home, FAQ and terms copy render these constants.
 - **Payments: cash on delivery only.** There is no payment provider. `PAYMENT_METHODS` (`['CashOnDelivery']`), `DEFAULT_PAYMENT_METHOD` and `paymentMethodLabel()` live in `features/checkout/payment-methods.ts` and are fixed in code, not env-backed. Checkout keeps its 3 steps (shipping → payment method → place order). An admin records the cash with "Mark as paid" (`markOrderAsPaid` → `service.updateOrderToPaid`, which decrements stock and emails the receipt), then "Mark as delivered".
 - Pages are async server components, and `params`/`searchParams` are **Promises**.
 - Forms: react-hook-form + `zodResolver(schema)`, defaults from the feature's `defaults.ts`, typed `z.input<typeof schema>` (input, not output: it's what the form submits, and it catches fields that drift from the schema). Submit through `useTransition` + a server action, and give feedback with `useToast` (`@/hooks/use-toast`). Auth forms use `useActionState`.
@@ -75,7 +75,8 @@ prisma/                   schema.prisma, migrations/
 
 ## Data model (prisma/schema.prisma)
 - Core tables: Product, User, Account, Session, Verification, in Better Auth's schema (see `docs/AUTH_MIGRATION_PLAN.md`). `User.emailVerified` is a boolean; `role`, `banned`, `banReason`, `banExpires` come from the admin plugin.
-- Cart: `items` is a `Json[]` of CartItem, found by `sessionCartId` or `userId`.
+- Cart: `items` is a `Json[]` of BagItem, found by `sessionCartId` or `userId`.
+- **The shopping cart is called a "bag"** everywhere in code and UI (`features/bag`, `/bag`, `getMyBag`, `BagItem`; `/cart` redirects to `/bag` in `next.config.ts`). Only the database layer keeps "cart": the `Cart` model (`prisma.cart`), `Prisma.CartUpdateitemsInput` and the `sessionCartId` column/cookie, so no migration was needed. Don't rename those without a migration plan.
 - Order: shippingAddress is JSON, plus paymentMethod and isPaid/isDelivered flags. `Order.paymentResult` (JSON) and `User.paymentMethod` are legacy columns kept for older PayPal/Stripe orders: the code no longer writes `paymentResult`, and it treats a saved user method that is no longer offered as unset. OrderItem has a composite PK (orderId + productId).
 - Review: creating one updates Product.rating and numReviews.
 - All PKs are UUIDs from `gen_random_uuid()`.

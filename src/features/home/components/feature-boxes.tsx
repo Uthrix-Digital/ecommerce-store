@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import { FREE_SHIPPING_THRESHOLD } from '@/features/cart/pricing';
+import { FREE_SHIPPING_THRESHOLD } from '@/features/bag/pricing';
 import { formatCurrency } from '@/lib/utils';
 
 const FEATURES = [

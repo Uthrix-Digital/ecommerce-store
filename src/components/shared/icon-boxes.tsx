@@ -1,6 +1,6 @@
 import { Banknote, Headset, ShoppingBag, WalletCards } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
-import { FREE_SHIPPING_THRESHOLD } from '@/features/cart/pricing';
+import { FREE_SHIPPING_THRESHOLD } from '@/features/bag/pricing';
 import { formatCurrency } from '@/lib/utils';
 
 const IconBoxes = () => {

@@ -1,31 +1,31 @@
 'use server';
 
 import { cookies } from 'next/headers';
-import { CartItem } from '@/features/cart/types';
+import { BagItem } from '@/features/bag/types';
 import { formatError } from '@/lib/utils';
 import { getSession } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db/prisma';
-import { cartItemSchema, insertCartSchema } from '@/features/cart/schemas';
+import { bagItemSchema, insertBagSchema } from '@/features/bag/schemas';
 import { revalidatePath } from 'next/cache';
 import { Prisma } from '@prisma/client';
-import { getMyCart } from '@/features/cart/queries';
-import { calcPrice } from '@/features/cart/pricing';
+import { getMyBag } from '@/features/bag/queries';
+import { calcPrice } from '@/features/bag/pricing';
 
-export async function addItemToCart(data: CartItem) {
+export async function addItemToBag(data: BagItem) {
   try {
-    // Check for cart cookie
+    // Check for bag cookie
     const sessionCartId = (await cookies()).get('sessionCartId')?.value;
-    if (!sessionCartId) throw new Error('Cart session not found');
+    if (!sessionCartId) throw new Error('Bag session not found');
 
     // Get session and user ID
     const session = await getSession();
     const userId = session?.user?.id ? (session.user.id as string) : undefined;
 
-    // Get cart
-    const cart = await getMyCart();
+    // Get bag
+    const bag = await getMyBag();
 
     // Parse and validate item
-    const item = cartItemSchema.parse(data);
+    const item = bagItemSchema.parse(data);
 
     // Find product in database
     const product = await prisma.product.findFirst({
@@ -33,9 +33,9 @@ export async function addItemToCart(data: CartItem) {
     });
     if (!product) throw new Error('Product not found');
 
-    if (!cart) {
-      // Create new cart object
-      const newCart = insertCartSchema.parse({
+    if (!bag) {
+      // Create new bag object
+      const newBag = insertBagSchema.parse({
         userId: userId,
         items: [item],
         sessionCartId: sessionCartId,
@@ -44,7 +44,7 @@ export async function addItemToCart(data: CartItem) {
 
       // Add to database
       await prisma.cart.create({
-        data: newCart,
+        data: newBag,
       });
 
       // Revalidate product page
@@ -52,11 +52,11 @@ export async function addItemToCart(data: CartItem) {
 
       return {
         success: true,
-        message: `${product.name} added to cart`,
+        message: `${product.name} added to bag`,
       };
     } else {
-      // Check if item is already in cart
-      const existItem = (cart.items as CartItem[]).find(
+      // Check if item is already in bag
+      const existItem = (bag.items as BagItem[]).find(
         (x) => x.productId === item.productId
       );
 
@@ -67,24 +67,24 @@ export async function addItemToCart(data: CartItem) {
         }
 
         // Increase the quantity
-        (cart.items as CartItem[]).find(
+        (bag.items as BagItem[]).find(
           (x) => x.productId === item.productId
         )!.qty = existItem.qty + 1;
       } else {
-        // If item does not exist in cart
+        // If item does not exist in bag
         // Check stock
         if (product.stock < 1) throw new Error('Not enough stock');
 
-        // Add item to the cart.items
-        cart.items.push(item);
+        // Add item to the bag.items
+        bag.items.push(item);
       }
 
       // Save to database
       await prisma.cart.update({
-        where: { id: cart.id },
+        where: { id: bag.id },
         data: {
-          items: cart.items as Prisma.CartUpdateitemsInput[],
-          ...calcPrice(cart.items as CartItem[]),
+          items: bag.items as Prisma.CartUpdateitemsInput[],
+          ...calcPrice(bag.items as BagItem[]),
         },
       });
 
@@ -94,7 +94,7 @@ export async function addItemToCart(data: CartItem) {
         success: true,
         message: `${product.name} ${
           existItem ? 'updated in' : 'added to'
-        } cart`,
+        } bag`,
       };
     }
   } catch (error) {
@@ -105,11 +105,11 @@ export async function addItemToCart(data: CartItem) {
   }
 }
 
-export async function removeItemFromCart(productId: string) {
+export async function removeItemFromBag(productId: string) {
   try {
-    // Check for cart cookie
+    // Check for bag cookie
     const sessionCartId = (await cookies()).get('sessionCartId')?.value;
-    if (!sessionCartId) throw new Error('Cart session not found');
+    if (!sessionCartId) throw new Error('Bag session not found');
 
     // Get Product
     const product = await prisma.product.findFirst({
@@ -117,34 +117,34 @@ export async function removeItemFromCart(productId: string) {
     });
     if (!product) throw new Error('Product not found');
 
-    // Get user cart
-    const cart = await getMyCart();
-    if (!cart) throw new Error('Cart not found');
+    // Get user bag
+    const bag = await getMyBag();
+    if (!bag) throw new Error('Bag not found');
 
     // Check for item
-    const exist = (cart.items as CartItem[]).find(
+    const exist = (bag.items as BagItem[]).find(
       (x) => x.productId === productId
     );
     if (!exist) throw new Error('Item not found');
 
     // Check if only one in qty
     if (exist.qty === 1) {
-      // Remove from cart
-      cart.items = (cart.items as CartItem[]).filter(
+      // Remove from bag
+      bag.items = (bag.items as BagItem[]).filter(
         (x) => x.productId !== exist.productId
       );
     } else {
       // Decrease qty
-      (cart.items as CartItem[]).find((x) => x.productId === productId)!.qty =
+      (bag.items as BagItem[]).find((x) => x.productId === productId)!.qty =
         exist.qty - 1;
     }
 
-    // Update cart in database
+    // Update bag in database
     await prisma.cart.update({
-      where: { id: cart.id },
+      where: { id: bag.id },
       data: {
-        items: cart.items as Prisma.CartUpdateitemsInput[],
-        ...calcPrice(cart.items as CartItem[]),
+        items: bag.items as Prisma.CartUpdateitemsInput[],
+        ...calcPrice(bag.items as BagItem[]),
       },
     });
 
@@ -152,7 +152,7 @@ export async function removeItemFromCart(productId: string) {
 
     return {
       success: true,
-      message: `${product.name} was removed from cart`,
+      message: `${product.name} was removed from bag`,
     };
   } catch (error) {
     return { success: false, message: formatError(error) };

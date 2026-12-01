@@ -140,7 +140,7 @@ export async function signInWithGoogle(formData: FormData) {
 export async function signOutUser() {
   await auth.api.signOut({ headers: await headers() });
 
-  // The user's cart stays theirs. Give this browser a fresh guest cart id so
+  // The user's bag stays theirs. Give this browser a fresh guest bag id so
   // the next visitor doesn't see it.
   (await cookies()).set('sessionCartId', crypto.randomUUID());
 

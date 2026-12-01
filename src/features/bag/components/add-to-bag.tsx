@@ -1,22 +1,22 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Plus, Minus, Loader, ShoppingCart } from 'lucide-react';
-import { Cart, CartItem } from '@/features/cart/types';
+import { Plus, Minus, Loader, ShoppingBag } from 'lucide-react';
+import { Bag, BagItem } from '@/features/bag/types';
 import { useToast } from '@/hooks/use-toast';
 import { ToastAction } from '@/components/ui/toast';
-import { addItemToCart, removeItemFromCart } from '@/features/cart/actions';
+import { addItemToBag, removeItemFromBag } from '@/features/bag/actions';
 import { useTransition } from 'react';
 
-const AddToCart = ({ cart, item }: { cart?: Cart; item: CartItem }) => {
+const AddToBag = ({ bag, item }: { bag?: Bag; item: BagItem }) => {
   const router = useRouter();
   const { toast } = useToast();
 
   const [isPending, startTransition] = useTransition();
 
-  const handleAddToCart = async () => {
+  const handleAddToBag = async () => {
     startTransition(async () => {
-      const res = await addItemToCart(item);
+      const res = await addItemToBag(item);
 
       if (!res.success) {
         toast({
@@ -26,26 +26,26 @@ const AddToCart = ({ cart, item }: { cart?: Cart; item: CartItem }) => {
         return;
       }
 
-      // Handle success add to cart
+      // Handle success add to bag
       toast({
         description: res.message,
         action: (
           <ToastAction
             className='bg-primary text-white hover:bg-gray-800'
-            altText='Go To Cart'
-            onClick={() => router.push('/cart')}
+            altText='Go To Bag'
+            onClick={() => router.push('/bag')}
           >
-            Go To Cart
+            Go To Bag
           </ToastAction>
         ),
       });
     });
   };
 
-  // Handle remove from cart
-  const handleRemoveFromCart = async () => {
+  // Handle remove from bag
+  const handleRemoveFromBag = async () => {
     startTransition(async () => {
-      const res = await removeItemFromCart(item.productId);
+      const res = await removeItemFromBag(item.productId);
 
       toast({
         variant: res.success ? 'default' : 'destructive',
@@ -56,18 +56,18 @@ const AddToCart = ({ cart, item }: { cart?: Cart; item: CartItem }) => {
     });
   };
 
-  // Check if item is in cart
+  // Check if item is in bag
   const existItem =
-    cart && cart.items.find((x) => x.productId === item.productId);
+    bag && bag.items.find((x) => x.productId === item.productId);
 
-  // In the cart: quantity stepper (− qty +) from the design
+  // In the bag: quantity stepper (− qty +) from the design
   return existItem ? (
     <div className='flex flex-wrap items-center gap-3'>
       <div className='flex h-[34px] items-stretch overflow-hidden rounded-lg border-2 border-brand-blue text-brand-blue'>
         <button
           type='button'
           aria-label='Remove one'
-          onClick={handleRemoveFromCart}
+          onClick={handleRemoveFromBag}
           disabled={isPending}
           className='flex w-[34px] items-center justify-center hover:bg-brand-blue/10 disabled:opacity-60'
         >
@@ -83,7 +83,7 @@ const AddToCart = ({ cart, item }: { cart?: Cart; item: CartItem }) => {
         <button
           type='button'
           aria-label='Add one more'
-          onClick={handleAddToCart}
+          onClick={handleAddToBag}
           disabled={isPending}
           className='flex w-[34px] items-center justify-center hover:bg-brand-blue/10 disabled:opacity-60'
         >
@@ -91,27 +91,27 @@ const AddToCart = ({ cart, item }: { cart?: Cart; item: CartItem }) => {
         </button>
       </div>
       <Link
-        href='/cart'
+        href='/bag'
         className='text-sm font-semibold text-brand-blue hover:underline'
       >
-        View cart
+        View bag
       </Link>
     </div>
   ) : (
     <button
       type='button'
-      onClick={handleAddToCart}
+      onClick={handleAddToBag}
       disabled={isPending}
       className='inline-flex h-[34px] w-full items-center justify-center gap-2 rounded-lg bg-brand-blue px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70'
     >
       {isPending ? (
         <Loader className='size-4 animate-spin' />
       ) : (
-        <ShoppingCart className='size-4' />
+        <ShoppingBag className='size-4' />
       )}
-      Add to cart
+      Add to bag
     </button>
   );
 };
 
-export default AddToCart;
+export default AddToBag;

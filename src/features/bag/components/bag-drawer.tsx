@@ -16,20 +16,20 @@ import {
 import {
   DeleteButton,
   QuantityStepper,
-} from '@/features/cart/components/cart-table';
-import { Cart } from '@/features/cart/types';
+} from '@/features/bag/components/bag-table';
+import { Bag } from '@/features/bag/types';
 import { formatCurrency, round2 } from '@/lib/utils';
 
-// Header bag icon that opens the cart in a panel on the right, like the
-// category drawer on the left. The full cart page stays one click away.
-const CartDrawer = ({ cart }: { cart?: Cart }) => {
-  const items = cart?.items ?? [];
+// Header bag icon that opens the bag in a panel on the right, like the
+// category drawer on the left. The full bag page stays one click away.
+const BagDrawer = ({ bag }: { bag?: Bag }) => {
+  const items = bag?.items ?? [];
   const count = items.reduce((sum, item) => sum + item.qty, 0);
 
   return (
     <Drawer direction='right'>
       <DrawerTrigger
-        aria-label={`Cart (${count} items)`}
+        aria-label={`Bag (${count} items)`}
         className='relative inline-flex size-10 items-center justify-center text-brand-ink'
       >
         <ShoppingBag className='size-[26px]' strokeWidth={1.75} />
@@ -43,17 +43,17 @@ const CartDrawer = ({ cart }: { cart?: Cart }) => {
         <DrawerHeader className='flex items-start justify-between gap-4 px-6 pb-4 pt-4 text-left'>
           <div className='grid gap-1.5'>
             <DrawerTitle className='font-heading text-2xl'>
-              Your cart
+              Your bag
             </DrawerTitle>
             <DrawerDescription>
               {count === 0
-                ? 'Your cart is empty'
+                ? 'Your bag is empty'
                 : `${count} ${count === 1 ? 'item' : 'items'}`}
             </DrawerDescription>
           </div>
           <DrawerClose className='inline-flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-brand-line text-brand-ink transition-colors hover:bg-brand-blue/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
             <XIcon className='size-5' />
-            <span className='sr-only'>Close cart</span>
+            <span className='sr-only'>Close bag</span>
           </DrawerClose>
         </DrawerHeader>
 
@@ -122,12 +122,12 @@ const CartDrawer = ({ cart }: { cart?: Cart }) => {
           </ul>
         )}
 
-        {cart && items.length > 0 && (
+        {bag && items.length > 0 && (
           <DrawerFooter className='gap-4 border-t border-brand-line px-6 pb-6 pt-4'>
             <div className='flex justify-between font-semibold text-brand-ink'>
               <span>Subtotal</span>
               <span className='font-price'>
-                {formatCurrency(cart.itemsPrice)}
+                {formatCurrency(bag.itemsPrice)}
               </span>
             </div>
             <p className='-mt-2 text-sm text-brand-gray'>
@@ -135,10 +135,10 @@ const CartDrawer = ({ cart }: { cart?: Cart }) => {
             </p>
             <DrawerClose asChild>
               <Link
-                href='/cart'
+                href='/bag'
                 className='flex h-12 items-center justify-center rounded-lg bg-brand-yellow font-semibold text-brand-ink transition-opacity hover:opacity-90'
               >
-                View cart
+                View bag
               </Link>
             </DrawerClose>
           </DrawerFooter>
@@ -148,4 +148,4 @@ const CartDrawer = ({ cart }: { cart?: Cart }) => {
   );
 };
 
-export default CartDrawer;
+export default BagDrawer;

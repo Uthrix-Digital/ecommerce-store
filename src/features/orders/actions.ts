@@ -2,11 +2,11 @@
 
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
 import { formatError } from '@/lib/utils';
-import { getMyCart } from '@/features/cart/queries';
+import { getMyBag } from '@/features/bag/queries';
 import { getUserById } from '@/features/users/queries';
 import { insertOrderSchema } from '@/features/orders/schemas';
 import { prisma } from '@/lib/db/prisma';
-import { CartItem } from '@/features/cart/types';
+import { BagItem } from '@/features/bag/types';
 import { PAYMENT_METHODS } from '@/features/checkout/payment-methods';
 import { revalidatePath } from 'next/cache';
 import { requireAdmin, requireUser } from '@/lib/auth/guards';
@@ -17,14 +17,14 @@ export async function createOrder() {
   const { userId } = await requireUser();
 
   try {
-    const cart = await getMyCart();
+    const bag = await getMyBag();
     const user = await getUserById(userId);
 
-    if (!cart || cart.items.length === 0) {
+    if (!bag || bag.items.length === 0) {
       return {
         success: false,
-        message: 'Your cart is empty',
-        redirectTo: '/cart',
+        message: 'Your bag is empty',
+        redirectTo: '/bag',
       };
     }
 
@@ -50,18 +50,18 @@ export async function createOrder() {
       userId: user.id,
       shippingAddress: user.address,
       paymentMethod: user.paymentMethod,
-      itemsPrice: cart.itemsPrice,
-      shippingPrice: cart.shippingPrice,
-      taxPrice: cart.taxPrice,
-      totalPrice: cart.totalPrice,
+      itemsPrice: bag.itemsPrice,
+      shippingPrice: bag.shippingPrice,
+      taxPrice: bag.taxPrice,
+      totalPrice: bag.totalPrice,
     });
 
     // Create a transaction to create order and order items in database
     const insertedOrderId = await prisma.$transaction(async (tx) => {
       // Create order
       const insertedOrder = await tx.order.create({ data: order });
-      // Create order items from the cart items
-      for (const item of cart.items as CartItem[]) {
+      // Create order items from the bag items
+      for (const item of bag.items as BagItem[]) {
         await tx.orderItem.create({
           data: {
             ...item,
@@ -70,9 +70,9 @@ export async function createOrder() {
           },
         });
       }
-      // Clear cart
+      // Clear bag
       await tx.cart.update({
-        where: { id: cart.id },
+        where: { id: bag.id },
         data: {
           items: [],
           totalPrice: 0,

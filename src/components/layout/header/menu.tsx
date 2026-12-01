@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
-import CartLink from '@/components/layout/header/cart-link';
+import BagLink from '@/components/layout/header/bag-link';
 import Search from '@/components/layout/header/search';
 import NavLinks from '@/components/layout/header/nav-links';
 import CategoryDrawer from '@/components/layout/header/category-drawer';
@@ -15,7 +15,7 @@ const Menu = async () => {
   return (
     <div className='flex items-center gap-2 md:gap-4'>
       <Search className='hidden w-[260px] xl:block xl:w-[295px]' />
-      <CartLink />
+      <BagLink />
       {session && <UserButton />}
 
       {/* Mobile / tablet menu */}
