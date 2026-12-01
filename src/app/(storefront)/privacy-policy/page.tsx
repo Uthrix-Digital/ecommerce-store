@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
-import LegalPage, { LegalSection } from '@/features/legal/components/legal-page';
-import { CONTACT, emailHref } from '@/features/contact/info';
-import { APP_NAME } from '@/config';
+import LegalPage, {
+  LegalSection,
+} from '@/features/legal/components/legal-page';
+import { emailHref, siteConfig } from '@/config';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
-  description: `How ${APP_NAME} collects, uses and protects your personal information.`,
+  description: `How ${siteConfig.name} collects, uses and protects your personal information.`,
 };
 
 // Keep this in sync with what the app actually stores and the services it
@@ -69,8 +70,8 @@ const SECTIONS: LegalSection[] = [
     title: 'Payments',
     content: (
       <p>
-        We accept cash on delivery only. You pay when your order arrives, so
-        we do not collect or store any card or online payment details.
+        We accept cash on delivery only. You pay when your order arrives, so we
+        do not collect or store any card or online payment details.
       </p>
     ),
   },
@@ -116,8 +117,8 @@ const SECTIONS: LegalSection[] = [
             even before you sign in; and
           </li>
           <li>
-            a <strong>sign-in cookie</strong> that keeps you logged in for up
-            to 30 days.
+            a <strong>sign-in cookie</strong> that keeps you logged in for up to
+            30 days.
           </li>
         </ul>
         <p>
@@ -132,10 +133,10 @@ const SECTIONS: LegalSection[] = [
     title: 'How long we keep it',
     content: (
       <p>
-        We keep your account information for as long as your account is open.
-        We keep order records for as long as we need them for customer service
-        and to meet tax and accounting obligations. When data is no longer
-        needed, we delete it.
+        We keep your account information for as long as your account is open. We
+        keep order records for as long as we need them for customer service and
+        to meet tax and accounting obligations. When data is no longer needed,
+        we delete it.
       </p>
     ),
   },
@@ -164,8 +165,9 @@ const SECTIONS: LegalSection[] = [
         </p>
         <p>
           To request a copy of your data, ask us to correct it, or ask us to
-          delete your account, email <a href={emailHref}>{CONTACT.email}</a>.
-          We may need to keep some order records where the law requires it.
+          delete your account, email{' '}
+          <a href={emailHref}>{siteConfig.contact.email}</a>. We may need to
+          keep some order records where the law requires it.
         </p>
       </>
     ),
@@ -187,9 +189,9 @@ const SECTIONS: LegalSection[] = [
     title: 'Changes to this policy',
     content: (
       <p>
-        We may update this policy from time to time. When we do, we will
-        change the &quot;Last updated&quot; date at the top of this page.
-        Significant changes will be highlighted on the site.
+        We may update this policy from time to time. When we do, we will change
+        the &quot;Last updated&quot; date at the top of this page. Significant
+        changes will be highlighted on the site.
       </p>
     ),
   },
@@ -199,8 +201,9 @@ const SECTIONS: LegalSection[] = [
     content: (
       <p>
         Questions about your privacy? Email{' '}
-        <a href={emailHref}>{CONTACT.email}</a>, call {CONTACT.phone} (
-        {CONTACT.hours}, {CONTACT.hoursTime}), or use our{' '}
+        <a href={emailHref}>{siteConfig.contact.email}</a>, call{' '}
+        {siteConfig.contact.phone} ({siteConfig.contact.hours.days},{' '}
+        {siteConfig.contact.hours.time}), or use our{' '}
         <Link href='/contact'>contact page</Link>.
       </p>
     ),
@@ -213,9 +216,9 @@ const PrivacyPolicyPage = () => (
     updated='November 30, 2026'
     intro={
       <p>
-        This policy explains what personal information {APP_NAME} (&quot;we&quot;,
-        &quot;us&quot;) collects when you use our online store, how we use it,
-        and the choices you have. We are an online-only store.
+        This policy explains what personal information {siteConfig.name}{' '}
+        (&quot;we&quot;, &quot;us&quot;) collects when you use our online store,
+        how we use it, and the choices you have. We are an online-only store.
       </p>
     }
     sections={SECTIONS}

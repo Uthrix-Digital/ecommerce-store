@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
-import LegalPage, { LegalSection } from '@/features/legal/components/legal-page';
-import { CONTACT, emailHref } from '@/features/contact/info';
-import { APP_NAME } from '@/config';
+import LegalPage, {
+  LegalSection,
+} from '@/features/legal/components/legal-page';
+import { emailHref, siteConfig } from '@/config';
 
 export const metadata: Metadata = {
   title: 'Terms & Conditions',
-  description: `The terms that apply when you shop with ${APP_NAME}.`,
+  description: `The terms that apply when you shop with ${siteConfig.name}.`,
 };
 
 // Prices, shipping, tax and payment methods below mirror
@@ -17,8 +18,8 @@ const SECTIONS: LegalSection[] = [
     title: 'About these terms',
     content: (
       <p>
-        These terms apply to your use of the {APP_NAME} online store and to
-        every order you place with us. By using the site or placing an order,
+        These terms apply to your use of the {siteConfig.name} online store and
+        to every order you place with us. By using the site or placing an order,
         you agree to them. Please also read our{' '}
         <Link href='/privacy-policy'>Privacy Policy</Link>, which explains how
         we handle your personal information.
@@ -42,10 +43,10 @@ const SECTIONS: LegalSection[] = [
     title: 'Your account',
     content: (
       <p>
-        You need an account to check out. You are responsible for keeping
-        your password private and for activity on your account. Tell us
-        straight away if you think someone else has used it. We may suspend
-        accounts that are used fraudulently or break these terms.
+        You need an account to check out. You are responsible for keeping your
+        password private and for activity on your account. Tell us straight away
+        if you think someone else has used it. We may suspend accounts that are
+        used fraudulently or break these terms.
       </p>
     ),
   },
@@ -104,9 +105,9 @@ const SECTIONS: LegalSection[] = [
           flat $10 shipping fee, shown in your cart before you pay.
         </p>
         <p>
-          Delivery times are estimates. We are not responsible for delays
-          caused by events outside our control, or by an incorrect address
-          entered at checkout. You can follow your order&apos;s status in{' '}
+          Delivery times are estimates. We are not responsible for delays caused
+          by events outside our control, or by an incorrect address entered at
+          checkout. You can follow your order&apos;s status in{' '}
           <Link href='/user/orders'>My orders</Link>.
         </p>
       </>
@@ -117,10 +118,10 @@ const SECTIONS: LegalSection[] = [
     title: 'Cancellations',
     content: (
       <p>
-        Orders can&apos;t be cancelled from your account. If you need to
-        cancel, contact us as soon as possible with your order number. We can
-        cancel orders that have not yet been shipped and will refund any
-        payment in full.
+        Orders can&apos;t be cancelled from your account. If you need to cancel,
+        contact us as soon as possible with your order number. We can cancel
+        orders that have not yet been shipped and will refund any payment in
+        full.
       </p>
     ),
   },
@@ -148,8 +149,8 @@ const SECTIONS: LegalSection[] = [
           </li>
         </ul>
         <p>
-          Refunds are made to your original payment method once we have
-          received and checked the returned item.
+          Refunds are made to your original payment method once we have received
+          and checked the returned item.
         </p>
       </>
     ),
@@ -172,10 +173,10 @@ const SECTIONS: LegalSection[] = [
     content: (
       <p>
         Please do not misuse the site: for example, by trying to access other
-        people&apos;s accounts, interfering with how the site works, or using
-        it for anything unlawful. All content on the site, including text,
-        images and logos, belongs to us or our licensors and may not be copied
-        for commercial use without permission.
+        people&apos;s accounts, interfering with how the site works, or using it
+        for anything unlawful. All content on the site, including text, images
+        and logos, belongs to us or our licensors and may not be copied for
+        commercial use without permission.
       </p>
     ),
   },
@@ -185,10 +186,10 @@ const SECTIONS: LegalSection[] = [
     content: (
       <p>
         We are responsible for losses you suffer that are a foreseeable result
-        of us breaking these terms. We are not responsible for losses that
-        were not foreseeable, or for indirect losses such as lost profits.
-        Nothing in these terms limits any rights you have by law as a consumer,
-        or our liability where it cannot legally be limited.
+        of us breaking these terms. We are not responsible for losses that were
+        not foreseeable, or for indirect losses such as lost profits. Nothing in
+        these terms limits any rights you have by law as a consumer, or our
+        liability where it cannot legally be limited.
       </p>
     ),
   },
@@ -209,8 +210,9 @@ const SECTIONS: LegalSection[] = [
     content: (
       <p>
         Questions about these terms or an order? Email{' '}
-        <a href={emailHref}>{CONTACT.email}</a>, call {CONTACT.phone} (
-        {CONTACT.hours}, {CONTACT.hoursTime}), or use our{' '}
+        <a href={emailHref}>{siteConfig.contact.email}</a>, call{' '}
+        {siteConfig.contact.phone} ({siteConfig.contact.hours.days},{' '}
+        {siteConfig.contact.hours.time}), or use our{' '}
         <Link href='/contact'>contact page</Link>.
       </p>
     ),
@@ -223,7 +225,7 @@ const TermsPage = () => (
     updated='November 30, 2026'
     intro={
       <p>
-        Thank you for shopping with {APP_NAME}. Please read these terms
+        Thank you for shopping with {siteConfig.name}. Please read these terms
         carefully before placing an order.
       </p>
     }

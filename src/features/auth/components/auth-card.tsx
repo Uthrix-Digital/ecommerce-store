@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
-import { APP_NAME } from '@/config';
+import { siteConfig } from '@/config';
 
 // Logo, title and description around an auth page's content
 const AuthCard = ({
@@ -28,7 +28,7 @@ const AuthCard = ({
               src='/images/logo.svg'
               width={100}
               height={100}
-              alt={`${APP_NAME} logo`}
+              alt={`${siteConfig.name} logo`}
               priority={true}
             />
           </Link>

@@ -1,7 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { APP_NAME } from '@/config';
-import { CONTACT, emailHref, phoneHref } from '@/features/contact/info';
+import { emailHref, phoneHref, siteConfig } from '@/config';
 
 const accountLinks = [
   { title: 'Track my order', href: '/user/profile?tab=orders' },
@@ -12,10 +11,26 @@ const accountLinks = [
 ];
 
 const socials = [
-  { name: 'Instagram', icon: '/images/icons/instagram.svg' },
-  { name: 'Twitter', icon: '/images/icons/twitter.svg' },
-  { name: 'Facebook', icon: '/images/icons/facebook.svg' },
-  { name: 'Pinterest', icon: '/images/icons/pinterest.svg' },
+  {
+    name: 'Instagram',
+    icon: '/images/icons/instagram.svg',
+    href: siteConfig.socials.instagram,
+  },
+  {
+    name: 'Twitter',
+    icon: '/images/icons/twitter.svg',
+    href: siteConfig.socials.twitter,
+  },
+  {
+    name: 'Facebook',
+    icon: '/images/icons/facebook.svg',
+    href: siteConfig.socials.facebook,
+  },
+  {
+    name: 'Pinterest',
+    icon: '/images/icons/pinterest.svg',
+    href: siteConfig.socials.pinterest,
+  },
 ];
 
 const Footer = () => {
@@ -36,22 +51,23 @@ const Footer = () => {
             <Link href='/'>
               <Image
                 src='/images/brand/logo.png'
-                alt={`${APP_NAME} logo`}
+                alt={`${siteConfig.name} logo`}
                 width={215}
                 height={79}
                 className='h-[60px] w-auto md:h-[79px]'
               />
             </Link>
             <p className='max-w-[243px] leading-[1.4] text-brand-ink2'>
-              Thoughtfully chosen toys that help little ones play, learn and
-              grow.
+              {siteConfig.tagline}
             </p>
           </div>
           <div className='flex gap-4'>
             {socials.map((s) => (
               <a
                 key={s.name}
-                href='#'
+                href={s.href}
+                target='_blank'
+                rel='noopener noreferrer'
                 aria-label={s.name}
                 className='transition-transform hover:scale-110'
               >
@@ -81,18 +97,18 @@ const Footer = () => {
             Customer service
           </h3>
           <ul className='flex flex-col gap-4 leading-[1.4]'>
-            <li>{CONTACT.hours}</li>
-            <li>{CONTACT.hoursTime}</li>
+            <li>{siteConfig.contact.hours.days}</li>
+            <li>{siteConfig.contact.hours.time}</li>
             <li>
               Call us:{' '}
               <a href={phoneHref} className='text-brand-blue'>
-                {CONTACT.phone}
+                {siteConfig.contact.phone}
               </a>
             </li>
             <li>
               Email us:{' '}
               <a href={emailHref} className='text-brand-blue'>
-                {CONTACT.email}
+                {siteConfig.contact.email}
               </a>
             </li>
             <li>
@@ -105,10 +121,13 @@ const Footer = () => {
       </div>
       <div className='absolute inset-x-0 bottom-0 flex flex-col items-center gap-1.5 pb-4 text-center text-sm text-brand-ink2 sm:flex-row sm:justify-center sm:gap-4'>
         <span>
-          &copy; {currentYear} {APP_NAME}. All Rights Reserved
+          &copy; {currentYear} {siteConfig.name}. All Rights Reserved
         </span>
         <nav aria-label='Legal' className='flex gap-4'>
-          <Link href='/privacy-policy' className='hover:text-brand-blue hover:underline'>
+          <Link
+            href='/privacy-policy'
+            className='hover:text-brand-blue hover:underline'
+          >
             Privacy Policy
           </Link>
           <Link

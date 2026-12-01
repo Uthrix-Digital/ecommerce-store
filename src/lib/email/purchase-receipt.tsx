@@ -14,6 +14,7 @@ import {
   Text,
 } from '@react-email/components';
 import { Order } from '@/features/orders/types';
+import { siteConfig } from '@/config';
 import { formatCurrency } from '@/lib/utils';
 import sampleData from '../../../prisma/seed/sample-data';
 
@@ -105,7 +106,7 @@ export default function PurchaseReceiptEmail({ order }: OrderInformationProps) {
                       className='rounded'
                       src={
                         item.image.startsWith('/')
-                          ? `${process.env.NEXT_PUBLIC_SERVER_URL}${item.image}`
+                          ? `${siteConfig.url}${item.image}`
                           : item.image
                       }
                     />

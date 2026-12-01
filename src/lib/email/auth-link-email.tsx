@@ -10,7 +10,7 @@ import {
   Tailwind,
   Text,
 } from '@react-email/components';
-import { APP_NAME } from '@/config';
+import { siteConfig } from '@/config';
 
 // One template for both auth emails (verify email, reset password): a short
 // message and a single button. The link expires after an hour.
@@ -26,7 +26,7 @@ type AuthLinkEmailProps = {
 AuthLinkEmail.PreviewProps = {
   name: 'John',
   heading: 'Verify your email',
-  message: `Confirm your email address to finish creating your ${APP_NAME} account.`,
+  message: `Confirm your email address to finish creating your ${siteConfig.name} account.`,
   buttonLabel: 'Verify email',
   url: 'http://localhost:3000/api/auth/verify-email?token=example',
   footer: "If you didn't create an account, you can ignore this email.",

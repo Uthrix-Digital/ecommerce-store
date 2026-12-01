@@ -1,4 +1,4 @@
-import { APP_NAME } from '@/config';
+import { siteConfig } from '@/config';
 import Image from 'next/image';
 import Link from 'next/link';
 import Menu from '@/components/layout/header/menu';
@@ -25,7 +25,7 @@ export default async function AdminLayout({
                 src='/images/logo.svg'
                 height={48}
                 width={48}
-                alt={APP_NAME}
+                alt={siteConfig.name}
               />
             </Link>
             <MainNav className='mx-6' />

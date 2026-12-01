@@ -1,7 +1,12 @@
 import type { Metadata } from 'next';
-import { Baloo_Bhaina_2, Comfortaa, Comic_Neue, Poppins } from 'next/font/google';
+import {
+  Baloo_Bhaina_2,
+  Comfortaa,
+  Comic_Neue,
+  Poppins,
+} from 'next/font/google';
 import '@/assets/styles/globals.css';
-import { APP_DESCRIPTION, APP_NAME, SERVER_URL } from '@/config';
+import { siteConfig } from '@/config';
 import { ThemeProvider } from 'next-themes';
 import { Toaster } from '@/components/ui/toaster';
 
@@ -32,11 +37,11 @@ const poppins = Poppins({
 
 export const metadata: Metadata = {
   title: {
-    template: `%s | ${APP_NAME}`,
-    default: APP_NAME,
+    template: `%s | ${siteConfig.name}`,
+    default: siteConfig.name,
   },
-  description: APP_DESCRIPTION,
-  metadataBase: new URL(SERVER_URL),
+  description: siteConfig.description,
+  metadataBase: new URL(siteConfig.url),
 };
 
 export default function RootLayout({

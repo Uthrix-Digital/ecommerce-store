@@ -2,11 +2,12 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import { Minus, Plus } from 'lucide-react';
 import Breadcrumbs from '@/components/shared/breadcrumbs';
-import { CONTACT, emailHref } from '@/features/contact/info';
+import { emailHref, siteConfig } from '@/config';
 
 export const metadata: Metadata = {
   title: "FAQ's",
-  description: 'Answers to common questions about orders, delivery and payment.',
+  description:
+    'Answers to common questions about orders, delivery and payment.',
 };
 
 const linkClass = 'font-semibold text-brand-blue hover:underline';
@@ -18,10 +19,10 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
     q: 'How will my order be delivered to me?',
     a: (
       <>
-        We are an online-only store and ship every order to the delivery
-        address you enter at checkout. Shipping is free on orders over $100;
-        smaller orders have a flat $10 shipping fee. You will see the exact
-        shipping cost in your cart before you pay.
+        We are an online-only store and ship every order to the delivery address
+        you enter at checkout. Shipping is free on orders over $100; smaller
+        orders have a flat $10 shipping fee. You will see the exact shipping
+        cost in your cart before you pay.
       </>
     ),
   },
@@ -48,10 +49,10 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
     q: 'How will I know if order is placed successfully?',
     a: (
       <>
-        After you click <strong>Place order</strong> you are taken to your
-        order page, which shows your order number, items, delivery address and
-        payment status. Once your payment is confirmed, we also send a receipt
-        to the email address on your account.
+        After you click <strong>Place order</strong> you are taken to your order
+        page, which shows your order number, items, delivery address and payment
+        status. Once your payment is confirmed, we also send a receipt to the
+        email address on your account.
       </>
     ),
   },
@@ -78,7 +79,7 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
         </Link>{' '}
         or email{' '}
         <a href={emailHref} className={linkClass}>
-          {CONTACT.email}
+          {siteConfig.contact.email}
         </a>{' '}
         as soon as possible with your order number and we&apos;ll help.
       </>

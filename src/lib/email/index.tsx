@@ -1,5 +1,5 @@
 import { Resend } from 'resend';
-import { SENDER_EMAIL, APP_NAME } from '@/config';
+import { SENDER_EMAIL, siteConfig } from '@/config';
 import { Order } from '@/features/orders/types';
 import dotenv from 'dotenv';
 dotenv.config();
@@ -23,7 +23,7 @@ async function sendAuthLink(
   }
 
   const { error } = await resend.emails.send({
-    from: `${APP_NAME} <${SENDER_EMAIL}>`,
+    from: `${siteConfig.name} <${SENDER_EMAIL}>`,
     to: user.email,
     subject,
     react: <AuthLinkEmail name={user.name} {...props} />,
@@ -40,16 +40,16 @@ async function sendAuthLink(
 }
 
 export const sendVerifyEmail = (user: EmailUser, url: string) =>
-  sendAuthLink(user, `Verify your ${APP_NAME} email`, {
+  sendAuthLink(user, `Verify your ${siteConfig.name} email`, {
     heading: 'Verify your email',
-    message: `Confirm your email address to finish creating your ${APP_NAME} account.`,
+    message: `Confirm your email address to finish creating your ${siteConfig.name} account.`,
     buttonLabel: 'Verify email',
     url,
     footer: "If you didn't create an account, you can ignore this email.",
   });
 
 export const sendResetPasswordEmail = (user: EmailUser, url: string) =>
-  sendAuthLink(user, `Reset your ${APP_NAME} password`, {
+  sendAuthLink(user, `Reset your ${siteConfig.name} password`, {
     heading: 'Reset your password',
     message: 'Someone asked to reset the password for your account.',
     buttonLabel: 'Choose a new password',
@@ -60,7 +60,7 @@ export const sendResetPasswordEmail = (user: EmailUser, url: string) =>
 
 export const sendPurchaseReceipt = async ({ order }: { order: Order }) => {
   await resend.emails.send({
-    from: `${APP_NAME} <${SENDER_EMAIL}>`,
+    from: `${siteConfig.name} <${SENDER_EMAIL}>`,
     to: order.user.email,
     subject: `Order Confirmation ${order.id}`,
     react: <PurchaseReceiptEmail order={order} />,
