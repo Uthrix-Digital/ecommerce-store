@@ -2,7 +2,7 @@ import { BagItem } from '@/features/bag/types';
 import { round2 } from '@/lib/utils';
 
 // Amounts are in the store currency (config/currency.ts).
-export const FREE_SHIPPING_THRESHOLD = 15000;
+export const FREE_SHIPPING_THRESHOLD = 5000;
 export const SHIPPING_FEE = 500;
 export const TAX_RATE = 0.15;
 
