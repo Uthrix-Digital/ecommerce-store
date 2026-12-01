@@ -1,3 +1,22 @@
+// Public origin of this deployment. NEXT_PUBLIC_SERVER_URL wins when set.
+// Otherwise, on Vercel, use the URL Vercel gives the deployment (the
+// production domain, or the branch URL on previews), so links never point at
+// localhost or an empty host. NEXT_PUBLIC_VERCEL_* are inlined by Next.js, so
+// this resolves the same on the server and in the browser.
+function resolveSiteUrl() {
+  if (process.env.NEXT_PUBLIC_SERVER_URL) {
+    return process.env.NEXT_PUBLIC_SERVER_URL.replace(/\/+$/, '');
+  }
+
+  const vercelHost =
+    process.env.NEXT_PUBLIC_VERCEL_ENV === 'production'
+      ? process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL
+      : (process.env.NEXT_PUBLIC_VERCEL_BRANCH_URL ??
+        process.env.NEXT_PUBLIC_VERCEL_URL);
+
+  return vercelHost ? `https://${vercelHost}` : 'http://localhost:3000';
+}
+
 // Store identity and contact details, used across the app (metadata, header,
 // footer, contact/legal pages, emails). Name, description and URL can be
 // overridden per environment with the NEXT_PUBLIC_* env vars.
@@ -8,7 +27,7 @@ export const siteConfig = {
     'A modern ecommerce store built with Next.js',
   tagline:
     'Thoughtfully chosen toys that help little ones play, learn and grow.',
-  url: process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000',
+  url: resolveSiteUrl(),
   // Online-only store: no physical address.
   contact: {
     email: 'info@example.com',
