@@ -5,8 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { formatCurrency } from '@/lib/utils';
 
 const MIN = 0;
-const MAX = 500;
-const STEP = 5;
+const MAX = 5000;
+const STEP = 100;
 
 const parseRange = (price: string | null): [number, number] => {
   if (!price || price === 'all') return [MIN, MAX];

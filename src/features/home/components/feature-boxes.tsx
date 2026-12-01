@@ -1,4 +1,6 @@
 import Image from 'next/image';
+import { FREE_SHIPPING_THRESHOLD } from '@/features/cart/pricing';
+import { formatCurrency } from '@/lib/utils';
 
 const FEATURES = [
   {
@@ -13,7 +15,7 @@ const FEATURES = [
     icon: '/images/home/feature-shipping.svg',
     width: 88,
     title: 'Free ship',
-    text: 'Free shipping for $100 and up',
+    text: `Free shipping for ${formatCurrency(FREE_SHIPPING_THRESHOLD, { cents: false })} and up`,
     bg: 'bg-[#fffaf4]',
     color: 'text-[#e87b16]',
   },

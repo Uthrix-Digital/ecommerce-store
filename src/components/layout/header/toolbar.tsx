@@ -1,6 +1,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { getSession } from '@/lib/auth/guards';
+import { FREE_SHIPPING_THRESHOLD } from '@/features/cart/pricing';
+import { formatCurrency } from '@/lib/utils';
 
 const Toolbar = async () => {
   const session = await getSession();
@@ -23,7 +25,10 @@ const Toolbar = async () => {
             width={28}
             height={28}
           />
-          <span>Free shipping on orders over $100</span>
+          <span>
+            Free shipping on orders over{' '}
+            {formatCurrency(FREE_SHIPPING_THRESHOLD, { cents: false })}
+          </span>
         </div>
         {session ? (
           <span className='hidden sm:block'>

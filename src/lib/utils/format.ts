@@ -1,3 +1,5 @@
+import { currencyConfig } from '@/config/currency';
+
 // Format number with decimal places
 export function formatNumberWithDecimal(num: number): string {
   const [int, decimal] = num.toString().split('.');
@@ -15,25 +17,31 @@ export function round2(value: number | string) {
   }
 }
 
-const CURRENCY_FORMATTER = new Intl.NumberFormat('en-US', {
-  currency: 'USD',
-  style: 'currency',
-  minimumFractionDigits: 2,
-});
+// Built once per module: constructing Intl formatters is the costly part.
+const currencyFormat = (fractionDigits: number) =>
+  new Intl.NumberFormat(currencyConfig.locale, {
+    style: 'currency',
+    currency: currencyConfig.code,
+    currencyDisplay: currencyConfig.display,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  });
+const CURRENCY_FORMATTER = currencyFormat(2);
+const WHOLE_CURRENCY_FORMATTER = currencyFormat(0);
 
-// Format currency using the formatter above
-export function formatCurrency(amount: number | string | null) {
-  if (typeof amount === 'number') {
-    return CURRENCY_FORMATTER.format(amount);
-  } else if (typeof amount === 'string') {
-    return CURRENCY_FORMATTER.format(Number(amount));
-  } else {
-    return 'NaN';
-  }
+// Format an amount in the store currency: formatCurrency('1250') → "Rs 1,250.00".
+// Pass { cents: false } for marketing copy ("Free shipping over Rs 15,000").
+export function formatCurrency(
+  amount: number | string | null,
+  { cents = true }: { cents?: boolean } = {}
+) {
+  const value = typeof amount === 'string' ? Number(amount) : amount;
+  if (value === null || !Number.isFinite(value)) return '—';
+  return (cents ? CURRENCY_FORMATTER : WHOLE_CURRENCY_FORMATTER).format(value);
 }
 
 // Format Number
-const NUMBER_FORMATTER = new Intl.NumberFormat('en-US');
+const NUMBER_FORMATTER = new Intl.NumberFormat(currencyConfig.locale);
 
 export function formatNumber(number: number) {
   return NUMBER_FORMATTER.format(number);

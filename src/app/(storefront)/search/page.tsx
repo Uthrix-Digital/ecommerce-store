@@ -13,7 +13,7 @@ import Pagination from '@/components/shared/pagination';
 import { getAllProducts, getAllCategories } from '@/features/products/queries';
 import { getMyCart } from '@/features/cart/queries';
 import { Product } from '@/features/products/types';
-import { convertToPlainObject, cn } from '@/lib/utils';
+import { convertToPlainObject, cn, formatCurrency } from '@/lib/utils';
 
 const ratings = [4, 3, 2, 1];
 
@@ -138,8 +138,8 @@ const SearchPage = async (props: {
   const title = hasQuery
     ? `Results for “${q}”`
     : hasCategory
-    ? category
-    : 'All Toys';
+      ? category
+      : 'All Toys';
 
   const crumbs: Crumb[] = [
     { label: 'Home', href: '/' },
@@ -152,7 +152,10 @@ const SearchPage = async (props: {
     hasQuery && { label: `Search: ${q}`, href: getFilterUrl({ query: 'all' }) },
     hasCategory && { label: category, href: getFilterUrl({ c: 'all' }) },
     price !== 'all' && {
-      label: `$${price.replace('-', ' – $')}`,
+      label: price
+        .split('-')
+        .map((v) => formatCurrency(Number(v), { cents: false }))
+        .join(' – '),
       href: getFilterUrl({ p: 'all' }),
     },
     rating !== 'all' && {
@@ -180,7 +183,9 @@ const SearchPage = async (props: {
                 )
                 .map((x) => {
                   const active =
-                    x.category === 'all' ? !hasCategory : category === x.category;
+                    x.category === 'all'
+                      ? !hasCategory
+                      : category === x.category;
                   return (
                     <li key={x.category}>
                       <Link
@@ -217,7 +222,9 @@ const SearchPage = async (props: {
               {ratings.map((r) => (
                 <li key={r}>
                   <Link
-                    href={getFilterUrl({ r: rating === `${r}` ? 'all' : `${r}` })}
+                    href={getFilterUrl({
+                      r: rating === `${r}` ? 'all' : `${r}`,
+                    })}
                     aria-current={rating === `${r}` ? 'true' : undefined}
                     className={cn(
                       'flex items-center gap-2 rounded-lg px-2 py-1 font-semibold transition-colors hover:bg-brand-pink',

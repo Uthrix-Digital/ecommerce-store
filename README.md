@@ -23,7 +23,6 @@ This project is from my **Next.js Ecommerce course**
     - [Resend API Key](#resend-api-key)
   - [Run](#run)
 - [Prisma Studio](#prisma-studio)
-- [Seed Database](#seed-database)
 - [Demo](#demo)
 - [Bug Fixes And Course FAQ](#bug-fixes-and-course-faq)
   - [Fix: Edge Function Middleware Limitations on Vercel](#fix-edge-function-middleware-limitations-on-vercel)
@@ -145,14 +144,6 @@ To open Prisma Studio, run the following command:
 
 ```bash
 npx prisma studio
-```
-
-## Seed Database
-
-To seed the database with sample data, run the following command:
-
-```bash
-npm run db:seed
 ```
 
 ## Demo
