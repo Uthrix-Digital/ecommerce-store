@@ -24,7 +24,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { createProduct, updateProduct } from '@/features/products/actions';
-import { UploadButton } from '@/lib/uploadthing';
+import ImageUpload from '@/features/products/components/image-upload';
 import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -250,7 +250,7 @@ const ProductForm = ({
             )}
           />
         </div>
-        <div className='upload-field flex flex-col md:flex-row gap-5'>
+        <div className='flex flex-col md:flex-row gap-5'>
           {/* Images */}
           <FormField
             control={form.control}
@@ -272,16 +272,13 @@ const ProductForm = ({
                         />
                       ))}
                       <FormControl>
-                        <UploadButton
-                          endpoint='imageUploader'
-                          onClientUploadComplete={(res: { url: string }[]) => {
-                            form.setValue('images', [...images, res[0].url]);
-                          }}
-                          onUploadError={(error: Error) => {
-                            toast({
-                              variant: 'destructive',
-                              description: `ERROR! ${error.message}`,
-                            });
+                        <ImageUpload
+                          onUploaded={(url) => {
+                            form.setValue(
+                              'images',
+                              [...form.getValues('images'), url],
+                              { shouldValidate: true }
+                            );
                           }}
                         />
                       </FormControl>
@@ -293,7 +290,7 @@ const ProductForm = ({
             )}
           />
         </div>
-        <div className='upload-field'>
+        <div>
           {/* isFeatured */}
           Featured Product
           <Card>
@@ -324,17 +321,9 @@ const ProductForm = ({
               )}
 
               {isFeatured && !banner && (
-                <UploadButton
-                  endpoint='imageUploader'
-                  onClientUploadComplete={(res: { url: string }[]) => {
-                    form.setValue('banner', res[0].url);
-                  }}
-                  onUploadError={(error: Error) => {
-                    toast({
-                      variant: 'destructive',
-                      description: `ERROR! ${error.message}`,
-                    });
-                  }}
+                <ImageUpload
+                  label='Upload banner'
+                  onUploaded={(url) => form.setValue('banner', url)}
                 />
               )}
             </CardContent>

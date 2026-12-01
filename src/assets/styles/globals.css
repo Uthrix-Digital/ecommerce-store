@@ -98,8 +98,3 @@
 .price-range input[type='range']:focus-visible::-webkit-slider-thumb {
   @apply ring-2 ring-brand-blue ring-offset-2;
 }
-
-/* Uploadthing button text override */
-.upload-field .text-white {
-  color: #000 !important;
-}

@@ -124,7 +124,23 @@ These must also have **different values** in Production and Preview:
 - `ENCRYPTION_KEY`: only verifies passwords from before the Better Auth switch. Never change it while those remain.
 - `RESEND_API_KEY`, `SENDER_EMAIL`: sign-up needs email verification, so without these nobody can finish signing up. The sender's domain must be verified in Resend.
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (optional; Google sign-in is hidden without them). Use a separate OAuth client per environment. Authorized redirect URI: `<origin>/api/auth/callback/google`. Per-branch preview URLs change on every deploy, so Google sign-in works on the `dev.` domain and production only.
-- `UPLOADTHING_*` (one app per environment)
+- `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`: Neon Object Storage (see below). Credentials are scoped to one Neon branch, so Production needs the `production` values and Preview/Development the `development` ones.
+
+### Object storage (product images)
+
+Product images and banners live in the private `uploads` bucket in Neon Object Storage, declared in
+`neon.ts`. Buckets branch with the database, so each Neon branch has its own copy of the files.
+
+- Admins upload through `uploadProductImage` (`features/products/actions.ts`). Objects are stored
+  under `products/<uuid>.<ext>`, and the database keeps the app path `/api/files/products/...`.
+- `app/api/files/[...key]/route.ts` streams objects under `products/` with an immutable
+  `Cache-Control`. `next/image` and the CDN cache them. Other prefixes are never served, so the
+  bucket can also hold private files.
+- To create the bucket on a branch and get its variables, run `neon deploy` with that branch linked.
+  It writes the `AWS_*` values into `.env`. Copy them into the matching Vercel environment.
+- Images from the UploadThing era move over with `scripts/migrate-uploadthing.mjs`. Run it once per
+  branch, first as a dry run and then with `--apply`. Remove the `utfs.io` / `*.ufs.sh` entries from
+  `next.config.ts` once no branch has those URLs left.
 
 The app no longer reads any `STRIPE_*`, `PAYPAL_*`, `PAYMENT_METHODS` or `DEFAULT_PAYMENT_METHOD`
 variables. The store accepts cash on delivery only, and the payment methods list is fixed in

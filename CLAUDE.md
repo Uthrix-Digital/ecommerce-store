@@ -20,7 +20,7 @@ src/
     (account)/user/       /user/orders · /user/profile
     (auth)/               /sign-in · /sign-up · /verify-email · /forgot-password · /reset-password
     admin/                /admin/* (overview, products, orders, users)
-    api/                  auth/[...all] (Better Auth) · uploadthing
+    api/                  auth/[...all] (Better Auth) · files/[...key] (serves product images from object storage)
   features/<domain>/      products · bag · orders · reviews · users · auth · checkout
     queries.ts            reads; `import 'server-only'`; call from server components
     actions.ts            'use server' mutations (+ reads that client components need)
@@ -34,6 +34,7 @@ src/
   components/shared/      pagination, delete-dialog, deal-countdown, icon-boxes…
   lib/auth/               index.ts (Better Auth instance) · guards.ts (getSession/require*) · password.ts · hooks.ts
   lib/db/prisma.ts        Prisma + Neon adapter; $extends turns Decimals into strings
+  lib/storage.ts          Neon Object Storage (Files SDK, `uploads` bucket): files, fileUrl, image limits
   lib/email/              Resend + React Email (sendPurchaseReceipt, sendVerifyEmail, sendResetPasswordEmail)
   lib/utils/              cn, format (currency/date/round2), errors (formatError), serialize, url
   lib/validation.ts       shared Zod primitives (currency)
@@ -86,6 +87,11 @@ prisma/                   schema.prisma, migrations/
 - Vercel runs `vercel-build`: `prisma generate`, then `scripts/migrate-on-deploy.mjs` (migrates only for production and the `development` preview, or with `RUN_MIGRATIONS=true`), then `next build`. The build prerenders against the DB, so it needs a reachable database.
 - Migrations must work with the code that is currently live (they run before the new code is), so make breaking changes in two steps. CI (`.github/workflows/ci.yml`) fails on schema changes that have no migration.
 - `schema.prisma` has `directUrl = DATABASE_URL_UNPOOLED`; migrations need it, and `vercel-build` fails without it wherever migrations run. Database vars use the same names in every Vercel environment: Production → Neon `production`, Preview (all branches) and Development → Neon `development`.
+
+## File storage
+- Uploads go to Neon Object Storage: the private `uploads` bucket declared in `neon.ts`. Buckets branch with the database, and `neon deploy` writes the branch's `AWS_*` vars into `.env`. Use the Files SDK client from `@/lib/storage`.
+- Product images: `uploadProductImage` (admin) stores `products/<uuid>.<ext>` and returns `/api/files/<key>`, which is what Product.images/banner and OrderItem.image hold. `api/files/[...key]` serves only keys under `PUBLIC_PREFIXES`. Put private files under any other prefix and serve them via `files.url()` (presigned) after an auth check.
+- UploadThing is gone. Old `utfs.io` URLs are moved by `scripts/migrate-uploadthing.mjs` (once per Neon branch; dry run by default).
 
 ## Gotchas
 - Auth env: `BETTER_AUTH_SECRET` (falls back to `NEXTAUTH_SECRET`), `BETTER_AUTH_URL` (falls back to `NEXT_PUBLIC_SERVER_URL`; must match the origin being served, e.g. `next start -p 3002`), `RESEND_API_KEY` + `SENDER_EMAIL` (verification and reset emails), optional `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`.
