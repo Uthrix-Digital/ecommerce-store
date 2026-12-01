@@ -39,7 +39,6 @@ export async function getAllProducts({
   page,
   category,
   price,
-  rating,
   sort,
 }: {
   query: string;
@@ -47,7 +46,6 @@ export async function getAllProducts({
   page: number;
   category?: string;
   price?: string;
-  rating?: string;
   sort?: string;
 }) {
   // Query filter
@@ -75,22 +73,11 @@ export async function getAllProducts({
         }
       : {};
 
-  // Rating filter
-  const ratingFilter =
-    rating && rating !== 'all'
-      ? {
-          rating: {
-            gte: Number(rating),
-          },
-        }
-      : {};
-
   const data = await prisma.product.findMany({
     where: {
       ...queryFilter,
       ...categoryFilter,
       ...priceFilter,
-      ...ratingFilter,
     },
     orderBy:
       sort === 'lowest'

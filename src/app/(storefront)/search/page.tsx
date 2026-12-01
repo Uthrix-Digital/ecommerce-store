@@ -2,7 +2,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { X } from 'lucide-react';
 import ProductCard from '@/features/products/components/product-card';
-import Rating from '@/features/products/components/rating';
 import SidebarCard from '@/features/products/components/shop/sidebar-card';
 import PriceFilter from '@/features/products/components/shop/price-filter';
 import SortSelect from '@/features/products/components/shop/sort-select';
@@ -15,36 +14,30 @@ import { getMyBag } from '@/features/bag/queries';
 import { Product } from '@/features/products/types';
 import { convertToPlainObject, cn, formatCurrency } from '@/lib/utils';
 
-const ratings = [4, 3, 2, 1];
-
 export async function generateMetadata(props: {
   searchParams: Promise<{
     q: string;
     category: string;
     price: string;
-    rating: string;
   }>;
 }) {
   const {
     q = 'all',
     category = 'all',
     price = 'all',
-    rating = 'all',
   } = await props.searchParams;
 
   const isQuerySet = q && q !== 'all' && q.trim() !== '';
   const isCategorySet =
     category && category !== 'all' && category.trim() !== '';
   const isPriceSet = price && price !== 'all' && price.trim() !== '';
-  const isRatingSet = rating && rating !== 'all' && rating.trim() !== '';
 
-  if (isQuerySet || isCategorySet || isPriceSet || isRatingSet) {
+  if (isQuerySet || isCategorySet || isPriceSet) {
     return {
       title: `
       Search ${isQuerySet ? q : ''}
       ${isCategorySet ? `: Category ${category}` : ''}
-      ${isPriceSet ? `: Price ${price}` : ''}
-      ${isRatingSet ? `: Rating ${rating}` : ''}`,
+      ${isPriceSet ? `: Price ${price}` : ''}`,
     };
   } else {
     return {
@@ -66,7 +59,6 @@ const SearchPage = async (props: {
     q?: string;
     category?: string;
     price?: string;
-    rating?: string;
     sort?: string;
     page?: string;
     view?: string;
@@ -76,7 +68,6 @@ const SearchPage = async (props: {
     q = 'all',
     category = 'all',
     price = 'all',
-    rating = 'all',
     sort = 'newest',
     page = '1',
     view = 'grid',
@@ -88,7 +79,6 @@ const SearchPage = async (props: {
     c,
     p,
     s,
-    r,
     pg,
     v,
     query,
@@ -96,22 +86,20 @@ const SearchPage = async (props: {
     c?: string;
     p?: string;
     s?: string;
-    r?: string;
     pg?: string;
     v?: string;
     query?: string;
   }) => {
-    const params = { q, category, price, rating, sort, page, view };
+    const params = { q, category, price, sort, page, view };
 
     if (c) params.category = c;
     if (p) params.price = p;
     if (s) params.sort = s;
-    if (r) params.rating = r;
     if (pg) params.page = pg;
     if (v) params.view = v;
     if (query) params.q = query;
     // Changing a filter starts again from the first page
-    if (c || p || r || query) params.page = '1';
+    if (c || p || query) params.page = '1';
 
     return `/search?${new URLSearchParams(params).toString()}`;
   };
@@ -121,13 +109,12 @@ const SearchPage = async (props: {
       query: q,
       category,
       price,
-      rating,
       sort,
       page: Number(page),
     }),
     getAllCategories(),
     getAllProducts({ query: 'all', page: 1, limit: 3, sort: 'rating' }),
-    isList ? getBagSafe() : Promise.resolve(undefined),
+    getBagSafe(),
   ]);
 
   const items = convertToPlainObject(products.data) as Product[];
@@ -157,10 +144,6 @@ const SearchPage = async (props: {
         .map((v) => formatCurrency(Number(v), { cents: false }))
         .join(' – '),
       href: getFilterUrl({ p: 'all' }),
-    },
-    rating !== 'all' && {
-      label: `${rating} stars & up`,
-      href: getFilterUrl({ r: 'all' }),
     },
   ].filter(Boolean) as { label: string; href: string }[];
 
@@ -215,28 +198,6 @@ const SearchPage = async (props: {
 
           <SidebarCard title='Filter by price'>
             <PriceFilter key={price} />
-          </SidebarCard>
-
-          <SidebarCard title='Filter by rating'>
-            <ul className='flex flex-col gap-4'>
-              {ratings.map((r) => (
-                <li key={r}>
-                  <Link
-                    href={getFilterUrl({
-                      r: rating === `${r}` ? 'all' : `${r}`,
-                    })}
-                    aria-current={rating === `${r}` ? 'true' : undefined}
-                    className={cn(
-                      'flex items-center gap-2 rounded-lg px-2 py-1 font-semibold transition-colors hover:bg-brand-pink',
-                      rating === `${r}` && 'bg-brand-pink'
-                    )}
-                  >
-                    <Rating value={r} />
-                    <span className='text-sm'>& up</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
           </SidebarCard>
 
           {popularItems.length > 0 && (
@@ -334,17 +295,18 @@ const SearchPage = async (props: {
           ) : isList ? (
             <div className='flex flex-col gap-6'>
               {items.map((product) => (
-                <ProductListItem
-                  key={product.id}
-                  product={product}
-                  bag={bag}
-                />
+                <ProductListItem key={product.id} product={product} bag={bag} />
               ))}
             </div>
           ) : (
             <div className='grid grid-cols-1 gap-x-[19px] gap-y-8 sm:grid-cols-2 xl:grid-cols-3'>
               {items.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  bag={bag}
+                  withAddToBag
+                />
               ))}
             </div>
           )}
