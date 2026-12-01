@@ -24,6 +24,15 @@ export function fileUrl(key: string) {
   return `${FILES_ROUTE}/${key}`;
 }
 
+// The bucket key behind an app file URL, or null for anything else
+// (local /images/... paths, legacy UploadThing URLs).
+export function keyFromFileUrl(url: string) {
+  const prefix = `${FILES_ROUTE}/`;
+  if (!url.startsWith(prefix)) return null;
+  const key = url.slice(prefix.length);
+  return isPublicKey(key) ? key : null;
+}
+
 export function isPublicKey(key: string) {
   return (
     PUBLIC_PREFIXES.some((prefix) => key.startsWith(prefix)) &&

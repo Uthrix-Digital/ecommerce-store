@@ -28,6 +28,27 @@ import ImageUpload from '@/features/products/components/image-upload';
 import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
 import { Checkbox } from '@/components/ui/checkbox';
+import { X } from 'lucide-react';
+
+// Removes an image from the form only. The stored file is deleted when the
+// product is saved, if nothing else still uses it (features/products/service.ts).
+const RemoveImageButton = ({
+  label,
+  onClick,
+}: {
+  label: string;
+  onClick: () => void;
+}) => (
+  <button
+    type='button'
+    aria-label={label}
+    title={label}
+    onClick={onClick}
+    className='absolute -top-2 -right-2 flex-center w-6 h-6 rounded-full bg-destructive text-destructive-foreground shadow hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+  >
+    <X className='w-3.5 h-3.5' />
+  </button>
+);
 
 const ProductForm = ({
   type,
@@ -260,16 +281,29 @@ const ProductForm = ({
                 <FormLabel>Images</FormLabel>
                 <Card>
                   <CardContent className='space-y-2 mt-2 min-h-48'>
-                    <div className='flex-start space-x-2'>
-                      {images.map((image: string) => (
-                        <Image
-                          key={image}
-                          src={image}
-                          alt='product image'
-                          className='w-20 h-20 object-cover object-center rounded-sm'
-                          width={100}
-                          height={100}
-                        />
+                    <div className='flex flex-wrap items-center gap-2'>
+                      {images.map((image: string, index: number) => (
+                        <div key={image} className='relative'>
+                          <Image
+                            src={image}
+                            alt={`Product image ${index + 1}`}
+                            className='w-20 h-20 object-cover object-center rounded-sm'
+                            width={100}
+                            height={100}
+                          />
+                          <RemoveImageButton
+                            label={`Remove image ${index + 1}`}
+                            onClick={() =>
+                              form.setValue(
+                                'images',
+                                form
+                                  .getValues('images')
+                                  .filter((img) => img !== image),
+                                { shouldValidate: true }
+                              )
+                            }
+                          />
+                        </div>
                       ))}
                       <FormControl>
                         <ImageUpload
@@ -311,13 +345,19 @@ const ProductForm = ({
                 )}
               />
               {isFeatured && banner && (
-                <Image
-                  src={banner}
-                  alt='banner image'
-                  className='w-full object-cover object-center rounded-sm'
-                  width={1920}
-                  height={680}
-                />
+                <div className='relative'>
+                  <Image
+                    src={banner}
+                    alt='banner image'
+                    className='w-full object-cover object-center rounded-sm'
+                    width={1920}
+                    height={680}
+                  />
+                  <RemoveImageButton
+                    label='Remove banner'
+                    onClick={() => form.setValue('banner', null)}
+                  />
+                </div>
               )}
 
               {isFeatured && !banner && (

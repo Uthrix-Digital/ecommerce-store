@@ -91,6 +91,7 @@ prisma/                   schema.prisma, migrations/
 ## File storage
 - Uploads go to Neon Object Storage: the private `uploads` bucket declared in `neon.ts`. Buckets branch with the database, and `neon deploy` writes the branch's `AWS_*` vars into `.env`. Use the Files SDK client from `@/lib/storage`.
 - Product images: `uploadProductImage` (admin) stores `products/<uuid>.<ext>` and returns `/api/files/<key>`, which is what Product.images/banner and OrderItem.image hold. `api/files/[...key]` serves only keys under `PUBLIC_PREFIXES`. Put private files under any other prefix and serve them via `files.url()` (presigned) after an auth check.
+- Removing an image in the product form only changes the form. On save (and on product delete), `deleteUnusedProductImages` (`features/products/service.ts`) deletes the stored files that no product or OrderItem still references. Orders keep their image. Uploads from a form that is never saved stay in the bucket.
 - UploadThing is gone. Old `utfs.io` URLs are moved by `scripts/migrate-uploadthing.mjs` (once per Neon branch; dry run by default).
 
 ## Gotchas

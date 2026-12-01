@@ -16,6 +16,10 @@ import {
   imageExtension,
   IMMUTABLE_CACHE,
 } from '@/lib/storage';
+import {
+  deleteUnusedProductImages,
+  productImageUrls,
+} from '@/features/products/service';
 
 // Upload a product image or banner to Neon Object Storage. Returns the
 // app-relative URL to store in Product.images / Product.banner.
@@ -60,6 +64,7 @@ export async function deleteProduct(id: string) {
     if (!productExists) throw new Error('Product not found');
 
     await prisma.product.delete({ where: { id } });
+    await deleteUnusedProductImages(productImageUrls(productExists));
 
     revalidatePath('/admin/products');
 
@@ -107,6 +112,12 @@ export async function updateProduct(data: z.infer<typeof updateProductSchema>) {
       where: { id: product.id },
       data: product,
     });
+
+    // Delete the stored files of images removed in this edit
+    const kept = new Set(productImageUrls(product));
+    await deleteUnusedProductImages(
+      productImageUrls(productExists).filter((url) => !kept.has(url))
+    );
 
     revalidatePath('/admin/products');
 
