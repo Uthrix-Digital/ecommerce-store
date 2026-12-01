@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { useTransition } from 'react';
 import { addItemToCart, removeItemFromCart } from '@/features/cart/actions';
-import { Loader, Minus, Plus, X } from 'lucide-react';
+import { Loader, Minus, Plus, Trash2, X } from 'lucide-react';
 import { Cart, CartItem } from '@/features/cart/types';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -73,8 +73,15 @@ function RemoveButton({ item }: { item: CartItem }) {
   );
 }
 
-// Removes the whole line by calling the existing remove action once per unit
-function DeleteButton({ item }: { item: CartItem }) {
+// Removes the whole line by calling the existing remove action once per unit.
+// The cart drawer shows a trash icon so it isn't confused with its close X.
+export function DeleteButton({
+  item,
+  icon = 'x',
+}: {
+  item: CartItem;
+  icon?: 'x' | 'trash';
+}) {
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
   return (
@@ -98,6 +105,8 @@ function DeleteButton({ item }: { item: CartItem }) {
     >
       {isPending ? (
         <Loader className='size-5 animate-spin' />
+      ) : icon === 'trash' ? (
+        <Trash2 className='size-5' strokeWidth={1.5} />
       ) : (
         <X className='size-6' strokeWidth={1.5} />
       )}
@@ -105,7 +114,7 @@ function DeleteButton({ item }: { item: CartItem }) {
   );
 }
 
-const QuantityStepper = ({ item }: { item: CartItem }) => (
+export const QuantityStepper = ({ item }: { item: CartItem }) => (
   <div className='flex h-[38px] w-fit items-stretch overflow-hidden rounded-lg border-2 border-brand-blue text-brand-blue'>
     <RemoveButton item={item} />
     <span className='flex min-w-[46px] items-center justify-center border-x-2 border-brand-blue text-sm font-semibold text-brand-ink'>
@@ -142,7 +151,7 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
     <div className='flex flex-col gap-10'>
       {/* Items */}
       <div>
-        <div className='hidden grid-cols-[minmax(0,1fr)_120px_160px_120px_80px] items-center bg-[#ececec] px-4 py-4 text-lg font-medium text-brand-ink md:grid'>
+        <div className='hidden grid-cols-[minmax(0,1fr)_120px_160px_120px_80px] items-center bg-[#ececec] px-4 py-4 text-lg font-medium text-brand-ink lg:grid'>
           <span>Product</span>
           <span>Price</span>
           <span>Quantity</span>
@@ -153,13 +162,13 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
           {cart.items.map((item) => (
             <li
               key={item.slug}
-              className='grid grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 border-b border-brand-line py-6 md:grid-cols-[minmax(0,1fr)_120px_160px_120px_80px] md:gap-x-0 md:px-2 md:py-8'
+              className='grid grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 border-b border-brand-line py-6 lg:grid-cols-[minmax(0,1fr)_120px_160px_120px_80px] lg:gap-x-0 lg:px-2 lg:py-8'
             >
               <Link
                 href={`/product/${item.slug}`}
-                className='group row-span-3 flex items-center gap-6 md:row-span-1 md:pr-6'
+                className='group row-span-3 flex items-center gap-6 lg:row-span-1 lg:pr-6'
               >
-                <div className='relative size-[88px] shrink-0 overflow-hidden rounded-[10px] border border-brand-line bg-white md:size-[152px]'>
+                <div className='relative size-[88px] shrink-0 overflow-hidden rounded-[10px] border border-brand-line bg-white lg:size-[152px]'>
                   <Image
                     src={item.image}
                     alt={item.name}
@@ -168,31 +177,31 @@ const CartTable = ({ cart }: { cart?: Cart }) => {
                     className='object-cover'
                   />
                 </div>
-                <span className='hidden text-lg leading-[1.3] text-brand-ink group-hover:text-brand-blue md:block'>
+                <span className='hidden text-lg leading-[1.3] text-brand-ink group-hover:text-brand-blue lg:block'>
                   {item.name}
                 </span>
               </Link>
               {/* Mobile name */}
               <Link
                 href={`/product/${item.slug}`}
-                className='font-semibold leading-tight text-brand-ink md:hidden'
+                className='font-semibold leading-tight text-brand-ink lg:hidden'
               >
                 {item.name}
               </Link>
-              <span className='font-price text-brand-ink md:col-auto'>
-                <span className='text-sm text-brand-gray md:hidden'>Price: </span>
+              <span className='font-price text-brand-ink lg:col-auto'>
+                <span className='text-sm text-brand-gray lg:hidden'>Price: </span>
                 {formatCurrency(item.price)}
               </span>
-              <div className='col-start-2 md:col-auto'>
+              <div className='col-start-2 lg:col-auto'>
                 <QuantityStepper item={item} />
               </div>
-              <span className='col-start-2 font-price font-semibold text-brand-ink md:col-auto md:font-normal'>
-                <span className='text-sm font-normal text-brand-gray md:hidden'>
+              <span className='col-start-2 font-price font-semibold text-brand-ink lg:col-auto lg:font-normal'>
+                <span className='text-sm font-normal text-brand-gray lg:hidden'>
                   Subtotal:{' '}
                 </span>
                 {formatCurrency(round2(Number(item.price) * item.qty))}
               </span>
-              <div className='col-start-3 row-start-1 flex justify-center md:col-auto md:row-auto'>
+              <div className='col-start-3 row-start-1 flex justify-center lg:col-auto lg:row-auto'>
                 <DeleteButton item={item} />
               </div>
             </li>
