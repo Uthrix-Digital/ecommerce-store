@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import {
   Baloo_Bhaina_2,
   Comfortaa,
@@ -7,7 +7,9 @@ import {
 } from 'next/font/google';
 import '@/assets/styles/globals.css';
 import { siteConfig } from '@/config/site';
+import { BRAND_THEME_COLOR } from '@/config/pwa';
 import { Toaster } from '@/components/ui/toaster';
+import RegisterServiceWorker from '@/components/pwa/register-sw';
 
 const comfortaa = Comfortaa({
   subsets: ['latin'],
@@ -40,7 +42,21 @@ export const metadata: Metadata = {
     default: siteConfig.name,
   },
   description: siteConfig.description,
+  applicationName: siteConfig.name,
   metadataBase: new URL(siteConfig.url),
+  // Home-screen app on iOS (the manifest covers Android and desktop)
+  appleWebApp: {
+    capable: true,
+    title: siteConfig.name,
+    statusBarStyle: 'default',
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: BRAND_THEME_COLOR,
+  // Lets the installed app draw under the notch; pages pad with
+  // env(safe-area-inset-*) where needed. Pinch zoom stays enabled.
+  viewportFit: 'cover',
 };
 
 export default function RootLayout({
@@ -55,6 +71,7 @@ export default function RootLayout({
       >
         {children}
         <Toaster />
+        <RegisterServiceWorker />
       </body>
     </html>
   );

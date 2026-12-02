@@ -101,6 +101,11 @@ prisma/                   schema.prisma, migrations/
 - Home hero slides (`HeroSlide`, `/admin/banners`) store images under `banners/` via `uploadBannerImage`; `deleteUnusedBannerImages` (`features/banners/service.ts`) cleans up on save/delete. Active slides show by `position` and advance every `HERO_AUTOPLAY_MS` (`features/banners/constants.ts`); with none active the home page falls back to the static `Hero`. Both uploads go through `uploadPublicImage` in `lib/storage.ts`.
 - UploadThing is gone. Old `utfs.io` URLs are moved by `scripts/migrate-uploadthing.mjs` (once per Neon branch; dry run by default).
 
+## PWA / mobile app (plan: `docs/MOBILE_APP_PLAN.md`)
+- `app/manifest.ts`, `config/pwa.ts` (theme colour), the `viewport` + `appleWebApp` exports in the root layout, icons in `public/icons` + `app/apple-icon.png` (regenerate with `node scripts/generate-pwa-icons.mjs` from PowerShell; sharp needs Node ≥ 20).
+- `public/sw.js` is hand-written and registered only in production builds (`components/pwa/register-sw.tsx`; in dev it unregisters). It must **never cache personal data**: navigations are network-only with `/offline` as the fallback, `/api/*`, POSTs and RSC fetches pass through, and only `/_next/static` (cache-first) and `/icons`, `/images` (stale-while-revalidate) are cached. Bump `VERSION` when changing it. `/offline` must stay static (no DB/session).
+- Mobile-only UI is done with CSS breakpoints (`md:hidden`), never user-agent checks.
+
 ## Gotchas
 - Auth env: `BETTER_AUTH_SECRET` (falls back to `NEXTAUTH_SECRET`), `BETTER_AUTH_URL` (falls back to `NEXT_PUBLIC_SERVER_URL`; must match the origin being served, e.g. `next start -p 3002`), `RESEND_API_KEY` + `SENDER_EMAIL` (verification and reset emails), optional `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET`.
 - Keep `ENCRYPTION_KEY` set and unchanged while legacy HMAC hashes remain: without it those users can't sign in (they can still reset their password). Never commit `.env`.
