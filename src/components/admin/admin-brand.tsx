@@ -1,13 +1,22 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { siteConfig } from '@/config/site';
 
-// Logo + "Admin" label at the top of the sidebar and the mobile sheet
+// Logo with the store name and "Admin" label below it, at the top of the
+// sidebar and the mobile sheet
 const AdminBrand = () => (
-  <Link href='/admin/overview' className='flex items-center gap-3 px-3'>
-    <Image src='/images/logo.svg' height={36} width={36} alt='' />
+  <Link
+    href='/admin/overview'
+    className='flex flex-col items-center gap-2 px-3 text-center'
+  >
+    <Image
+      src='/images/brand/logo.svg'
+      width={830}
+      height={850}
+      alt=''
+      className='h-20 w-auto'
+    />
     <span className='flex flex-col leading-tight'>
-      <span className='text-sm font-bold'>{siteConfig.name}</span>
+      <span className='text-sm font-bold'>kokokids-store</span>
       <span className='text-xs text-muted-foreground'>Admin</span>
     </span>
   </Link>
