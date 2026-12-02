@@ -1,6 +1,9 @@
 'use client';
 
 import { useEffect } from 'react';
+// Imported here (root layout) so the install event is caught on every page,
+// even before the install banner mounts
+import '@/features/pwa/install-store';
 
 // Registers public/sw.js in production builds. In `next dev` it removes any
 // worker left over from a production run on the same origin, so dev pages

@@ -103,7 +103,14 @@ app, so the tab bar is the navigation).
 
 Admin stays desktop-first and out of scope. It still works on phones as it does today.
 
-## Phase 3: Install experience (phones only)
+## Phase 3: Install experience (phones only) (done)
+
+As built: `src/features/pwa/` holds `install.ts` (pure rules, unit tested),
+`install-store.ts` (catches `beforeinstallprompt` from the root layout and
+records add-to-bag interest), and `components/install-prompt.tsx` (the
+banner plus the iOS steps sheet, mounted in the storefront layout only). The
+banner is also hidden on `/product/*` and `/bag`, where the sticky action bars
+are. Declining the browser prompt counts as a dismissal.
 
 `src/components/pwa/install-prompt.tsx` (client, `md:hidden`, hidden when
 `display-mode: standalone`):

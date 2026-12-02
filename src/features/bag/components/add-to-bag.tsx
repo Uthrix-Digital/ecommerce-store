@@ -8,6 +8,7 @@ import { ToastAction } from '@/components/ui/toast';
 import { addItemToBag, removeItemFromBag } from '@/features/bag/actions';
 import { useTransition } from 'react';
 import { cn } from '@/lib/utils';
+import { markInstallEngagement } from '@/features/pwa/install-store';
 
 // size 'lg' is the bigger touch target used in the mobile buy bar
 const AddToBag = ({
@@ -42,6 +43,7 @@ const AddToBag = ({
       }
 
       // Handle success add to bag
+      markInstallEngagement();
       toast({
         description: res.message,
         action: (

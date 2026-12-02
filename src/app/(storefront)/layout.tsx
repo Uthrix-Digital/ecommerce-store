@@ -1,6 +1,7 @@
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
 import MobileTabBar from '@/components/mobile/mobile-tab-bar';
+import InstallPrompt from '@/features/pwa/components/install-prompt';
 
 export default function StorefrontLayout({
   children,
@@ -13,6 +14,7 @@ export default function StorefrontLayout({
       <main className='flex-1'>{children}</main>
       <Footer />
       <MobileTabBar />
+      <InstallPrompt />
     </div>
   );
 }
