@@ -18,9 +18,55 @@ const ProductImages = ({
   name?: string;
 }) => {
   const [current, setCurrent] = useState(0);
+  const [slide, setSlide] = useState(0);
 
   return (
-    <div className='flex flex-col gap-5'>
+    <>
+      {/* Phones: swipe between images (CSS scroll snap), dots show where
+          you are */}
+      <div className='relative md:hidden'>
+        <div
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            setSlide(Math.round(el.scrollLeft / el.clientWidth));
+          }}
+          className='flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-[20px] border border-brand-line bg-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+        >
+          {images.map((image, index) => (
+            <div
+              key={image}
+              className='relative aspect-square w-full shrink-0 snap-center'
+            >
+              <Image
+                src={image}
+                alt={index === 0 ? name : `${name}, image ${index + 1}`}
+                fill
+                priority={index === 0}
+                sizes='100vw'
+                className='object-cover'
+              />
+            </div>
+          ))}
+        </div>
+        {images.length > 1 && (
+          <div
+            aria-hidden
+            className='pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5'
+          >
+            {images.map((image, index) => (
+              <span
+                key={image}
+                className={cn(
+                  'h-2 rounded-full transition-all',
+                  slide === index ? 'w-5 bg-brand-blue' : 'w-2 bg-brand-ink/25'
+                )}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+    <div className='hidden flex-col gap-5 md:flex'>
       <div className='relative aspect-square w-full overflow-hidden rounded-[20px] border border-brand-line bg-white'>
         <Image
           src={images[current]}
@@ -79,6 +125,7 @@ const ProductImages = ({
         </div>
       )}
     </div>
+    </>
   );
 };
 

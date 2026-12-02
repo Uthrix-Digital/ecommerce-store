@@ -5,6 +5,7 @@ import Search from '@/components/layout/header/search';
 import NavLinks from '@/components/layout/header/nav-links';
 import CategoryDrawer from '@/components/layout/header/category-drawer';
 import MobileMenu from '@/components/layout/header/mobile-menu';
+import MobileSearch from '@/components/mobile/mobile-search';
 import { SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import UserButton from '@/features/auth/components/user-button';
 import { getSession } from '@/lib/auth/guards';
@@ -15,8 +16,13 @@ const Menu = async () => {
   return (
     <div className='flex items-center gap-2 md:gap-4'>
       <Search className='hidden w-[260px] xl:block xl:w-[295px]' />
-      <BagLink />
-      {session && <UserButton />}
+      {/* Phones: search opens from an icon; bag and account live in the
+          bottom tab bar */}
+      <MobileSearch />
+      <div className='hidden md:contents'>
+        <BagLink />
+        {session && <UserButton />}
+      </div>
 
       {/* Mobile / tablet menu */}
       <MobileMenu className='flex flex-col gap-6'>

@@ -1,0 +1,57 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { SlidersHorizontal } from 'lucide-react';
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from '@/components/ui/drawer';
+
+// Phones only: the shop sidebar (categories, price) in a bottom sheet, so
+// products come first on the page. It closes once a filter changes the URL.
+const MobileFilters = ({
+  activeCount,
+  children,
+}: {
+  activeCount: number;
+  children: React.ReactNode;
+}) => {
+  const [open, setOpen] = useState(false);
+  const query = useSearchParams().toString();
+
+  useEffect(() => {
+    setOpen(false);
+  }, [query]);
+
+  return (
+    <Drawer open={open} onOpenChange={setOpen}>
+      <DrawerTrigger className='flex h-10 items-center gap-2 rounded-full border-2 border-brand-line px-4 text-sm font-bold text-brand-ink md:hidden'>
+        <SlidersHorizontal className='size-4' />
+        Filters
+        {activeCount > 0 && (
+          <span className='flex size-5 items-center justify-center rounded-full bg-brand-blue text-[11px] text-white'>
+            {activeCount}
+          </span>
+        )}
+      </DrawerTrigger>
+      <DrawerContent className='max-h-[85dvh]'>
+        <DrawerHeader className='text-left'>
+          <DrawerTitle className='font-heading text-2xl'>Filters</DrawerTitle>
+          <DrawerDescription className='sr-only'>
+            Filter products by category and price
+          </DrawerDescription>
+        </DrawerHeader>
+        <div className='flex flex-col gap-6 overflow-y-auto px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]'>
+          {children}
+        </div>
+      </DrawerContent>
+    </Drawer>
+  );
+};
+
+export default MobileFilters;

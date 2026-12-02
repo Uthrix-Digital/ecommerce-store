@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { X } from 'lucide-react';
 import ProductCard from '@/features/products/components/product-card';
 import SidebarCard from '@/features/products/components/shop/sidebar-card';
+import MobileFilters from '@/features/products/components/shop/mobile-filters';
 import PriceFilter from '@/features/products/components/shop/price-filter';
 import SortSelect from '@/features/products/components/shop/sort-select';
 import PopularProducts from '@/features/products/components/shop/popular-products';
@@ -149,12 +150,9 @@ const SearchPage = async (props: {
 
   const firstIndex = (Number(page) - 1) * 12 + 1;
 
-  return (
+  // Shown in the sidebar from md up, and in the Filters sheet on phones
+  const filters = (
     <>
-      <Breadcrumbs items={crumbs} />
-      <div className='wrapper flex flex-col gap-10 !pb-20 !pt-5 lg:flex-row lg:gap-[60px]'>
-        {/* Sidebar */}
-        <aside className='flex w-full shrink-0 flex-col gap-8 lg:w-[290px] lg:gap-[50px]'>
           <SidebarCard title='Product categories'>
             <ul className='flex flex-col gap-6 md:gap-8'>
               {[{ category: 'all', label: 'All products' }]
@@ -199,6 +197,16 @@ const SearchPage = async (props: {
           <SidebarCard title='Filter by price'>
             <PriceFilter key={price} />
           </SidebarCard>
+    </>
+  );
+
+  return (
+    <>
+      <Breadcrumbs items={crumbs} />
+      <div className='wrapper flex flex-col gap-10 !pb-20 !pt-5 max-md:gap-6 lg:flex-row lg:gap-[60px]'>
+        {/* Sidebar */}
+        <aside className='hidden w-full shrink-0 flex-col gap-8 md:flex lg:w-[290px] lg:gap-[50px]'>
+          {filters}
 
           {popularItems.length > 0 && (
             <div className='hidden lg:block'>
@@ -210,11 +218,14 @@ const SearchPage = async (props: {
         </aside>
 
         {/* Products */}
-        <section className='flex min-w-0 flex-1 flex-col gap-8 lg:gap-10'>
-          <h1 className='section-title'>{title}</h1>
+        <section className='flex min-w-0 flex-1 flex-col gap-8 max-md:gap-5 lg:gap-10'>
+          <div className='flex items-center justify-between gap-4'>
+            <h1 className='section-title'>{title}</h1>
+            <MobileFilters activeCount={chips.length}>{filters}</MobileFilters>
+          </div>
 
           <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
-            <div className='flex items-center gap-8'>
+            <div className='flex items-center gap-8 max-md:justify-between'>
               <div className='flex items-center gap-3'>
                 <Link
                   href={getFilterUrl({ v: 'grid' })}
@@ -299,7 +310,7 @@ const SearchPage = async (props: {
               ))}
             </div>
           ) : (
-            <div className='grid grid-cols-1 gap-x-[19px] gap-y-8 sm:grid-cols-2 xl:grid-cols-3'>
+            <div className='grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-[19px] xl:grid-cols-3'>
               {items.map((product) => (
                 <ProductCard
                   key={product.id}

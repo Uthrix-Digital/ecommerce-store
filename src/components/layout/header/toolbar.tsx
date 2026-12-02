@@ -17,7 +17,8 @@ const Toolbar = async () => {
         priority
         className='object-fill'
       />
-      <div className='wrapper flex-between relative h-full !py-0 text-sm font-bold md:text-base'>
+      {/* Phones: just the shipping offer, centred (the tab bar has sign-in) */}
+      <div className='wrapper relative flex h-full items-center justify-center !py-0 text-sm font-bold md:justify-between md:text-base'>
         <div className='flex items-center gap-2.5'>
           <Image
             src='/images/icons/free-shipping-white.svg'
@@ -31,11 +32,11 @@ const Toolbar = async () => {
           </span>
         </div>
         {session ? (
-          <span className='hidden sm:block'>
+          <span className='hidden md:block'>
             Hi, {session.user?.name?.split(' ')[0] ?? 'there'}!
           </span>
         ) : (
-          <div className='flex items-center gap-6 md:gap-10'>
+          <div className='hidden items-center gap-10 md:flex'>
             <Link href='/sign-in' className='hover:underline'>
               Login
             </Link>

@@ -8,6 +8,7 @@ import { Bag, BagItem } from '@/features/bag/types';
 import Link from 'next/link';
 import Image from 'next/image';
 import { formatCurrency, round2 } from '@/lib/utils';
+import MobileActionBar from '@/components/mobile/mobile-action-bar';
 
 // NOTE: Each button keeps its own transition so loaders show independently
 // for each item in the bag
@@ -146,6 +147,8 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
   }
 
   const itemCount = bag.items.reduce((a, c) => a + c.qty, 0);
+  const checkout = () =>
+    startTransition(() => router.push('/shipping-address'));
 
   return (
     <div className='flex flex-col gap-10'>
@@ -246,19 +249,38 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
               <dd className='font-price'>{formatCurrency(bag.totalPrice)}</dd>
             </div>
           </dl>
+          {/* Phones use the checkout bar at the bottom instead */}
           <button
             type='button'
             disabled={isPending}
-            onClick={() =>
-              startTransition(() => router.push('/shipping-address'))
-            }
-            className='flex h-16 items-center justify-center gap-2 rounded-lg bg-brand-yellow text-lg font-semibold text-brand-ink transition-opacity hover:opacity-90 disabled:opacity-70'
+            onClick={checkout}
+            className='hidden h-16 items-center justify-center gap-2 rounded-lg bg-brand-yellow text-lg font-semibold text-brand-ink transition-opacity hover:opacity-90 disabled:opacity-70 md:flex'
           >
             {isPending && <Loader className='size-5 animate-spin' />}
             Proceed to checkout
           </button>
         </section>
       </div>
+
+      <MobileActionBar className='flex items-center justify-between gap-4'>
+        <div className='flex flex-col'>
+          <span className='text-xs text-brand-gray'>
+            Total ({itemCount} {itemCount === 1 ? 'item' : 'items'})
+          </span>
+          <span className='font-price text-lg font-semibold text-brand-ink'>
+            {formatCurrency(bag.totalPrice)}
+          </span>
+        </div>
+        <button
+          type='button'
+          disabled={isPending}
+          onClick={checkout}
+          className='flex h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-brand-yellow px-6 font-semibold text-brand-ink transition-opacity hover:opacity-90 disabled:opacity-70'
+        >
+          {isPending && <Loader className='size-5 animate-spin' />}
+          Checkout
+        </button>
+      </MobileActionBar>
     </div>
   );
 };

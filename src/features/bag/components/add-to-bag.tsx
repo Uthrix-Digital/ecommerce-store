@@ -7,8 +7,23 @@ import { useToast } from '@/hooks/use-toast';
 import { ToastAction } from '@/components/ui/toast';
 import { addItemToBag, removeItemFromBag } from '@/features/bag/actions';
 import { useTransition } from 'react';
+import { cn } from '@/lib/utils';
 
-const AddToBag = ({ bag, item }: { bag?: Bag; item: BagItem }) => {
+// size 'lg' is the bigger touch target used in the mobile buy bar
+const AddToBag = ({
+  bag,
+  item,
+  size = 'default',
+}: {
+  bag?: Bag;
+  item: BagItem;
+  size?: 'default' | 'lg';
+}) => {
+  const lg = size === 'lg';
+  const stepButtonClass = cn(
+    'flex items-center justify-center hover:bg-brand-blue/10 disabled:opacity-60',
+    lg ? 'w-12' : 'w-[34px]'
+  );
   const router = useRouter();
   const { toast } = useToast();
 
@@ -63,13 +78,18 @@ const AddToBag = ({ bag, item }: { bag?: Bag; item: BagItem }) => {
   // In the bag: quantity stepper (− qty +) from the design
   return existItem ? (
     <div className='flex flex-wrap items-center gap-3'>
-      <div className='flex h-[34px] items-stretch overflow-hidden rounded-lg border-2 border-brand-blue text-brand-blue'>
+      <div
+        className={cn(
+          'flex items-stretch overflow-hidden rounded-lg border-2 border-brand-blue text-brand-blue',
+          lg ? 'h-12' : 'h-[34px]'
+        )}
+      >
         <button
           type='button'
           aria-label='Remove one'
           onClick={handleRemoveFromBag}
           disabled={isPending}
-          className='flex w-[34px] items-center justify-center hover:bg-brand-blue/10 disabled:opacity-60'
+          className={stepButtonClass}
         >
           <Minus className='size-4' />
         </button>
@@ -85,7 +105,7 @@ const AddToBag = ({ bag, item }: { bag?: Bag; item: BagItem }) => {
           aria-label='Add one more'
           onClick={handleAddToBag}
           disabled={isPending}
-          className='flex w-[34px] items-center justify-center hover:bg-brand-blue/10 disabled:opacity-60'
+          className={stepButtonClass}
         >
           <Plus className='size-4' />
         </button>
@@ -102,7 +122,10 @@ const AddToBag = ({ bag, item }: { bag?: Bag; item: BagItem }) => {
       type='button'
       onClick={handleAddToBag}
       disabled={isPending}
-      className='inline-flex h-[34px] w-full items-center justify-center gap-2 rounded-lg bg-brand-blue px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70'
+      className={cn(
+        'inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-blue px-4 font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70',
+        lg ? 'h-12 text-base' : 'h-[34px] text-sm'
+      )}
     >
       {isPending ? (
         <Loader className='size-4 animate-spin' />

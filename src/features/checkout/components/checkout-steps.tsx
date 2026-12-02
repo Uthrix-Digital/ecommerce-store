@@ -29,10 +29,16 @@ const CheckoutSteps = ({ current = 0 }) => {
               >
                 {done ? <Check className='size-4' /> : index + 1}
               </span>
-              {step}
+              {/* Phones: only the current step is named, so it fits a line */}
+              <span className={cn(!active && 'sr-only sm:not-sr-only')}>
+                {step}
+              </span>
             </li>
             {index < STEPS.length - 1 && (
-              <li aria-hidden className='hidden h-0.5 w-10 bg-brand-line sm:block' />
+              <li
+                aria-hidden
+                className='h-0.5 w-4 bg-brand-line max-sm:shrink-0 sm:w-10'
+              />
             )}
           </React.Fragment>
         );

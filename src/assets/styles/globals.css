@@ -37,6 +37,53 @@
   .h3-bold {
     @apply font-bold text-xl lg:text-2xl;
   }
+
+  /* Mobile app shell (phones, below md). --tabbar-h is the bottom tab bar
+     (components/mobile/mobile-tab-bar.tsx); the safe-area insets are non-zero
+     only on notched phones (viewport-fit=cover in the root layout). */
+  .pt-safe {
+    padding-top: env(safe-area-inset-top);
+  }
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  /* Room for the tab bar under the page content */
+  .pb-tabbar {
+    padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  }
+  /* Sticky action bars sit right on top of the tab bar */
+  .bottom-tabbar {
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  }
+}
+
+@layer base {
+  :root {
+    --tabbar-h: 64px;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* viewport-fit=cover lets the page reach under a notch in landscape;
+     keep content clear of it (both insets are 0 everywhere else) */
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  /* No double-tap-to-zoom delay on controls */
+  a,
+  button,
+  input,
+  label,
+  select,
+  summary,
+  textarea,
+  [role='button'] {
+    touch-action: manipulation;
+  }
 }
 
 @layer base {

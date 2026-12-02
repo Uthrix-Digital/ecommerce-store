@@ -1,17 +1,8 @@
 import BagDrawer from '@/features/bag/components/bag-drawer';
-import { getMyBag } from '@/features/bag/queries';
-
-const getBag = async () => {
-  try {
-    return await getMyBag();
-  } catch {
-    // No bag cookie yet (first visit)
-    return undefined;
-  }
-};
+import { getHeaderBag } from '@/components/layout/header-bag';
 
 const BagLink = async () => {
-  const bag = await getBag();
+  const bag = await getHeaderBag();
   return <BagDrawer bag={bag} />;
 };
 

@@ -52,7 +52,17 @@ Why not Serwist yet: the docs recommend it for full offline caching. We want an
 offline fallback only, and a hand-written worker is easier to audit for the
 "never cache personal data" rule. Revisit if we want cached product browsing.
 
-## Phase 2: Mobile app shell (phones only, `< md`)
+## Phase 2: Mobile app shell (phones only, `< md`) (done)
+
+As built: a tab bar (Home, Shop, Categories, Bag with a badge, Account or
+Sign in), a sticky compact app bar with a search sheet, and the toolbar
+reduced to the shipping offer. Product pages have a swipe gallery with dots
+and a sticky buy bar; the bag has a sticky checkout bar. The shop has
+two-column grids and a Filters bottom sheet. Checkout has no tab bar or
+footer, 16px inputs, 48px buttons and compact steps. Not done from the list
+below: footer accordion (the footer is short enough), `navigator.share`,
+horizontal snap rows on home, and a row-list account layout (the account
+page's own responsive layout was kept).
 
 **Tailwind:** add the variant in `tailwind.config.ts` with
 `plugin(({ addVariant }) => addVariant('standalone', '@media (display-mode: standalone)'))`.

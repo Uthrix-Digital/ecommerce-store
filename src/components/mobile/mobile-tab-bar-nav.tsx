@@ -1,0 +1,137 @@
+'use client';
+
+import { forwardRef } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import {
+  House,
+  LayoutGrid,
+  type LucideIcon,
+  ShoppingBag,
+  Store,
+  UserRound,
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+const itemClass =
+  'flex h-full flex-col items-center justify-center gap-1 text-[11px] font-bold leading-none transition-colors';
+
+const TabLabel = ({
+  icon: Icon,
+  label,
+  active,
+  badge,
+}: {
+  icon: LucideIcon;
+  label: string;
+  active?: boolean;
+  badge?: number;
+}) => (
+  <>
+    <span className='relative'>
+      <Icon className='size-6' strokeWidth={active ? 2.25 : 1.75} />
+      {!!badge && (
+        <span className='absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-yellow px-1 font-price text-[10px] font-semibold leading-none text-brand-ink'>
+          {badge > 9 ? '9+' : badge}
+        </span>
+      )}
+    </span>
+    {label}
+  </>
+);
+
+// The Categories tab opens the category drawer (a server component), which
+// passes this in as its trigger. forwardRef + spread props let the drawer's
+// DrawerTrigger asChild attach its handlers.
+export const CategoriesTabButton = forwardRef<
+  HTMLButtonElement,
+  React.ButtonHTMLAttributes<HTMLButtonElement>
+>((props, ref) => (
+  <button
+    ref={ref}
+    type='button'
+    {...props}
+    className={cn(itemClass, 'w-full text-brand-gray')}
+  >
+    <TabLabel icon={LayoutGrid} label='Categories' />
+  </button>
+));
+CategoriesTabButton.displayName = 'CategoriesTabButton';
+
+const MobileTabBarNav = ({
+  bagCount,
+  signedIn,
+  categories,
+}: {
+  bagCount: number;
+  signedIn: boolean;
+  categories: React.ReactNode;
+}) => {
+  const pathname = usePathname();
+
+  const tabs: {
+    href: string;
+    label: string;
+    icon: LucideIcon;
+    active: boolean;
+    badge?: number;
+  }[] = [
+    { href: '/', label: 'Home', icon: House, active: pathname === '/' },
+    {
+      href: '/search',
+      label: 'Shop',
+      icon: Store,
+      active: pathname.startsWith('/search') || pathname.startsWith('/product'),
+    },
+    {
+      href: '/bag',
+      label: 'Bag',
+      icon: ShoppingBag,
+      active: pathname.startsWith('/bag'),
+      badge: bagCount,
+    },
+    {
+      href: signedIn ? '/user/profile' : '/sign-in',
+      label: signedIn ? 'Account' : 'Sign in',
+      icon: UserRound,
+      active: pathname.startsWith('/user'),
+    },
+  ];
+
+  const link = (tab: (typeof tabs)[number]) => (
+    <li key={tab.label} className='h-full'>
+      <Link
+        href={tab.href}
+        aria-current={tab.active ? 'page' : undefined}
+        aria-label={
+          tab.badge
+            ? `${tab.label} (${tab.badge} ${tab.badge === 1 ? 'item' : 'items'})`
+            : undefined
+        }
+        className={cn(
+          itemClass,
+          tab.active ? 'text-brand-blue' : 'text-brand-gray'
+        )}
+      >
+        <TabLabel {...tab} />
+      </Link>
+    </li>
+  );
+
+  return (
+    <nav
+      aria-label='App'
+      className='fixed inset-x-0 bottom-0 z-40 border-t border-brand-line bg-white/95 pb-safe shadow-[0_-4px_16px_rgba(0,0,0,0.05)] backdrop-blur md:hidden'
+    >
+      <ul className='grid h-[var(--tabbar-h)] grid-cols-5'>
+        {link(tabs[0])}
+        {link(tabs[1])}
+        <li className='h-full'>{categories}</li>
+        {link(tabs[2])}
+        {link(tabs[3])}
+      </ul>
+    </nav>
+  );
+};
+
+export default MobileTabBarNav;

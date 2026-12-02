@@ -14,6 +14,7 @@ import AddToBag from '@/features/bag/components/add-to-bag';
 import { getMyBag } from '@/features/bag/queries';
 import ReviewList from '@/features/reviews/components/review-list';
 import Breadcrumbs from '@/components/shared/breadcrumbs';
+import MobileActionBar from '@/components/mobile/mobile-action-bar';
 import { Product } from '@/features/products/types';
 import { getSession } from '@/lib/auth/guards';
 import { PAYMENT_METHODS, paymentMethodLabel } from '@/features/checkout/payment-methods';
@@ -46,6 +47,14 @@ const ProductDetailsPage = async (props: {
     .slice(0, 4);
 
   const inStock = product.stock > 0;
+  const bagItem = {
+    productId: product.id,
+    name: product.name,
+    slug: product.slug,
+    price: product.price,
+    qty: 1,
+    image: product.images![0],
+  };
   const pageUrl = encodeURIComponent(`${siteConfig.url}/product/${product.slug}`);
   const shareLinks = [
     {
@@ -75,7 +84,7 @@ const ProductDetailsPage = async (props: {
         ]}
       />
 
-      <div className='wrapper flex flex-col gap-16 !pb-20 !pt-8 md:gap-20'>
+      <div className='wrapper flex flex-col gap-16 !pb-20 !pt-8 max-md:!pb-28 md:gap-20'>
         <section className='grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,610px)_minmax(0,560px)] lg:justify-between'>
           {/* Gallery */}
           <ProductImages images={product.images} name={product.name} />
@@ -119,18 +128,9 @@ const ProductDetailsPage = async (props: {
 
             <div className='flex flex-col gap-2'>
               {inStock ? (
-                <div className='w-full max-w-[240px]'>
-                  <AddToBag
-                    bag={bag}
-                    item={{
-                      productId: product.id,
-                      name: product.name,
-                      slug: product.slug,
-                      price: product.price,
-                      qty: 1,
-                      image: product.images![0],
-                    }}
-                  />
+                // Phones use the buy bar at the bottom instead
+                <div className='hidden w-full max-w-[240px] md:block'>
+                  <AddToBag bag={bag} item={bagItem} />
                 </div>
               ) : (
                 <span className='w-fit rounded-full bg-brand-red px-4 py-1.5 text-sm font-semibold text-white'>
@@ -216,7 +216,7 @@ const ProductDetailsPage = async (props: {
         {relatedProducts.length > 0 && (
           <section className='flex flex-col gap-10 md:gap-[50px]'>
             <h2 className='section-title text-center'>Related products</h2>
-            <div className='grid grid-cols-1 gap-x-4 gap-y-10 sm:grid-cols-2 lg:grid-cols-4'>
+            <div className='grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 sm:gap-y-10 lg:grid-cols-4'>
               {relatedProducts.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
@@ -224,6 +224,27 @@ const ProductDetailsPage = async (props: {
           </section>
         )}
       </div>
+
+      {/* Phones: price and Add to bag always in reach */}
+      <MobileActionBar className='flex items-center justify-between gap-4'>
+        <div className='flex min-w-0 flex-col'>
+          <span className='truncate text-xs text-brand-gray'>
+            {product.name}
+          </span>
+          <span className='font-price text-lg font-semibold text-brand-ink'>
+            {formatCurrency(product.price)}
+          </span>
+        </div>
+        {inStock ? (
+          <div className='shrink-0'>
+            <AddToBag bag={bag} item={bagItem} size='lg' />
+          </div>
+        ) : (
+          <span className='shrink-0 rounded-full bg-brand-red px-4 py-1.5 text-sm font-semibold text-white'>
+            Out of stock
+          </span>
+        )}
+      </MobileActionBar>
     </>
   );
 };

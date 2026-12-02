@@ -66,8 +66,9 @@ export const ADDRESS_FIELDS: {
   },
 ];
 
+// 16px text below md: iOS zooms into any field with smaller text
 export const checkoutInputClass =
-  'h-[38px] w-full rounded-[10px] border border-brand-line bg-white px-3 text-sm text-brand-ink placeholder:text-brand-gray focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue';
+  'h-11 w-full rounded-[10px] border border-brand-line bg-white px-3 text-base text-brand-ink md:h-[38px] md:text-sm placeholder:text-brand-gray focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue';
 
 const ShippingAddressForm = ({ address }: { address: ShippingAddress }) => {
   const router = useRouter();
@@ -135,7 +136,7 @@ const ShippingAddressForm = ({ address }: { address: ShippingAddress }) => {
           <button
             type='submit'
             disabled={isPending}
-            className='flex h-[38px] items-center justify-center gap-2 rounded-lg bg-brand-blue font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70'
+            className='flex h-12 items-center justify-center gap-2 rounded-lg bg-brand-blue md:h-[38px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70'
           >
             {isPending && <Loader className='size-4 animate-spin' />}
             Continue to payment

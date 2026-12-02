@@ -23,7 +23,7 @@ const PlaceOrderForm = () => {
     return (
       <button
         disabled={pending}
-        className='flex h-[38px] w-full items-center justify-center gap-2 rounded-lg bg-brand-blue font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70'
+        className='flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-blue md:h-[38px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70'
       >
         {pending && <Loader className='size-4 animate-spin' />}
         Place order

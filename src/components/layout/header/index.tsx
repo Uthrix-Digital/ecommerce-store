@@ -9,8 +9,11 @@ import CategoryDrawer from '@/components/layout/header/category-drawer';
 
 const Header = () => {
   return (
-    <header className='w-full bg-background'>
+    <>
       <Toolbar />
+      {/* On phones the bar under the toolbar sticks to the top like an app
+          bar (pt-safe clears the status bar in the installed app) */}
+      <header className='sticky top-0 z-40 w-full bg-background pt-safe shadow-[0_1px_0_hsl(var(--border))] md:static md:pt-0 md:shadow-none'>
       <div className='wrapper flex-between gap-6 !py-2 lg:!py-3'>
         <Link href='/' className='shrink-0'>
           <Image
@@ -19,7 +22,7 @@ const Header = () => {
             width={830}
             height={850}
             priority
-            className='h-[60px] w-auto md:h-[76px]'
+            className='h-11 w-auto md:h-[76px]'
           />
         </Link>
         <div className='hidden items-center gap-6 xl:flex'>
@@ -40,7 +43,8 @@ const Header = () => {
         </div>
         <Menu />
       </div>
-    </header>
+      </header>
+    </>
   );
 };
 
