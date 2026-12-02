@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   experimental: {
     // Product image uploads (features/products/actions.ts) allow 4 MB files
     serverActions: { bodySizeLimit: '5mb' },
+    // Offline detection for useOffline() (features/pwa/use-offline.ts).
+    // A navigation or server action that fails for lack of network waits
+    // and retries once the connection is back.
+    useOffline: true,
   },
   images: {
     remotePatterns: [

@@ -119,7 +119,15 @@ are. Declining the browser prompt counts as a dismissal.
 - **When:** not on the first page view. Show it after the second visit or after the first add-to-bag, and never during checkout. Remember dismissal for 30 days in `localStorage`.
 - The Next.js docs advise against a custom install button because it does not work on iOS. That is why the iOS path is instructions only, and the browser's own prompt still works.
 
-## Phase 4: Offline and connectivity
+## Phase 4: Offline and connectivity (done)
+
+As built: `experimental.useOffline` is on. `features/pwa/use-offline.ts`
+(`useIsOffline`) wraps `useOffline` from `next/offline`. `OfflineBanner` in the
+root layout shows a top notice on every page and screen size. Place order is
+disabled while offline and now uses `useTransition`; the old `useFormStatus`
+never reported pending under `onSubmit`, so the button could be tapped twice.
+It also shows a toast on failure. Verified: going offline shows the banner,
+a tap on a tab while offline is held, and it completes once back online.
 
 - `/offline` fallback from phase 1.
 - An offline banner via Next 16's experimental `useOffline` hook

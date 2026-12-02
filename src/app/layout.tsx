@@ -10,6 +10,7 @@ import { siteConfig } from '@/config/site';
 import { BRAND_THEME_COLOR } from '@/config/pwa';
 import { Toaster } from '@/components/ui/toaster';
 import RegisterServiceWorker from '@/components/pwa/register-sw';
+import OfflineBanner from '@/features/pwa/components/offline-banner';
 
 const comfortaa = Comfortaa({
   subsets: ['latin'],
@@ -72,6 +73,7 @@ export default function RootLayout({
         {children}
         <Toaster />
         <RegisterServiceWorker />
+        <OfflineBanner />
       </body>
     </html>
   );
