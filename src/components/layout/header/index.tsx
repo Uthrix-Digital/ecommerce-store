@@ -11,15 +11,15 @@ const Header = () => {
   return (
     <header className='w-full bg-background'>
       <Toolbar />
-      <div className='wrapper flex-between gap-6 !py-6 lg:!py-10'>
+      <div className='wrapper flex-between gap-6 !py-2 lg:!py-3'>
         <Link href='/' className='shrink-0'>
           <Image
-            src='/images/brand/logo.png'
+            src='/images/brand/logo.svg'
             alt={`${siteConfig.name} logo`}
-            width={144}
-            height={53}
+            width={830}
+            height={850}
             priority
-            className='h-[42px] w-auto md:h-[53px]'
+            className='h-[60px] w-auto md:h-[76px]'
           />
         </Link>
         <div className='hidden items-center gap-6 xl:flex'>

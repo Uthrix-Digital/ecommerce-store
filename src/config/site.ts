@@ -21,16 +21,16 @@ function resolveSiteUrl() {
 // footer, contact/legal pages, emails). Name, description and URL can be
 // overridden per environment with the NEXT_PUBLIC_* env vars.
 export const siteConfig = {
-  name: process.env.NEXT_PUBLIC_APP_NAME || 'Prostore',
+  name: process.env.NEXT_PUBLIC_APP_NAME || 'kokokids',
   description:
     process.env.NEXT_PUBLIC_APP_DESCRIPTION ||
-    'A modern ecommerce store built with Next.js',
+    'Kids-Freindly Marketplace',
   tagline:
-    'Thoughtfully chosen toys that help little ones play, learn and grow.',
+    'Little things, big joy.',
   url: resolveSiteUrl(),
   // Online-only store: no physical address.
   contact: {
-    email: 'info@example.com',
+    email: 'hello@kokokids.lk',
     phone: '0725480084',
     hours: {
       days: 'Monday to Sunday',

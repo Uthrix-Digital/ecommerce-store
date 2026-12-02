@@ -30,6 +30,7 @@ const AuthCard = ({
               height={100}
               alt={`${siteConfig.name} logo`}
               priority={true}
+              className='h-[60px] w-auto md:h-[76px]'
             />
           </Link>
           <CardTitle className='text-center'>{title}</CardTitle>

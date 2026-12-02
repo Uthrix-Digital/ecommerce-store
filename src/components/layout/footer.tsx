@@ -45,11 +45,12 @@ const Footer = () => {
           <div className='flex flex-col gap-4'>
             <Link href='/'>
               <Image
-                src='/images/brand/logo.png'
+                src='/images/brand/logo.svg'
                 alt={`${siteConfig.name} logo`}
-                width={215}
-                height={79}
-                className='h-[60px] w-auto md:h-[79px]'
+                width={830}
+                height={850}
+                priority
+                className='h-[80px] w-auto md:h-[132px]'
               />
             </Link>
             <p className='max-w-[243px] leading-[1.4] text-brand-ink2'>
