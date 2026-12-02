@@ -31,16 +31,15 @@ export const siteConfig = {
   // Online-only store: no physical address.
   contact: {
     email: 'info@example.com',
-    phone: '123-456-7868',
+    phone: '0725480084',
     hours: {
-      days: 'Monday to Friday',
-      time: '10am - 6pm (New York time)',
+      days: 'Monday to Sunday',
+      time: '10am - 6pm',
     },
   },
   socials: {
-    instagram: 'https://instagram.com',
-    twitter: 'https://twitter.com',
-    facebook: 'https://facebook.com',
+    instagram: 'https://www.instagram.com/tinyfelts.lk?jplx=MXZpcmVudW40YTVncw%3D%3D&utm_source=qr',
+    facebook: 'https://www.facebook.com/share/1A5UKnDeA8/?mibextid=wwXIfr',
     pinterest: 'https://pinterest.com',
   },
 } as const;

@@ -17,11 +17,6 @@ const socials = [
     href: siteConfig.socials.instagram,
   },
   {
-    name: 'Twitter',
-    icon: '/images/icons/twitter.svg',
-    href: siteConfig.socials.twitter,
-  },
-  {
     name: 'Facebook',
     icon: '/images/icons/facebook.svg',
     href: siteConfig.socials.facebook,
@@ -97,10 +92,8 @@ const Footer = () => {
             Customer service
           </h3>
           <ul className='flex flex-col gap-4 leading-[1.4]'>
-            <li>{siteConfig.contact.hours.days}</li>
-            <li>{siteConfig.contact.hours.time}</li>
             <li>
-              Call us:{' '}
+              Call us or Whatsapp:{' '}
               <a href={phoneHref} className='text-brand-blue'>
                 {siteConfig.contact.phone}
               </a>
