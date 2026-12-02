@@ -3,6 +3,7 @@ import Link from 'next/link';
 import {
   KeyRoundIcon,
   LayoutDashboardIcon,
+  LogOutIcon,
   MapPinIcon,
   PackageIcon,
   Trash2Icon,
@@ -10,6 +11,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { signOutUser } from '@/features/auth/actions';
 
 export const ACCOUNT_TABS = [
   'orders',
@@ -125,6 +127,19 @@ const AccountSidebar = ({
               </Link>
             </li>
           )}
+          {/* The header account menu is desktop-only, so phones sign out
+              here (or from the ☰ menu) */}
+          <li className='min-w-0 lg:mt-1 lg:border-t lg:border-brand-line lg:pt-1'>
+            <form action={signOutUser} className='h-full'>
+              <button
+                type='submit'
+                className='flex h-full w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold leading-tight text-brand-ink2 transition-colors hover:bg-brand-blue/10 hover:text-brand-blue sm:text-sm lg:gap-3 lg:px-4 lg:py-3'
+              >
+                <LogOutIcon className='size-4 shrink-0' aria-hidden='true' />
+                Sign out
+              </button>
+            </form>
+          </li>
         </ul>
       </nav>
     </aside>

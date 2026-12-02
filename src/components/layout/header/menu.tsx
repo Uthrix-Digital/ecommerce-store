@@ -9,6 +9,8 @@ import MobileSearch from '@/components/mobile/mobile-search';
 import { SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import UserButton from '@/features/auth/components/user-button';
 import { getSession } from '@/lib/auth/guards';
+import { signOutUser } from '@/features/auth/actions';
+import { LogOutIcon } from 'lucide-react';
 
 const Menu = async () => {
   const session = await getSession();
@@ -43,7 +45,22 @@ const Menu = async () => {
             }
           />
         </Suspense>
-        {!session && (
+        {session ? (
+          <div className='mt-auto flex flex-col gap-1 border-t border-brand-line pt-4 font-bold'>
+            <Link href='/user/profile' className='py-2.5'>
+              My account
+            </Link>
+            <form action={signOutUser}>
+              <button
+                type='submit'
+                className='flex items-center gap-2 py-2.5 text-destructive'
+              >
+                <LogOutIcon className='size-4' />
+                Sign out
+              </button>
+            </form>
+          </div>
+        ) : (
           <div className='mt-auto flex gap-4 font-bold'>
             <Link href='/sign-in'>Login</Link>
             <Link href='/sign-up'>Register</Link>
