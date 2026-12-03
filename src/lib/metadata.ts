@@ -25,3 +25,22 @@ export function toMetaDescription(text: string, max = 160) {
   const cut = clean.slice(0, max - 1);
   return `${cut.slice(0, cut.lastIndexOf(' ')) || cut}…`;
 }
+
+// Listing pages beyond the first: kept out of results but still followed, so
+// crawlers reach the products they link to.
+export const noIndexFollow = {
+  index: false,
+  follow: true,
+} satisfies Metadata['robots'];
+
+// Only the production deployment may be indexed: preview (dev.) and local
+// copies of the store would compete with it in search results. robots.txt
+// and the root layout's robots meta both follow this.
+export const isIndexableDeploy =
+  (process.env.VERCEL_ENV ?? process.env.NEXT_PUBLIC_VERCEL_ENV) ===
+  'production';
+
+// Absolute URL on this site, for sitemaps, JSON-LD and llms.txt
+export function absoluteUrl(path: string) {
+  return new URL(path, siteConfig.url).toString();
+}

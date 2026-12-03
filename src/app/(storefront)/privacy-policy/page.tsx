@@ -9,6 +9,7 @@ import CookieSettingsButton from '@/features/analytics/components/cookie-setting
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description: `How ${siteConfig.name} collects, uses and protects your personal information.`,
+  alternates: { canonical: '/privacy-policy' },
 };
 
 // Keep this in sync with what the app actually stores and the services it

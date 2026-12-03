@@ -9,12 +9,17 @@ import {
 import '@/assets/styles/globals.css';
 import { siteConfig } from '@/config/site';
 import { BRAND_THEME_COLOR } from '@/config/pwa';
-import { baseOpenGraph } from '@/lib/metadata';
+import { baseOpenGraph, isIndexableDeploy, noIndex } from '@/lib/metadata';
 import { Toaster } from '@/components/ui/toaster';
 import RegisterServiceWorker from '@/components/pwa/register-sw';
 import OfflineBanner from '@/features/pwa/components/offline-banner';
 import PageViews from '@/features/analytics/components/page-views';
 import ConsentBanner from '@/features/analytics/components/consent-banner';
+import JsonLd from '@/components/shared/json-ld';
+import {
+  organizationJsonLd,
+  websiteJsonLd,
+} from '@/lib/structured-data';
 
 const comfortaa = Comfortaa({
   subsets: ['latin'],
@@ -53,6 +58,15 @@ export const metadata: Metadata = {
   // would inherit it and share as the home page.
   openGraph: baseOpenGraph,
   twitter: { card: 'summary_large_image' },
+  // Previews and local runs stay out of search results (robots.txt too)
+  ...(!isIndexableDeploy && { robots: noIndex }),
+  // Search Console / Bing Webmaster Tools ownership checks (HTML tag method)
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.BING_SITE_VERIFICATION
+      ? { 'msvalidate.01': process.env.BING_SITE_VERIFICATION }
+      : undefined,
+  },
   // Home-screen app on iOS (the manifest covers Android and desktop)
   appleWebApp: {
     capable: true,
@@ -78,6 +92,9 @@ export default function RootLayout({
       <body
         className={`${comfortaa.variable} ${comicNeue.variable} ${baloo.variable} ${poppins.variable} font-sans antialiased`}
       >
+        {/* Who the store is and how to search it (search engines, AI) */}
+        <JsonLd data={organizationJsonLd()} />
+        <JsonLd data={websiteJsonLd()} />
         {children}
         <Toaster />
         <RegisterServiceWorker />

@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { Metadata } from 'next';
 import { Minus, Plus } from 'lucide-react';
 import Breadcrumbs from '@/components/shared/breadcrumbs';
+import JsonLd from '@/components/shared/json-ld';
+import { faqJsonLd } from '@/lib/structured-data';
 import { emailHref, siteConfig } from '@/config/site';
 import {
   FREE_SHIPPING_THRESHOLD,
@@ -14,15 +16,22 @@ export const metadata: Metadata = {
   title: "FAQ's",
   description:
     'Answers to common questions about orders, delivery and payment.',
+  alternates: { canonical: '/faq' },
 };
 
 const linkClass = 'font-semibold text-brand-blue hover:underline';
 
 // Answers describe how the store currently works (see features/bag/pricing.ts,
 // config PAYMENT_METHODS and the orders flow). Update them if that changes.
-const FAQS: { q: string; a: React.ReactNode }[] = [
+// `text` is the same answer in plain words for search engines and AI
+// assistants (FAQPage structured data): keep the two saying the same thing.
+const free = formatCurrency(FREE_SHIPPING_THRESHOLD, { cents: false });
+const fee = formatCurrency(SHIPPING_FEE, { cents: false });
+
+const FAQS: { q: string; a: React.ReactNode; text: string }[] = [
   {
     q: 'How will my order be delivered to me?',
+    text: `We are an online-only store and ship every order to the delivery address you enter at checkout. Shipping is free on orders over ${free}; smaller orders have a flat ${fee} shipping fee. You will see the exact shipping cost in your bag before you pay.`,
     a: (
       <>
         We are an online-only store and ship every order to the delivery address
@@ -36,6 +45,7 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: 'What do I need to know?',
+    text: `You need an account to check out, so register or log in first (anything already in your bag is kept). We accept cash on delivery only: you pay in cash when your order arrives. A ${TAX_RATE * 100}% tax is added to your items at checkout and shown separately in your order summary.`,
     a: (
       <>
         You need an account to check out, so{' '}
@@ -55,6 +65,7 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: 'How will I know if order is placed successfully?',
+    text: 'After you click Place order you are taken to your order page, which shows your order number, items, delivery address and payment status. Once your payment is confirmed, we also send a receipt to the email address on your account.',
     a: (
       <>
         After you click <strong>Place order</strong> you are taken to your order
@@ -66,6 +77,7 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: 'How do I check the status of my order?',
+    text: 'Log in and open My orders. Each order shows whether it has been paid and whether it has been delivered, with the date of each.',
     a: (
       <>
         Log in and open{' '}
@@ -79,6 +91,7 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
   },
   {
     q: 'Can I cancel my order?',
+    text: `Orders can't be cancelled from your account yet. Please contact us or email ${siteConfig.contact.email} as soon as possible with your order number and we'll help.`,
     a: (
       <>
         Orders can&apos;t be cancelled from your account yet. Please{' '}
@@ -98,6 +111,7 @@ const FAQS: { q: string; a: React.ReactNode }[] = [
 const FaqPage = () => {
   return (
     <>
+      <JsonLd data={faqJsonLd(FAQS)} />
       <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: "FAQ's" }]} />
       <div className='wrapper flex flex-col gap-10 !pb-24 !pt-10'>
         <h1 className='section-title'>FAQ&apos;s</h1>

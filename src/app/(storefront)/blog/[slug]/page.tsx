@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, CalendarDays } from 'lucide-react';
 import Breadcrumbs from '@/components/shared/breadcrumbs';
+import JsonLd from '@/components/shared/json-ld';
+import { blogPostingJsonLd } from '@/lib/structured-data';
 import BlogSidebar from '@/features/blog/components/blog-sidebar';
 import {
   formatPostDate,
@@ -49,6 +51,7 @@ const BlogPostPage = async (props: { params: Promise<{ slug: string }> }) => {
 
   return (
     <>
+      <JsonLd data={blogPostingJsonLd(post)} />
       <Breadcrumbs
         items={[
           { label: 'Home', href: '/' },

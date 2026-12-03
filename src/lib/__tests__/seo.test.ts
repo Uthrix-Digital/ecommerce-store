@@ -1,0 +1,203 @@
+// query-string (via the lib/utils barrel) is ESM-only and unused here
+jest.mock('query-string', () => ({}));
+
+import { siteConfig } from '@/config/site';
+import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from '@/features/bag/pricing';
+import { buildLlmsFullTxt, buildLlmsTxt, LlmsProduct } from '@/lib/llms';
+import { absoluteUrl } from '@/lib/metadata';
+import { buildSitemap, categoryPath } from '@/lib/sitemap';
+import {
+  breadcrumbJsonLd,
+  faqJsonLd,
+  organizationJsonLd,
+  productJsonLd,
+} from '@/lib/structured-data';
+
+const base = siteConfig.url;
+
+describe('buildSitemap', () => {
+  const sitemap = buildSitemap({
+    products: [
+      {
+        slug: 'teddy',
+        category: 'Soft Toys',
+        images: ['/api/files/products/a.jpg'],
+        updatedAt: new Date('2026-11-01T00:00:00Z'),
+      },
+      {
+        slug: 'puppets',
+        category: 'Soft Toys',
+        images: [],
+        updatedAt: new Date('2026-11-20T00:00:00Z'),
+      },
+    ],
+    posts: [{ slug: 'play', date: '2026-10-05' }],
+  });
+  const byUrl = new Map(sitemap.map((entry) => [entry.url, entry]));
+
+  it('lists home, shop, categories, products, posts and fixed pages', () => {
+    expect([...byUrl.keys()]).toEqual(
+      expect.arrayContaining([
+        `${base}/`,
+        `${base}/search`,
+        `${base}/search?category=Soft%20Toys`,
+        `${base}/product/teddy`,
+        `${base}/product/puppets`,
+        `${base}/blog/play`,
+        `${base}/faq`,
+      ])
+    );
+  });
+
+  it('dates home and a category by their newest product', () => {
+    const newest = new Date('2026-11-20T00:00:00Z');
+    expect(byUrl.get(`${base}/`)?.lastModified).toEqual(newest);
+    expect(
+      byUrl.get(absoluteUrl(categoryPath('Soft Toys')))?.lastModified
+    ).toEqual(newest);
+  });
+
+  it('gives product images as absolute URLs', () => {
+    expect(byUrl.get(`${base}/product/teddy`)?.images).toEqual([
+      `${base}/api/files/products/a.jpg`,
+    ]);
+  });
+
+  it('never lists private pages', () => {
+    for (const url of byUrl.keys()) {
+      expect(url).not.toMatch(/\/(admin|bag|user|order|sign-in|api\/auth)/);
+    }
+  });
+});
+
+const product = {
+  id: 'p1',
+  name: 'Felt Teddy',
+  slug: 'felt-teddy',
+  description: 'A soft handmade teddy.',
+  category: 'Soft Toys',
+  brand: 'kokokids',
+  images: ['/api/files/products/a.jpg'],
+  price: '1500.00',
+  stock: 3,
+  rating: '4.50',
+  numReviews: 2,
+};
+
+// The parts of the Product JSON-LD these tests read
+type ProductLd = {
+  '@type': string;
+  image: string[];
+  offers: {
+    availability: string;
+    shippingDetails: { shippingRate: { value: string } };
+  };
+  aggregateRating?: unknown;
+};
+
+describe('productJsonLd', () => {
+  it('describes the offer in LKR with stock, shipping and returns', () => {
+    const data = productJsonLd(product) as unknown as ProductLd;
+    expect(data['@type']).toBe('Product');
+    expect(data.image).toEqual([`${base}/api/files/products/a.jpg`]);
+    expect(data.offers).toMatchObject({
+      price: '1500.00',
+      priceCurrency: 'LKR',
+      availability: 'https://schema.org/InStock',
+      hasMerchantReturnPolicy: { merchantReturnDays: 7 },
+    });
+    expect(data.offers.shippingDetails.shippingRate.value).toBe(
+      SHIPPING_FEE.toFixed(2)
+    );
+    expect(data.aggregateRating).toMatchObject({
+      ratingValue: '4.5',
+      reviewCount: 2,
+    });
+  });
+
+  it('ships free above the threshold, marks sold-out and skips no-review ratings', () => {
+    const data = productJsonLd({
+      ...product,
+      price: String(FREE_SHIPPING_THRESHOLD + 1),
+      stock: 0,
+      numReviews: 0,
+    }) as unknown as ProductLd;
+    expect(data.offers.shippingDetails.shippingRate.value).toBe('0.00');
+    expect(data.offers.availability).toBe('https://schema.org/OutOfStock');
+    expect(data.aggregateRating).toBeUndefined();
+  });
+});
+
+describe('breadcrumbJsonLd', () => {
+  it('numbers linked steps and ends on the current page', () => {
+    expect(
+      breadcrumbJsonLd([
+        { label: 'Home', href: '/' },
+        { label: 'Not a page' },
+        { label: 'Felt Teddy' },
+      ])
+    ).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${base}/` },
+        { '@type': 'ListItem', position: 2, name: 'Felt Teddy' },
+      ],
+    });
+  });
+
+  it('is null for a single crumb', () => {
+    expect(breadcrumbJsonLd([{ label: 'Home' }])).toBeNull();
+  });
+});
+
+describe('organizationJsonLd and faqJsonLd', () => {
+  it('leaves bare network home pages out of sameAs', () => {
+    const data = organizationJsonLd() as { sameAs?: string[] };
+    expect(data.sameAs ?? []).not.toContain('https://pinterest.com');
+  });
+
+  it('turns FAQs into questions and answers', () => {
+    expect(faqJsonLd([{ q: 'How?', text: 'Like this.' }])).toMatchObject({
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'How?',
+          acceptedAnswer: { '@type': 'Answer', text: 'Like this.' },
+        },
+      ],
+    });
+  });
+});
+
+describe('llms.txt', () => {
+  const products: LlmsProduct[] = [
+    product,
+    { ...product, name: 'Ball [big]', slug: 'ball', stock: 0, numReviews: 0 },
+  ];
+
+  it('starts with the store name, summary and shopping facts', () => {
+    const txt = buildLlmsTxt(products);
+    expect(txt.startsWith(`# ${siteConfig.name}\n\n> `)).toBe(true);
+    expect(txt).toContain('cash on delivery');
+    expect(txt).toContain(`${base}/search?category=Soft%20Toys`);
+    expect(txt).toContain('Soft Toys');
+  });
+
+  it('links each product with price and availability', () => {
+    const txt = buildLlmsTxt(products);
+    expect(txt).toContain(`[Felt Teddy](${base}/product/felt-teddy)`);
+    // Brackets in a name would break the Markdown link
+    expect(txt).toContain(`[Ball big](${base}/product/ball)`);
+    expect(txt).toMatch(/out of stock/);
+    expect(txt).toContain(`${base}/llms-full.txt`);
+  });
+
+  it('gives the full catalogue with descriptions and ratings', () => {
+    const txt = buildLlmsFullTxt(products);
+    expect(txt).toContain('## Catalogue (2 products)');
+    expect(txt).toContain('A soft handmade teddy.');
+    expect(txt).toContain('Rating: 4.5 out of 5 (2 reviews)');
+  });
+});

@@ -1,4 +1,7 @@
 import type { NextConfig } from 'next';
+// Next's own list of bots that get metadata in the first HTML response
+import { HTML_LIMITED_BOT_UA_RE_STRING } from 'next/dist/shared/lib/router/utils/is-bot';
+import { AI_SEARCH_BOTS, AI_TRAINING_BOTS } from './src/config/crawlers';
 
 const nextConfig: NextConfig = {
   // Inlined into the client bundle at build time. The pixel and the cookie
@@ -9,6 +12,16 @@ const nextConfig: NextConfig = {
     NEXT_GA_MEASUREMENT_ID: process.env.NEXT_GA_MEASUREMENT_ID ?? '',
     NEXT_GTM_ID: process.env.NEXT_GTM_ID ?? '',
   },
+  // Next streams each page's <title> and meta tags after the page starts,
+  // except to the bots in this list, which get them up front because they
+  // don't run JavaScript. Next's list has no AI crawlers: add them, or they
+  // read pages without titles and descriptions.
+  htmlLimitedBots: new RegExp(
+    [HTML_LIMITED_BOT_UA_RE_STRING, ...AI_SEARCH_BOTS, ...AI_TRAINING_BOTS].join(
+      '|'
+    ),
+    'i'
+  ),
   experimental: {
     // Product image uploads (features/products/actions.ts) allow 4 MB files
     serverActions: { bodySizeLimit: '5mb' },

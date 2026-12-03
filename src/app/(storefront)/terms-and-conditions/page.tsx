@@ -14,6 +14,7 @@ import { formatCurrency } from '@/lib/utils';
 export const metadata: Metadata = {
   title: 'Terms & Conditions',
   description: `The terms that apply when you shop with ${siteConfig.name}.`,
+  alternates: { canonical: '/terms-and-conditions' },
 };
 
 // Prices, shipping, tax and payment methods below mirror

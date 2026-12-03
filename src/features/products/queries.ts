@@ -26,6 +26,29 @@ export const getProductBySlug = cache(async (slug: string) => {
   });
 });
 
+// Every product, lightest fields first: for the sitemap and llms.txt
+export async function getCatalogForCrawlers() {
+  const data = await prisma.product.findMany({
+    select: {
+      id: true,
+      name: true,
+      slug: true,
+      category: true,
+      brand: true,
+      description: true,
+      images: true,
+      price: true,
+      stock: true,
+      rating: true,
+      numReviews: true,
+      updatedAt: true,
+    },
+    orderBy: [{ category: 'asc' }, { name: 'asc' }],
+  });
+
+  return convertToPlainObject(data);
+}
+
 // Get single product by it's ID
 export async function getProductById(productId: string) {
   const data = await prisma.product.findFirst({

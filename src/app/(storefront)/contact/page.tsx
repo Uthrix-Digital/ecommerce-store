@@ -8,6 +8,7 @@ import { emailHref, phoneHref, siteConfig } from '@/config/site';
 export const metadata: Metadata = {
   title: 'Contact',
   description: 'Questions about an order or a toy? Get in touch with us.',
+  alternates: { canonical: '/contact' },
 };
 
 const CARDS = [

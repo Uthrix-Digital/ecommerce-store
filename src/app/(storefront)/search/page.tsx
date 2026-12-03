@@ -14,41 +14,79 @@ import { getAllProducts, getAllCategories } from '@/features/products/queries';
 import { getMyBag } from '@/features/bag/queries';
 import { Product } from '@/features/products/types';
 import { convertToPlainObject, cn, formatCurrency } from '@/lib/utils';
-import { noIndex } from '@/lib/metadata';
+import type { Metadata } from 'next';
+import { siteConfig } from '@/config/site';
+import { noIndex, noIndexFollow } from '@/lib/metadata';
+import { categoryPath } from '@/lib/sitemap';
+import { itemListJsonLd } from '@/lib/structured-data';
+import JsonLd from '@/components/shared/json-ld';
 import TrackEvent from '@/features/analytics/components/track-event';
 
+// Which views of this page may rank:
+// - /search (all products) and /search?category=X (a real category, first
+//   page) are the shop's listing pages: indexable, with that clean URL as
+//   canonical whatever sort or view is chosen.
+// - Page 2+ of those: not indexed, but followed to reach the products.
+// - A text query or price filter: never indexed (endless near-duplicates).
 export async function generateMetadata(props: {
   searchParams: Promise<{
-    q: string;
-    category: string;
-    price: string;
+    q?: string;
+    category?: string;
+    price?: string;
+    page?: string;
   }>;
-}) {
+}): Promise<Metadata> {
   const {
     q = 'all',
     category = 'all',
     price = 'all',
+    page = '1',
   } = await props.searchParams;
 
-  const isQuerySet = q && q !== 'all' && q.trim() !== '';
-  const isCategorySet =
-    category && category !== 'all' && category.trim() !== '';
-  const isPriceSet = price && price !== 'all' && price.trim() !== '';
+  const isQuerySet = q !== 'all' && q.trim() !== '';
+  const isCategorySet = category !== 'all' && category.trim() !== '';
+  const isPriceSet = price !== 'all' && price.trim() !== '';
+  const isFirstPage = Number(page) <= 1;
 
-  if (isQuerySet || isCategorySet || isPriceSet) {
+  if (isQuerySet || isPriceSet) {
     return {
-      title: `
-      Search ${isQuerySet ? q : ''}
-      ${isCategorySet ? `: Category ${category}` : ''}
-      ${isPriceSet ? `: Price ${price}` : ''}`,
-      // A filtered view duplicates the shop page; only /search itself ranks
+      title: [
+        'Search',
+        isQuerySet && `“${q}”`,
+        isCategorySet && `in ${category}`,
+        isPriceSet && `(price ${price})`,
+      ]
+        .filter(Boolean)
+        .join(' '),
       robots: noIndex,
     };
-  } else {
+  }
+
+  if (isCategorySet) {
+    const categories = await getAllCategories();
+    const known = categories.some((c) => c.category === category);
     return {
-      title: 'Search Products',
+      title: category,
+      description: `Shop ${category} at ${siteConfig.name}. ${siteConfig.tagline} Cash on delivery across ${siteConfig.country.name}.`,
+      alternates: { canonical: categoryPath(category) },
+      ...listingRobots(known ? isFirstPage : null),
     };
   }
+
+  return {
+    title: 'Shop all toys',
+    description: `Browse every toy at ${siteConfig.name}. ${siteConfig.tagline} Cash on delivery across ${siteConfig.country.name}.`,
+    alternates: { canonical: '/search' },
+    ...listingRobots(isFirstPage),
+  };
+}
+
+// An indexable page must leave `robots` out entirely: `robots: undefined`
+// would replace the root layout's noindex on preview deploys.
+// null = not a real listing (unknown category).
+function listingRobots(firstPage: boolean | null): Pick<Metadata, 'robots'> {
+  if (firstPage === null) return { robots: noIndex };
+  return firstPage ? {} : { robots: noIndexFollow };
 }
 
 const getBagSafe = async () => {
@@ -209,6 +247,10 @@ const SearchPage = async (props: {
           // Query only, so paging through results doesn't count as a search
           event={{ name: 'search', term: q }}
         />
+      )}
+      {/* The products on an indexable listing page (see generateMetadata) */}
+      {!hasQuery && price === 'all' && Number(page) <= 1 && (
+        <JsonLd data={itemListJsonLd(title, items)} />
       )}
       <Breadcrumbs items={crumbs} />
       <div className='wrapper flex flex-col gap-10 !pb-20 !pt-5 max-md:gap-6 lg:flex-row lg:gap-[60px]'>

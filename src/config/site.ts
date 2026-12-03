@@ -28,6 +28,8 @@ export const siteConfig = {
   tagline:
     'Little things, big joy.',
   url: resolveSiteUrl(),
+  // Where the store delivers (SEO copy, structured data, llms.txt)
+  country: { name: 'Sri Lanka', code: 'LK' },
   // Online-only store: no physical address.
   contact: {
     email: 'hello@kokokids.lk',

@@ -10,6 +10,7 @@ import { BLOG_PAGE_SIZE, getPosts } from '@/features/blog/posts';
 export const metadata: Metadata = {
   title: 'Blog',
   description: 'Play ideas, toy tips and stories from our little explorers.',
+  alternates: { canonical: '/blog' },
 };
 
 const BlogPage = async (props: {

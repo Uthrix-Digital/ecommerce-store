@@ -3,6 +3,8 @@
 import { prisma } from '@/lib/db/prisma';
 import { formatError } from '@/lib/utils';
 import { revalidatePath } from 'next/cache';
+import { after } from 'next/server';
+import { notifyIndexNow } from '@/lib/indexnow';
 import {
   insertProductSchema,
   updateProductSchema,
@@ -30,12 +32,19 @@ export async function uploadProductImage(formData: FormData) {
 }
 
 // Refresh the admin list and the storefront pages that show products, so a
-// change made in admin is live in the store at once
+// change made in admin is live in the store at once. Crawler files (sitemap,
+// llms.txt) refresh too, and IndexNow tells Bing and others after the
+// response is sent, so the admin never waits on it.
 function revalidateProductPages(...slugs: string[]) {
   revalidatePath('/admin/products');
   revalidatePath('/');
   revalidatePath('/search');
-  for (const slug of new Set(slugs)) revalidatePath(`/product/${slug}`);
+  revalidatePath('/sitemap.xml');
+  revalidatePath('/llms.txt');
+  revalidatePath('/llms-full.txt');
+  const productPaths = [...new Set(slugs)].map((slug) => `/product/${slug}`);
+  for (const path of productPaths) revalidatePath(path);
+  after(() => notifyIndexNow(['/', '/search', ...productPaths]));
 }
 
 // Delete a product

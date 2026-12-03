@@ -25,6 +25,8 @@ model Product {
   isFeatured     Boolean         @default(false)
   banner         String?
   createdAt      DateTime        @default(now()) @db.Timestamp(6)
+  // Last edit (sitemap lastmod, IndexNow). Existing rows start at createdAt.
+  updatedAt      DateTime        @default(now()) @updatedAt @db.Timestamp(6)
   OrderItem      OrderItem[]
   Review         Review[]
   stockMovements StockMovement[]

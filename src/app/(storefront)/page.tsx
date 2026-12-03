@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+import { siteConfig } from '@/config/site';
 import {
   getAllCategories,
   getAllProducts,
@@ -17,6 +19,11 @@ import Testimonials from '@/features/home/components/testimonials';
 import PhotoGallery from '@/features/home/components/photo-gallery';
 import FeatureBoxes from '@/features/home/components/feature-boxes';
 import Newsletter from '@/features/home/components/newsletter';
+
+export const metadata: Metadata = {
+  title: { absolute: `${siteConfig.name}: ${siteConfig.tagline}` },
+  alternates: { canonical: '/' },
+};
 
 const Homepage = async () => {
   const [slides, categories, featured, newest, topRated] = await Promise.all([

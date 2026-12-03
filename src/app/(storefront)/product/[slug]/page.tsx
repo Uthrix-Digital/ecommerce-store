@@ -23,6 +23,8 @@ import { siteConfig } from '@/config/site';
 import { currencyConfig } from '@/config/currency';
 import { baseOpenGraph, toMetaDescription } from '@/lib/metadata';
 import TrackEvent from '@/features/analytics/components/track-event';
+import JsonLd from '@/components/shared/json-ld';
+import { productJsonLd } from '@/lib/structured-data';
 import { convertToPlainObject, formatCurrency, formatId } from '@/lib/utils';
 
 export async function generateMetadata(props: {
@@ -121,6 +123,7 @@ const ProductDetailsPage = async (props: {
         content={inStock ? 'in stock' : 'out of stock'}
       />
       <meta property='product:retailer_item_id' content={product.id} />
+      <JsonLd data={productJsonLd(product)} />
       <TrackEvent
         event={{
           name: 'view_item',
