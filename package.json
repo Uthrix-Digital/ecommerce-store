@@ -39,6 +39,7 @@
     "@radix-ui/react-slot": "^1.1.0",
     "@radix-ui/react-toast": "^1.2.2",
     "@react-email/components": "^0.0.31",
+    "@vercel/speed-insights": "^2.1.1",
     "better-auth": "1.7.29",
     "class-variance-authority": "^0.7.0",
     "clsx": "^2.1.1",

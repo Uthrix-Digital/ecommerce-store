@@ -20,6 +20,7 @@ import {
   organizationJsonLd,
   websiteJsonLd,
 } from '@/lib/structured-data';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 
 const comfortaa = Comfortaa({
   subsets: ['latin'],
@@ -95,6 +96,7 @@ export default function RootLayout({
         {/* Who the store is and how to search it (search engines, AI) */}
         <JsonLd data={organizationJsonLd()} />
         <JsonLd data={websiteJsonLd()} />
+        <SpeedInsights />
         {children}
         <Toaster />
         <RegisterServiceWorker />
