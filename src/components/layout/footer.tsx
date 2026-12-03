@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { emailHref, phoneHref, siteConfig } from '@/config/site';
+import { socialIcons, type SocialName } from '@/components/shared/social-icons';
 
 const accountLinks = [
   { title: 'Track my order', href: '/user/profile?tab=orders' },
@@ -11,22 +12,10 @@ const accountLinks = [
 ];
 
 const socials = [
-  {
-    name: 'Instagram',
-    icon: '/images/icons/instagram.svg',
-    href: siteConfig.socials.instagram,
-  },
-  {
-    name: 'Facebook',
-    icon: '/images/icons/facebook.svg',
-    href: siteConfig.socials.facebook,
-  },
-  {
-    name: 'Pinterest',
-    icon: '/images/icons/pinterest.svg',
-    href: siteConfig.socials.pinterest,
-  },
-];
+  { name: 'Instagram', href: siteConfig.socials.instagram },
+  { name: 'Facebook', href: siteConfig.socials.facebook },
+  { name: 'Pinterest', href: siteConfig.socials.pinterest },
+] satisfies { name: SocialName; href: string }[];
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -58,18 +47,21 @@ const Footer = () => {
             </p>
           </div>
           <div className='flex gap-4'>
-            {socials.map((s) => (
-              <a
-                key={s.name}
-                href={s.href}
-                target='_blank'
-                rel='noopener noreferrer'
-                aria-label={s.name}
-                className='transition-transform hover:scale-110'
-              >
-                <Image src={s.icon} alt='' width={35} height={35} />
-              </a>
-            ))}
+            {socials.map((s) => {
+              const Icon = socialIcons[s.name];
+              return (
+                <a
+                  key={s.name}
+                  href={s.href}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  aria-label={s.name}
+                  className='flex-center size-10 rounded-full bg-brand-blue text-white transition hover:scale-110 hover:bg-brand-blue/90'
+                >
+                  <Icon className='size-5' aria-hidden='true' />
+                </a>
+              );
+            })}
           </div>
         </div>
 

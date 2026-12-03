@@ -53,6 +53,7 @@
     "react-dom": "^19.3.1",
     "react-email": "^3.0.4",
     "react-hook-form": "^7.53.2",
+    "react-icons": "^5.7.0",
     "recharts": "^2.14.1",
     "resend": "^4.0.1",
     "server-only": "^0.0.1",

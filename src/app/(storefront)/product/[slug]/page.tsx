@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Banknote } from 'lucide-react';
@@ -24,6 +23,7 @@ import { currencyConfig } from '@/config/currency';
 import { baseOpenGraph, toMetaDescription } from '@/lib/metadata';
 import TrackEvent from '@/features/analytics/components/track-event';
 import JsonLd from '@/components/shared/json-ld';
+import { socialIcons, type SocialName } from '@/components/shared/social-icons';
 import { productJsonLd } from '@/lib/structured-data';
 import { convertToPlainObject, formatCurrency, formatId } from '@/lib/utils';
 
@@ -92,20 +92,17 @@ const ProductDetailsPage = async (props: {
   const pageUrl = encodeURIComponent(
     `${siteConfig.url}/product/${product.slug}`
   );
-  const shareLinks = [
+  const shareLinks: { name: SocialName; href: string }[] = [
     {
       name: 'Twitter',
-      icon: '/images/icons/twitter.svg',
       href: `https://twitter.com/intent/tweet?url=${pageUrl}&text=${encodeURIComponent(product.name)}`,
     },
     {
       name: 'Facebook',
-      icon: '/images/icons/facebook.svg',
       href: `https://www.facebook.com/sharer/sharer.php?u=${pageUrl}`,
     },
     {
       name: 'Pinterest',
-      icon: '/images/icons/pinterest.svg',
       href: `https://pinterest.com/pin/create/button/?url=${pageUrl}&description=${encodeURIComponent(product.name)}`,
     },
   ];
@@ -175,18 +172,21 @@ const ProductDetailsPage = async (props: {
 
             <div className='flex items-center gap-3'>
               <span className='font-semibold text-brand-ink'>Share this:</span>
-              {shareLinks.map((s) => (
-                <a
-                  key={s.name}
-                  href={s.href}
-                  target='_blank'
-                  rel='noopener noreferrer'
-                  aria-label={`Share on ${s.name}`}
-                  className='opacity-70 grayscale transition hover:opacity-100 hover:grayscale-0'
-                >
-                  <Image src={s.icon} alt='' width={26} height={26} />
-                </a>
-              ))}
+              {shareLinks.map((s) => {
+                const Icon = socialIcons[s.name];
+                return (
+                  <a
+                    key={s.name}
+                    href={s.href}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    aria-label={`Share on ${s.name}`}
+                    className='flex-center size-8 rounded-full bg-brand-blue/10 text-brand-blue transition hover:bg-brand-blue hover:text-white'
+                  >
+                    <Icon className='size-4' aria-hidden='true' />
+                  </a>
+                );
+              })}
             </div>
 
             <div className='flex flex-col gap-2'>
