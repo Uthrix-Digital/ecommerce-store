@@ -126,6 +126,7 @@ These must also have **different values** in Production and Preview:
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (optional; Google sign-in is hidden without them). Use a separate OAuth client per environment. Authorized redirect URI: `<origin>/api/auth/callback/google`. Per-branch preview URLs change on every deploy, so Google sign-in works on the `dev.` domain and production only.
 - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`: Neon Object Storage (see below). Credentials are scoped to one Neon branch, so Production needs the `production` values and Preview/Development the `development` ones.
 - `NEXT_FB_PIXEL_ID` (optional): the Meta Pixel ID (Events Manager → Data sources). Without it the pixel and the cookie banner are off. Set it for Production; set it for Preview only to test with Meta's Test Events tool. It is inlined at build time, so redeploy after changing it.
+- `NEXT_GA_MEASUREMENT_ID` (optional): the Google Analytics 4 Measurement ID (`G-…`, Admin → Data streams → web stream). Without it GA is off; with it or the pixel set, the cookie banner shows. Same as the pixel: set it for Production, inlined at build time (redeploy after changing it), and listed in `env` in `next.config.ts`. Keep the data stream's Enhanced measurement "page changes based on browser history events" on: GA counts App Router page views that way.
 
 ### Object storage (product images)
 

@@ -122,14 +122,18 @@ const ProductDetailsPage = async (props: {
       />
       <meta property='product:retailer_item_id' content={product.id} />
       <TrackEvent
-        event='ViewContent'
-        params={{
-          content_ids: [product.id],
-          content_name: product.name,
-          content_category: product.category,
-          content_type: 'product',
+        event={{
+          name: 'view_item',
           value: Number(product.price),
-          currency: currencyConfig.code,
+          items: [
+            {
+              id: product.id,
+              name: product.name,
+              category: product.category,
+              price: Number(product.price),
+              quantity: 1,
+            },
+          ],
         }}
       />
       <Breadcrumbs

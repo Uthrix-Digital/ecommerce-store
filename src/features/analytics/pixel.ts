@@ -2,7 +2,8 @@
 //
 // The Facebook (Meta) Pixel. Nothing loads, and no call does anything, until
 // the visitor accepts cookies (features/analytics/consent.ts) and
-// NEXT_FB_PIXEL_ID is set. Never pass personal data (name, email,
+// NEXT_FB_PIXEL_ID is set. Callers use track() (track.ts), which sends to
+// every tracker. Never pass personal data (name, email,
 // phone, address) in params: only product ids, amounts and the search text.
 import { FB_PIXEL_ID, isPixelEnabled } from '@/config/analytics';
 import { currencyConfig } from '@/config/currency';

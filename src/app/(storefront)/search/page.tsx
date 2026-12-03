@@ -206,9 +206,8 @@ const SearchPage = async (props: {
     <>
       {hasQuery && (
         <TrackEvent
-          event='Search'
           // Query only, so paging through results doesn't count as a search
-          params={{ search_string: q }}
+          event={{ name: 'search', term: q }}
         />
       )}
       <Breadcrumbs items={crumbs} />

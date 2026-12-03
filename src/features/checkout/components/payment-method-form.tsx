@@ -21,7 +21,7 @@ import {
 import { Banknote, Loader } from 'lucide-react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { updateUserPaymentMethod } from '@/features/users/actions';
-import { trackPixel } from '@/features/analytics/pixel';
+import { track } from '@/features/analytics/track';
 import CheckoutCard from '@/features/checkout/components/checkout-card';
 import { cn } from '@/lib/utils';
 
@@ -74,7 +74,7 @@ const PaymentMethodForm = ({
         return;
       }
 
-      trackPixel('AddPaymentInfo');
+      track({ name: 'add_payment_info', paymentType: values.type });
       router.push('/place-order');
     });
   };

@@ -12,7 +12,7 @@ import {
   DrawerTitle,
 } from '@/components/ui/drawer';
 import { siteConfig } from '@/config/site';
-import { isPixelEnabled } from '@/config/analytics';
+import { isTrackingEnabled } from '@/config/analytics';
 import { useConsent } from '@/features/analytics/consent';
 import {
   INSTALL_STORAGE_KEYS,
@@ -123,7 +123,7 @@ const InstallPrompt = () => {
 
   // The cookie banner sits in the same spot: one card at a time
   const consent = useConsent();
-  const consentPending = isPixelEnabled && !consent;
+  const consentPending = isTrackingEnabled && !consent;
 
   const visible =
     eligible &&

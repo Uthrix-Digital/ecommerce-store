@@ -1,15 +1,15 @@
 'use client';
 
 import { useConsent, writeConsent } from '@/features/analytics/consent';
-import { setPixelConsent } from '@/features/analytics/pixel';
+import { setTrackingConsent } from '@/features/analytics/track';
 
 // On the privacy policy: forget the cookie choice so the banner asks again.
-// A pixel already loaded on this page stops sending until the new answer.
+// Trackers already loaded on this page stop sending until the new answer.
 const CookieSettingsButton = () => {
   const consent = useConsent();
 
   const reset = () => {
-    setPixelConsent(false);
+    setTrackingConsent(false);
     writeConsent(null);
   };
 
@@ -18,9 +18,9 @@ const CookieSettingsButton = () => {
       Your current choice:{' '}
       <strong>
         {consent === 'granted'
-          ? 'advertising cookies allowed'
+          ? 'optional cookies allowed'
           : consent === 'denied'
-            ? 'advertising cookies declined'
+            ? 'optional cookies declined'
             : 'not chosen yet'}
       </strong>
       .{' '}

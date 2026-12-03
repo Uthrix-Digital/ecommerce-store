@@ -13,7 +13,7 @@ import { baseOpenGraph } from '@/lib/metadata';
 import { Toaster } from '@/components/ui/toaster';
 import RegisterServiceWorker from '@/components/pwa/register-sw';
 import OfflineBanner from '@/features/pwa/components/offline-banner';
-import FacebookPixel from '@/features/analytics/components/facebook-pixel';
+import PageViews from '@/features/analytics/components/page-views';
 import ConsentBanner from '@/features/analytics/components/consent-banner';
 
 const comfortaa = Comfortaa({
@@ -82,10 +82,10 @@ export default function RootLayout({
         <Toaster />
         <RegisterServiceWorker />
         <OfflineBanner />
-        {/* Facebook Pixel: loads only after the visitor accepts cookies,
-            and never tracks the admin (features/analytics) */}
+        {/* Facebook Pixel + Google Analytics: load only after the visitor
+            accepts cookies, and never track the admin (features/analytics) */}
         <Suspense fallback={null}>
-          <FacebookPixel />
+          <PageViews />
         </Suspense>
         <ConsentBanner />
       </body>

@@ -98,10 +98,11 @@ const SECTIONS: LegalSection[] = [
             delivery address to bring your order to you.
           </li>
           <li>
-            <strong>Meta (Facebook)</strong>, only if you accept advertising
-            cookies: the pages you visit and the products you view, add to your
-            bag or order, with prices. Never your name, email, phone number or
-            address. See <a href='#cookies'>Cookies</a>.
+            <strong>Meta (Facebook)</strong> and{' '}
+            <strong>Google (Google Analytics)</strong>, only if you accept
+            optional cookies: the pages you visit and the products you view, add
+            to your bag or order, with prices. Never your name, email, phone
+            number or address. See <a href='#cookies'>Cookies</a>.
           </li>
         </ul>
         <p>
@@ -146,8 +147,26 @@ const SECTIONS: LegalSection[] = [
           >
             Meta&apos;s privacy policy
           </a>
-          . The pixel does not load until you choose Accept, and you can change
-          your mind at any time:
+          .
+        </p>
+        <p>
+          With your permission only, we also use{' '}
+          <strong>Google Analytics</strong>, an analytics cookie that tells us
+          how visitors use the shop: which pages and products they look at and
+          what they buy. We turn off Google&apos;s advertising features and its
+          link to Google accounts. Google processes this data under{' '}
+          <a
+            href='https://policies.google.com/privacy'
+            target='_blank'
+            rel='noopener noreferrer'
+          >
+            Google&apos;s privacy policy
+          </a>
+          .
+        </p>
+        <p>
+          Neither loads until you choose Accept on the cookie banner, and you
+          can change your mind at any time:
         </p>
         <CookieSettingsButton />
       </>

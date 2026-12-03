@@ -9,7 +9,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { formatCurrency, round2 } from '@/lib/utils';
 import MobileActionBar from '@/components/mobile/mobile-action-bar';
-import { trackPixel } from '@/features/analytics/pixel';
+import { track } from '@/features/analytics/track';
 
 // NOTE: Each button keeps its own transition so loaders show independently
 // for each item in the bag
@@ -149,12 +149,15 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
 
   const itemCount = bag.items.reduce((a, c) => a + c.qty, 0);
   const checkout = () => {
-    trackPixel('InitiateCheckout', {
-      content_ids: bag.items.map((x) => x.productId),
-      content_type: 'product',
-      contents: bag.items.map((x) => ({ id: x.productId, quantity: x.qty })),
-      num_items: itemCount,
+    track({
+      name: 'begin_checkout',
       value: Number(bag.totalPrice),
+      items: bag.items.map((x) => ({
+        id: x.productId,
+        name: x.name,
+        price: Number(x.price),
+        quantity: x.qty,
+      })),
     });
     startTransition(() => router.push('/shipping-address'));
   };

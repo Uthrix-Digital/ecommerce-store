@@ -32,7 +32,7 @@ const OrderDetailsPage = async (props: {
   const { paymentResult, ...orderDetails } = order;
 
   // The order page is where checkout lands, so a just-placed order counts as
-  // a Purchase here, once per order (TrackEvent `once`). Cash on delivery:
+  // a purchase here, once per order (TrackEvent `once`). Cash on delivery:
   // this is the order, not the payment.
   const justPlaced =
     Date.now() - new Date(order.createdAt).getTime() < PURCHASE_WINDOW_MS;
@@ -41,17 +41,19 @@ const OrderDetailsPage = async (props: {
     <>
       {justPlaced && (
         <TrackEvent
-          event='Purchase'
           once={order.id}
-          params={{
-            content_ids: order.orderitems.map((x) => x.productId),
-            content_type: 'product',
-            contents: order.orderitems.map((x) => ({
+          event={{
+            name: 'purchase',
+            transactionId: order.id,
+            value: Number(order.totalPrice),
+            shipping: Number(order.shippingPrice),
+            tax: Number(order.taxPrice),
+            items: order.orderitems.map((x) => ({
               id: x.productId,
+              name: x.name,
+              price: Number(x.price),
               quantity: x.qty,
             })),
-            num_items: order.orderitems.reduce((a, x) => a + x.qty, 0),
-            value: Number(order.totalPrice),
           }}
         />
       )}

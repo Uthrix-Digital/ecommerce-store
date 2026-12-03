@@ -3,26 +3,36 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Cookie } from 'lucide-react';
-import { isPixelEnabled } from '@/config/analytics';
+import {
+  isGaEnabled,
+  isPixelEnabled,
+  isTrackingEnabled,
+} from '@/config/analytics';
 import { useConsent, writeConsent } from '@/features/analytics/consent';
 import { isTrackedPath } from '@/features/analytics/constants';
-import { setPixelConsent } from '@/features/analytics/pixel';
+import { setTrackingConsent } from '@/features/analytics/track';
 
-// Asks once (the answer is kept for a year) before the Facebook Pixel may
-// load. Essential cookies (bag, sign-in) don't need consent and are always
-// set. Shown only when a pixel is configured. "Change cookie choice" on the
-// privacy policy clears the answer to ask again.
+// What the visitor is agreeing to: only the trackers that are configured
+const OPTIONAL_USES = [
+  isGaEnabled && 'Google Analytics to see how the shop is used',
+  isPixelEnabled && 'Facebook’s pixel to see which of our ads bring you here',
+].filter(Boolean) as string[];
+
+// Asks once (the answer is kept for a year) before the Facebook Pixel and
+// Google Analytics may load. Essential cookies (bag, sign-in) don't need
+// consent and are always set. Shown only when a tracker is configured.
+// "Change cookie choice" on the privacy policy clears the answer to ask again.
 const ConsentBanner = () => {
   const pathname = usePathname();
   const consent = useConsent();
 
-  if (!isPixelEnabled || consent !== null || !isTrackedPath(pathname)) {
+  if (!isTrackingEnabled || consent !== null || !isTrackedPath(pathname)) {
     return null;
   }
 
   const answer = (granted: boolean) => {
     writeConsent(granted ? 'granted' : 'denied');
-    setPixelConsent(granted);
+    setTrackingConsent(granted);
   };
 
   return (
@@ -36,8 +46,7 @@ const ConsentBanner = () => {
           <Cookie className='mt-0.5 size-5 shrink-0 text-brand-blue' />
           <p className='text-sm leading-snug text-brand-body'>
             We use essential cookies to keep your bag and sign-in working. With
-            your OK, we also use Facebook&apos;s pixel to see which of our ads
-            bring you here.{' '}
+            your OK, we also use {OPTIONAL_USES.join(', and ')}.{' '}
             <Link
               href='/privacy-policy#cookies'
               className='font-semibold text-brand-blue hover:underline'
