@@ -42,10 +42,12 @@ export async function createOrder() {
       };
     }
 
-    if (!user.address) {
+    // Cash on delivery: the courier needs a phone number to call. Accounts
+    // from before phones were collected add one on the shipping step.
+    if (!user.address || !user.phoneNumber) {
       return {
         success: false,
-        message: 'No shipping address',
+        message: user.address ? 'No phone number' : 'No shipping address',
         redirectTo: '/shipping-address',
       };
     }
@@ -62,7 +64,12 @@ export async function createOrder() {
     // Create order object
     const order = insertOrderSchema.parse({
       userId: user.id,
-      shippingAddress: user.address,
+      // Snapshot of the address and phone as they are now
+      shippingAddress: {
+        ...(user.address as object),
+        phone: user.phoneNumber,
+        phoneVerified: user.phoneNumberVerified,
+      },
       paymentMethod: user.paymentMethod,
       itemsPrice: bag.itemsPrice,
       shippingPrice: bag.shippingPrice,

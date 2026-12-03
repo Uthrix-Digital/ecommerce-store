@@ -35,7 +35,8 @@ const PlaceOrderPage = async () => {
   const user = await getUserById(userId);
 
   if (!bag || bag.items.length === 0) redirect('/bag');
-  if (!user.address) redirect('/shipping-address');
+  // Cash on delivery needs a phone number for the courier
+  if (!user.address || !user.phoneNumber) redirect('/shipping-address');
   // A saved method the store no longer offers (e.g. PayPal) must be re-picked
   if (!user.paymentMethod || !PAYMENT_METHODS.includes(user.paymentMethod)) {
     redirect('/payment-method');
@@ -51,7 +52,9 @@ const PlaceOrderPage = async () => {
             title='Delivery info'
             action={<EditLink href='/shipping-address' />}
           >
-            <AddressBlock address={userAddress} />
+            <AddressBlock
+              address={{ ...userAddress, phone: user.phoneNumber }}
+            />
           </CheckoutCard>
           <CheckoutCard
             title='Payment'

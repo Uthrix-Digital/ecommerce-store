@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { ChevronLeftIcon } from 'lucide-react';
 import { requireAdmin } from '@/lib/auth/guards';
 import { getOrderById } from '@/features/orders/queries';
-import { ShippingAddress } from '@/features/checkout/types';
+import { OrderShippingAddress } from '@/features/checkout/types';
 import AdminOrderDetail from '@/features/orders/components/admin/order-detail';
 
 export const metadata: Metadata = {
@@ -36,7 +36,7 @@ const AdminOrderPage = async (props: { params: Promise<{ id: string }> }) => {
       <AdminOrderDetail
         order={{
           ...orderDetails,
-          shippingAddress: order.shippingAddress as ShippingAddress,
+          shippingAddress: order.shippingAddress as OrderShippingAddress,
         }}
       />
     </div>

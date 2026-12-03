@@ -1,5 +1,8 @@
 import { z } from 'zod';
-import { shippingAddressSchema } from '@/features/checkout/schemas';
+import {
+  checkoutDetailsSchema,
+  shippingAddressSchema,
+} from '@/features/checkout/schemas';
 
 export const shippingAddressDefaultValues: z.input<
   typeof shippingAddressSchema
@@ -10,3 +13,7 @@ export const shippingAddressDefaultValues: z.input<
   postalCode: '',
   country: '',
 };
+
+export const checkoutDetailsDefaultValues: z.input<
+  typeof checkoutDetailsSchema
+> = { ...shippingAddressDefaultValues, phone: '' };

@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { MapPinIcon, Trash2Icon, UserIcon } from 'lucide-react';
 import Breadcrumbs from '@/components/shared/breadcrumbs';
 import { isGoogleEnabled } from '@/lib/auth';
+import { canSendSms } from '@/lib/sms';
 import { getMyAccount } from '@/features/users/queries';
 import { getMyOrderStats, getMyOrders } from '@/features/orders/queries';
 import AccountCard from '@/features/users/components/account/account-card';
@@ -55,12 +56,15 @@ const TabContent = async ({
           id='details'
           icon={UserIcon}
           title='Account details'
-          description='The name shown on your orders and in the header.'
+          description='Your name and the phone number we call to deliver your orders.'
         >
           <ProfileForm
             name={account.name}
             email={account.email}
             emailVerified={account.emailVerified}
+            phoneNumber={account.phoneNumber}
+            phoneNumberVerified={account.phoneNumberVerified}
+            canVerifyPhone={canSendSms}
           />
         </AccountCard>
       );

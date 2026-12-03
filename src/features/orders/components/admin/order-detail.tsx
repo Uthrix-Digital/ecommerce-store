@@ -14,7 +14,9 @@ import { Order } from '@/features/orders/types';
 import { paymentMethodLabel } from '@/features/checkout/payment-methods';
 import OrderActions from '@/features/orders/components/admin/order-actions';
 import OrderStatusBadge from '@/features/orders/components/admin/order-status-badge';
+import VerifiedBadge from '@/features/users/components/verified-badge';
 import { formatCurrency, formatDateTime, formatId, round2 } from '@/lib/utils';
+import { formatPhone, phoneHref } from '@/lib/phone';
 
 // The admin's view of an order: who bought it, what, where it goes, and the
 // cash-on-delivery workflow controls.
@@ -146,6 +148,21 @@ const AdminOrderDetail = ({ order }: { order: Order }) => {
                 <span>
                   {address.city} {address.postalCode}, {address.country}
                 </span>
+                {address.phone ? (
+                  <span className='mt-1 flex flex-wrap items-center gap-2'>
+                    <a
+                      href={phoneHref(address.phone)}
+                      className='font-semibold text-primary hover:underline'
+                    >
+                      {formatPhone(address.phone)}
+                    </a>
+                    <VerifiedBadge verified={!!address.phoneVerified} />
+                  </span>
+                ) : (
+                  <span className='mt-1 text-muted-foreground'>
+                    No phone number on this order
+                  </span>
+                )}
               </address>
             </CardContent>
           </Card>

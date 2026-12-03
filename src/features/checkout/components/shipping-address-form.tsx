@@ -3,11 +3,13 @@
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { useTransition } from 'react';
-import { ShippingAddress } from '@/features/checkout/types';
-import { shippingAddressSchema } from '@/features/checkout/schemas';
+import {
+  CheckoutDetailsInput,
+  ShippingAddress,
+} from '@/features/checkout/types';
+import { checkoutDetailsSchema } from '@/features/checkout/schemas';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, SubmitHandler } from 'react-hook-form';
-import { z } from 'zod';
 import {
   Form,
   FormControl,
@@ -17,12 +19,14 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Loader } from 'lucide-react';
-import { updateUserAddress } from '@/features/users/actions';
-import { shippingAddressDefaultValues } from '@/features/checkout/defaults';
+import { updateCheckoutDetails } from '@/features/users/actions';
+import { checkoutDetailsDefaultValues } from '@/features/checkout/defaults';
+import VerifiedBadge from '@/features/users/components/verified-badge';
+import { formatPhone } from '@/lib/phone';
 import CheckoutCard from '@/features/checkout/components/checkout-card';
 import { cn } from '@/lib/utils';
 
-type FormValues = z.infer<typeof shippingAddressSchema>;
+type FormValues = CheckoutDetailsInput;
 
 // Field layout from the "Delivery info" design (also used on the account page)
 export const ADDRESS_FIELDS: {
@@ -70,20 +74,34 @@ export const ADDRESS_FIELDS: {
 export const checkoutInputClass =
   'h-11 w-full rounded-[10px] border border-brand-line bg-white px-3 text-base text-brand-ink md:h-[38px] md:text-sm placeholder:text-brand-gray focus:border-brand-blue focus:outline-none focus:ring-1 focus:ring-brand-blue';
 
-const ShippingAddressForm = ({ address }: { address: ShippingAddress }) => {
+// The address and phone are prefilled from the account; saving updates it
+const ShippingAddressForm = ({
+  address,
+  phoneNumber,
+  phoneNumberVerified,
+}: {
+  address: ShippingAddress | null;
+  phoneNumber: string | null;
+  phoneNumberVerified: boolean;
+}) => {
   const router = useRouter();
   const { toast } = useToast();
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(shippingAddressSchema),
-    defaultValues: address || shippingAddressDefaultValues,
+    resolver: zodResolver(checkoutDetailsSchema),
+    defaultValues: {
+      ...checkoutDetailsDefaultValues,
+      ...address,
+      phone: phoneNumber ? formatPhone(phoneNumber) : '',
+    },
   });
+  const phoneEdited = !!form.formState.dirtyFields.phone;
 
   const [isPending, startTransition] = useTransition();
 
   const onSubmit: SubmitHandler<FormValues> = async (values) => {
     startTransition(async () => {
-      const res = await updateUserAddress(values);
+      const res = await updateCheckoutDetails(values);
 
       if (!res.success) {
         toast({
@@ -132,6 +150,40 @@ const ShippingAddressForm = ({ address }: { address: ShippingAddress }) => {
                 )}
               />
             ))}
+            <FormField
+              control={form.control}
+              name='phone'
+              render={({ field }) => (
+                <FormItem className='space-y-2 sm:col-span-2'>
+                  <FormLabel className='text-base font-normal text-brand-ink'>
+                    Phone number *
+                  </FormLabel>
+                  <div className='relative'>
+                    <FormControl>
+                      <input
+                        {...field}
+                        type='tel'
+                        inputMode='tel'
+                        placeholder='077 123 4567'
+                        autoComplete='tel'
+                        className={cn(checkoutInputClass, 'pr-28')}
+                      />
+                    </FormControl>
+                    {phoneNumber && !phoneEdited && (
+                      <VerifiedBadge
+                        verified={phoneNumberVerified}
+                        className='absolute right-2 top-1/2 -translate-y-1/2'
+                      />
+                    )}
+                  </div>
+                  <p className='text-xs text-brand-gray'>
+                    Our courier calls this number to deliver and collect the
+                    cash.
+                  </p>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </div>
           <button
             type='submit'

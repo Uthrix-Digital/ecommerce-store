@@ -5,35 +5,51 @@ import { useRouter } from 'next/navigation';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { BadgeCheckIcon, Loader } from 'lucide-react';
+import { Loader } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { updateProfile } from '@/features/users/actions';
-import { updateProfileSchema } from '@/features/users/schemas';
+import { accountDetailsSchema } from '@/features/users/schemas';
 import { checkoutInputClass } from '@/features/checkout/components/shipping-address-form';
 import {
   Field,
   primaryButtonClass,
 } from '@/features/users/components/account/account-card';
+import VerifiedBadge from '@/features/users/components/verified-badge';
+import PhoneVerification from '@/features/users/components/phone-verification';
+import { formatPhone, isSmsCapable } from '@/lib/phone';
 
-type FormValues = z.infer<typeof updateProfileSchema>;
+type FormValues = z.input<typeof accountDetailsSchema>;
 
-// Name is editable; the email is the sign-in identity and stays read-only
+// Name and phone are editable; the email is the sign-in identity and stays
+// read-only. A saved phone that isn't verified yet gets the verify panel,
+// once texts can be sent.
 const ProfileForm = ({
   name,
   email,
   emailVerified,
+  phoneNumber,
+  phoneNumberVerified,
+  canVerifyPhone,
 }: {
   name: string;
   email: string;
   emailVerified: boolean;
+  phoneNumber: string | null;
+  phoneNumberVerified: boolean;
+  /** False until an SMS provider is set up: the number stays unverified */
+  canVerifyPhone: boolean;
 }) => {
   const router = useRouter();
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(updateProfileSchema),
-    defaultValues: { name, email },
+    resolver: zodResolver(accountDetailsSchema),
+    defaultValues: {
+      name,
+      email,
+      phone: phoneNumber ? formatPhone(phoneNumber) : '',
+    },
   });
 
   const onSubmit = (values: FormValues) => {
@@ -46,63 +62,115 @@ const ProfileForm = ({
       });
 
       if (res.success) {
-        form.reset(values);
-        // Re-render the header and sidebar with the new name
+        // zodResolver submits the parsed values: the phone is E.164 or null
+        form.reset({
+          ...values,
+          phone: values.phone ? formatPhone(values.phone) : '',
+        });
+        // Re-render the header, sidebar and phone state
         router.refresh();
       }
     });
   };
 
   const nameError = form.formState.errors.name?.message;
+  const phoneError = form.formState.errors.phone?.message;
+  // The badge describes the saved number, so hide it while it's being edited
+  const phoneEdited = !!form.formState.dirtyFields.phone;
 
   return (
-    <form
-      onSubmit={form.handleSubmit(onSubmit)}
-      className='flex flex-col gap-5'
-    >
-      <div className='grid gap-5 sm:grid-cols-2'>
-        <Field label='Full name' htmlFor='profile-name'>
-          <input
-            id='profile-name'
-            autoComplete='name'
-            aria-invalid={!!nameError}
-            className={checkoutInputClass}
-            {...form.register('name')}
-          />
-          {nameError && <p className='text-sm text-destructive'>{nameError}</p>}
-        </Field>
-        <Field
-          label='Email'
-          htmlFor='profile-email'
-          hint='Your email is how you sign in, so it cannot be changed here.'
-        >
-          <div className='relative'>
+    <div className='flex flex-col gap-5'>
+      <form
+        onSubmit={form.handleSubmit(onSubmit)}
+        className='flex flex-col gap-5'
+      >
+        <div className='grid gap-5 sm:grid-cols-2'>
+          <Field label='Full name' htmlFor='profile-name'>
             <input
-              id='profile-email'
-              value={email}
-              readOnly
-              className={`${checkoutInputClass} cursor-not-allowed bg-[#f7f7f6] pr-24 text-brand-body`}
+              id='profile-name'
+              autoComplete='name'
+              aria-invalid={!!nameError}
+              className={checkoutInputClass}
+              {...form.register('name')}
             />
-            {emailVerified && (
-              <span className='absolute right-2 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-full bg-brand-green/10 px-2 py-0.5 text-[11px] font-bold text-[#1b8a09]'>
-                <BadgeCheckIcon className='size-3.5' aria-hidden='true' />
-                Verified
-              </span>
+            {nameError && (
+              <p className='text-sm text-destructive'>{nameError}</p>
             )}
-          </div>
-        </Field>
-      </div>
-      <div>
-        <button
-          type='submit'
-          disabled={isPending || !form.formState.isDirty}
-          className={primaryButtonClass}
-        >
-          {isPending && <Loader className='size-4 animate-spin' />}
-          Save changes
-        </button>
-      </div>
-    </form>
+          </Field>
+          <Field
+            label='Email'
+            htmlFor='profile-email'
+            hint='Your email is how you sign in, so it cannot be changed here.'
+          >
+            <div className='relative'>
+              <input
+                id='profile-email'
+                value={email}
+                readOnly
+                className={`${checkoutInputClass} cursor-not-allowed bg-[#f7f7f6] pr-24 text-brand-body`}
+              />
+              {emailVerified && (
+                <VerifiedBadge
+                  verified
+                  className='absolute right-2 top-1/2 -translate-y-1/2'
+                />
+              )}
+            </div>
+          </Field>
+          <Field
+            label='Phone number'
+            htmlFor='profile-phone'
+            hint='Our courier calls this number to deliver your cash-on-delivery orders.'
+          >
+            <div className='relative'>
+              <input
+                id='profile-phone'
+                type='tel'
+                inputMode='tel'
+                autoComplete='tel'
+                placeholder='077 123 4567'
+                aria-invalid={!!phoneError}
+                className={`${checkoutInputClass} pr-28`}
+                {...form.register('phone')}
+              />
+              {phoneNumber && !phoneEdited && (
+                <VerifiedBadge
+                  verified={phoneNumberVerified}
+                  className='absolute right-2 top-1/2 -translate-y-1/2'
+                />
+              )}
+            </div>
+            {phoneError && (
+              <p className='text-sm text-destructive'>{phoneError}</p>
+            )}
+          </Field>
+        </div>
+        <div>
+          <button
+            type='submit'
+            disabled={isPending || !form.formState.isDirty}
+            className={primaryButtonClass}
+          >
+            {isPending && <Loader className='size-4 animate-spin' />}
+            Save changes
+          </button>
+        </div>
+      </form>
+
+      {canVerifyPhone &&
+        phoneNumber &&
+        !phoneNumberVerified &&
+        !phoneEdited &&
+        (isSmsCapable(phoneNumber) ? (
+          // key: a new number starts the panel afresh
+          <PhoneVerification key={phoneNumber} phone={phoneNumber} />
+        ) : (
+          <p className='text-sm text-brand-body'>
+            We can only text a code to a mobile number. Save a mobile number to
+            verify it.
+          </p>
+        ))}
+    </div>
   );
 };
 

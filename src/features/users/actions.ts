@@ -1,16 +1,27 @@
 'use server';
 
 import {
+  checkoutDetailsSchema,
   shippingAddressSchema,
   paymentMethodSchema,
 } from '@/features/checkout/schemas';
 import {
-  updateProfileSchema,
+  accountDetailsSchema,
+  phoneCodeSchema,
   updateUserSchema,
 } from '@/features/users/schemas';
+import {
+  sendPhoneCode,
+  setUserPhone,
+  verifyPhoneCode,
+  type SendCodeResult,
+} from '@/features/users/phone';
 import { prisma } from '@/lib/db/prisma';
 import { formatError } from '@/lib/utils';
-import { ShippingAddress } from '@/features/checkout/types';
+import {
+  CheckoutDetailsInput,
+  ShippingAddress,
+} from '@/features/checkout/types';
 import { z } from 'zod';
 import { revalidatePath } from 'next/cache';
 import { cookies, headers } from 'next/headers';
@@ -42,6 +53,51 @@ export async function updateUserAddress(data: ShippingAddress) {
   }
 }
 
+// The shipping step: save the address and the phone number together. A new
+// number starts unverified.
+export async function updateCheckoutDetails(data: CheckoutDetailsInput) {
+  const { userId } = await requireUser();
+
+  try {
+    const { phone, ...address } = checkoutDetailsSchema.parse(data);
+
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({ where: { id: userId }, data: { address } });
+      await setUserPhone(userId, phone, tx);
+    });
+
+    revalidatePath('/user/profile');
+    return { success: true, message: 'Delivery details saved' };
+  } catch (error) {
+    return { success: false, message: formatError(error) };
+  }
+}
+
+// Text a verification code to the signed-in user's saved phone number
+export async function requestPhoneCode(): Promise<SendCodeResult> {
+  const { userId } = await requireUser();
+
+  try {
+    return await sendPhoneCode(userId);
+  } catch (error) {
+    return { success: false, message: formatError(error) };
+  }
+}
+
+// Check the code the user typed and mark their phone number verified
+export async function confirmPhoneCode(data: z.input<typeof phoneCodeSchema>) {
+  const { userId } = await requireUser();
+
+  try {
+    const { code } = phoneCodeSchema.parse(data);
+    const res = await verifyPhoneCode(userId, code);
+    if (res.success) revalidatePath('/user/profile');
+    return res;
+  } catch (error) {
+    return { success: false, message: formatError(error) };
+  }
+}
+
 // Update user's payment method
 export async function updateUserPaymentMethod(
   data: z.infer<typeof paymentMethodSchema>
@@ -65,22 +121,28 @@ export async function updateUserPaymentMethod(
   }
 }
 
-// Update the user profile
-export async function updateProfile(user: z.infer<typeof updateProfileSchema>) {
+// Update the user's account details (name and phone). A new phone number
+// starts unverified.
+export async function updateProfile(
+  user: z.input<typeof accountDetailsSchema>
+) {
   const { userId } = await requireUser();
 
   try {
-    const { name } = updateProfileSchema.parse(user);
+    const { name, phone } = accountDetailsSchema.parse(user);
 
-    await prisma.user.update({
-      where: { id: userId },
-      data: { name },
+    const phoneChanged = await prisma.$transaction(async (tx) => {
+      await tx.user.update({ where: { id: userId }, data: { name } });
+      return setUserPhone(userId, phone, tx);
     });
 
     revalidatePath('/user/profile');
     return {
       success: true,
-      message: 'Profile updated',
+      message:
+        phoneChanged && phone
+          ? 'Profile updated. Verify your new phone number.'
+          : 'Profile updated',
     };
   } catch (error) {
     return { success: false, message: formatError(error) };

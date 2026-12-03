@@ -38,25 +38,31 @@ model Product {
 // IDs come from the database: configure Better Auth with
 // advanced.database.generateId = false.
 model User {
-  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name           String          @default("NO_NAME")
-  email          String          @unique(map: "user_email_idx")
-  emailVerified  Boolean         @default(false)
-  image          String?
-  role           String          @default("user")
-  banned         Boolean?        @default(false)
-  banReason      String?
-  banExpires     DateTime?       @db.Timestamp(6)
-  address        Json?           @db.Json
-  paymentMethod  String?
-  createdAt      DateTime        @default(now()) @db.Timestamp(6)
-  updatedAt      DateTime        @updatedAt
-  account        Account[]
-  session        Session[]
-  Cart           Cart[]
-  Order          Order[]
-  Review         Review[]
-  stockMovements StockMovement[]
+  id                  String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                String          @default("NO_NAME")
+  email               String          @unique(map: "user_email_idx")
+  emailVerified       Boolean         @default(false)
+  image               String?
+  role                String          @default("user")
+  banned              Boolean?        @default(false)
+  banReason           String?
+  banExpires          DateTime?       @db.Timestamp(6)
+  address             Json?           @db.Json
+  // E.164, e.g. +94771234567. Not unique: a family may share one phone.
+  // Changing it resets phoneNumberVerified (features/users/phone.ts).
+  phoneNumber         String?
+  phoneNumberVerified Boolean         @default(false)
+  paymentMethod       String?
+  createdAt           DateTime        @default(now()) @db.Timestamp(6)
+  updatedAt           DateTime        @updatedAt
+  account             Account[]
+  session             Session[]
+  Cart                Cart[]
+  Order               Order[]
+  Review              Review[]
+  stockMovements      StockMovement[]
+
+  @@index([phoneNumber])
 }
 
 // One row per sign-in method. Email/password users have

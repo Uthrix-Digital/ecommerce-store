@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { PAYMENT_METHODS } from '@/features/checkout/payment-methods';
 import { currency } from '@/lib/validation';
-import { shippingAddressSchema } from '@/features/checkout/schemas';
+import { orderShippingAddressSchema } from '@/features/checkout/schemas';
 
 // Schema for inserting order
 export const insertOrderSchema = z.object({
@@ -13,7 +13,7 @@ export const insertOrderSchema = z.object({
   paymentMethod: z.string().refine((data) => PAYMENT_METHODS.includes(data), {
     message: 'Invalid payment method',
   }),
-  shippingAddress: shippingAddressSchema,
+  shippingAddress: orderShippingAddressSchema,
 });
 
 // Schema for inserting an order item

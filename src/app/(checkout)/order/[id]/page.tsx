@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import { getOrderById } from '@/features/orders/queries';
 import { notFound } from 'next/navigation';
 import OrderDetails from '@/features/orders/components/order-details';
-import { ShippingAddress } from '@/features/checkout/types';
+import { OrderShippingAddress } from '@/features/checkout/types';
 import { requireOrderOwner } from '@/lib/auth/guards';
 import CheckoutShell from '@/features/checkout/components/checkout-shell';
 import { formatId } from '@/lib/utils';
@@ -68,7 +68,7 @@ const OrderDetailsPage = async (props: {
         <OrderDetails
           order={{
             ...orderDetails,
-            shippingAddress: order.shippingAddress as ShippingAddress,
+            shippingAddress: order.shippingAddress as OrderShippingAddress,
           }}
         />
       </CheckoutShell>

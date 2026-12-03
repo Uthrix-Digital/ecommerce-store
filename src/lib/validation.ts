@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { formatNumberWithDecimal } from '@/lib/utils';
+import { normalizePhone } from '@/lib/phone';
 
 export const currency = z
   .string()
@@ -7,3 +8,33 @@ export const currency = z
     (value) => /^\d+(\.\d{2})?$/.test(formatNumberWithDecimal(Number(value))),
     'Price must have exactly two decimal places'
   );
+
+const PHONE_MESSAGE = 'Enter a valid phone number, e.g. 077 123 4567';
+
+// A phone number as typed (077 123 4567, +94 77…) → E.164 (+94771234567)
+export const phoneNumber = z
+  .string()
+  .trim()
+  .min(1, 'Phone number is required')
+  .transform((value, ctx) => {
+    const e164 = normalizePhone(value);
+    if (!e164) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: PHONE_MESSAGE });
+      return z.NEVER;
+    }
+    return e164;
+  });
+
+// The same, but an empty field means "no phone number" (null)
+export const optionalPhoneNumber = z
+  .string()
+  .trim()
+  .transform((value, ctx) => {
+    if (!value) return null;
+    const e164 = normalizePhone(value);
+    if (!e164) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: PHONE_MESSAGE });
+      return z.NEVER;
+    }
+    return e164;
+  });

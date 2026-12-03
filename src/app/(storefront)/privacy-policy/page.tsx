@@ -32,6 +32,13 @@ const SECTIONS: LegalSection[] = [
             enter at checkout (street, city, postal code and country).
           </li>
           <li>
+            <strong>Phone number:</strong> the mobile number you add to your
+            account or at checkout, and whether you have verified it. Orders
+            are paid in cash on delivery, so our courier calls this number to
+            arrange the delivery and the payment. Each order keeps the number
+            it was placed with.
+          </li>
+          <li>
             <strong>Orders and bag:</strong> the products in your bag, the
             orders you place, your chosen payment method, and payment and
             delivery status.
@@ -60,6 +67,10 @@ const SECTIONS: LegalSection[] = [
       <ul>
         <li>To create and manage your account and keep you signed in.</li>
         <li>To process, deliver and support your orders.</li>
+        <li>
+          To call you about a delivery, and to text you a one-time code that
+          confirms your phone number is yours. We do not send marketing texts.
+        </li>
         <li>To send order-related emails, such as your purchase receipt.</li>
         <li>To show your product reviews on the shop.</li>
         <li>To answer your questions and requests.</li>
@@ -95,8 +106,12 @@ const SECTIONS: LegalSection[] = [
             shop&apos;s data securely.
           </li>
           <li>
-            <strong>Delivery partners</strong>, who receive your name and
-            delivery address to bring your order to you.
+            <strong>SMS provider</strong> (Text.lk) to text you phone
+            verification codes. It receives your phone number and the message.
+          </li>
+          <li>
+            <strong>Delivery partners</strong>, who receive your name, delivery
+            address and phone number to bring your order to you.
           </li>
           <li>
             <strong>Meta (Facebook)</strong> and{' '}
