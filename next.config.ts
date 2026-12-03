@@ -1,6 +1,12 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  // Inlined into the client bundle at build time. The pixel and the cookie
+  // banner run in the browser, which only sees NEXT_PUBLIC_* vars otherwise.
+  // Public by nature: Meta's snippet puts the ID in every page.
+  env: {
+    NEXT_FB_PIXEL_ID: process.env.NEXT_FB_PIXEL_ID ?? '',
+  },
   experimental: {
     // Product image uploads (features/products/actions.ts) allow 4 MB files
     serverActions: { bodySizeLimit: '5mb' },
