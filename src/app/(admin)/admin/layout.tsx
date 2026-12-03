@@ -1,3 +1,5 @@
+import type { Metadata } from 'next';
+import { noIndex } from '@/lib/metadata';
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { StoreIcon } from 'lucide-react';
@@ -7,6 +9,9 @@ import AdminNav from '@/components/admin/admin-nav';
 import AdminMobileNav from '@/components/admin/admin-mobile-nav';
 import AdminSearch from '@/components/admin/admin-search';
 import AdminUserMenu from '@/components/admin/admin-user-menu';
+
+// Never index the admin.
+export const metadata: Metadata = { robots: noIndex };
 
 // The admin shell shares nothing with the storefront besides the root layout
 // (fonts, Toaster): no store header, footer, bag or store search.

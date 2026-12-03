@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import type { Metadata, Viewport } from 'next';
 import {
   Baloo_Bhaina_2,
@@ -8,9 +9,12 @@ import {
 import '@/assets/styles/globals.css';
 import { siteConfig } from '@/config/site';
 import { BRAND_THEME_COLOR } from '@/config/pwa';
+import { baseOpenGraph } from '@/lib/metadata';
 import { Toaster } from '@/components/ui/toaster';
 import RegisterServiceWorker from '@/components/pwa/register-sw';
 import OfflineBanner from '@/features/pwa/components/offline-banner';
+import FacebookPixel from '@/features/analytics/components/facebook-pixel';
+import ConsentBanner from '@/features/analytics/components/consent-banner';
 
 const comfortaa = Comfortaa({
   subsets: ['latin'],
@@ -45,6 +49,10 @@ export const metadata: Metadata = {
   description: siteConfig.description,
   applicationName: siteConfig.name,
   metadataBase: new URL(siteConfig.url),
+  // The share image is app/opengraph-image.tsx. No og:url here: every page
+  // would inherit it and share as the home page.
+  openGraph: baseOpenGraph,
+  twitter: { card: 'summary_large_image' },
   // Home-screen app on iOS (the manifest covers Android and desktop)
   appleWebApp: {
     capable: true,
@@ -74,6 +82,12 @@ export default function RootLayout({
         <Toaster />
         <RegisterServiceWorker />
         <OfflineBanner />
+        {/* Facebook Pixel: loads only after the visitor accepts cookies,
+            and never tracks the admin (features/analytics) */}
+        <Suspense fallback={null}>
+          <FacebookPixel />
+        </Suspense>
+        <ConsentBanner />
       </body>
     </html>
   );

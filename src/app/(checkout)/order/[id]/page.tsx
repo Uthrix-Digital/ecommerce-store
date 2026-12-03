@@ -6,6 +6,8 @@ import { ShippingAddress } from '@/features/checkout/types';
 import { requireOrderOwner } from '@/lib/auth/guards';
 import CheckoutShell from '@/features/checkout/components/checkout-shell';
 import { formatId } from '@/lib/utils';
+import TrackEvent from '@/features/analytics/components/track-event';
+import { PURCHASE_WINDOW_MS } from '@/features/analytics/constants';
 
 export const metadata: Metadata = {
   title: 'Order Details',
@@ -29,22 +31,46 @@ const OrderDetailsPage = async (props: {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { paymentResult, ...orderDetails } = order;
 
+  // The order page is where checkout lands, so a just-placed order counts as
+  // a Purchase here, once per order (TrackEvent `once`). Cash on delivery:
+  // this is the order, not the payment.
+  const justPlaced =
+    Date.now() - new Date(order.createdAt).getTime() < PURCHASE_WINDOW_MS;
+
   return (
-    <CheckoutShell
-      title='Order details'
-      crumbs={[
-        { label: 'Home', href: '/' },
-        { label: 'My orders', href: '/user/profile?tab=orders' },
-        { label: `Order ${formatId(order.id)}` },
-      ]}
-    >
-      <OrderDetails
-        order={{
-          ...orderDetails,
-          shippingAddress: order.shippingAddress as ShippingAddress,
-        }}
-      />
-    </CheckoutShell>
+    <>
+      {justPlaced && (
+        <TrackEvent
+          event='Purchase'
+          once={order.id}
+          params={{
+            content_ids: order.orderitems.map((x) => x.productId),
+            content_type: 'product',
+            contents: order.orderitems.map((x) => ({
+              id: x.productId,
+              quantity: x.qty,
+            })),
+            num_items: order.orderitems.reduce((a, x) => a + x.qty, 0),
+            value: Number(order.totalPrice),
+          }}
+        />
+      )}
+      <CheckoutShell
+        title='Order details'
+        crumbs={[
+          { label: 'Home', href: '/' },
+          { label: 'My orders', href: '/user/profile?tab=orders' },
+          { label: `Order ${formatId(order.id)}` },
+        ]}
+      >
+        <OrderDetails
+          order={{
+            ...orderDetails,
+            shippingAddress: order.shippingAddress as ShippingAddress,
+          }}
+        />
+      </CheckoutShell>
+    </>
   );
 };
 

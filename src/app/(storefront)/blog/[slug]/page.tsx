@@ -1,4 +1,6 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
+import { baseOpenGraph } from '@/lib/metadata';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, CalendarDays } from 'lucide-react';
@@ -16,12 +18,28 @@ export function generateStaticParams() {
 
 export async function generateMetadata(props: {
   params: Promise<{ slug: string }>;
-}) {
+}): Promise<Metadata> {
   const { slug } = await props.params;
   const post = getPostBySlug(slug);
-  return post
-    ? { title: post.title, description: post.excerpt }
-    : { title: 'Post not found' };
+  if (!post) return { title: 'Post not found' };
+
+  const url = `/blog/${post.slug}`;
+  return {
+    title: post.title,
+    description: post.excerpt,
+    alternates: { canonical: url },
+    openGraph: {
+      ...baseOpenGraph,
+      type: 'article',
+      url,
+      title: post.title,
+      description: post.excerpt,
+      publishedTime: post.date,
+      section: post.category,
+      tags: post.tags,
+      images: [{ url: post.image, alt: post.title }],
+    },
+  };
 }
 
 const BlogPostPage = async (props: { params: Promise<{ slug: string }> }) => {

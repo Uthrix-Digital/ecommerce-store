@@ -1,9 +1,11 @@
 import BagTable from '@/features/bag/components/bag-table';
 import { getMyBag } from '@/features/bag/queries';
 import Breadcrumbs from '@/components/shared/breadcrumbs';
+import { noIndex } from '@/lib/metadata';
 
 export const metadata = {
   title: 'Shopping Bag',
+  robots: noIndex,
 };
 
 const BagPage = async () => {

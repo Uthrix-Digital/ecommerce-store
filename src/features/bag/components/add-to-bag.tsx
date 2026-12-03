@@ -9,6 +9,7 @@ import { addItemToBag, removeItemFromBag } from '@/features/bag/actions';
 import { useTransition } from 'react';
 import { cn } from '@/lib/utils';
 import { markInstallEngagement } from '@/features/pwa/install-store';
+import { trackPixel } from '@/features/analytics/pixel';
 
 // size 'lg' is the bigger touch target used in the mobile buy bar
 const AddToBag = ({
@@ -44,6 +45,13 @@ const AddToBag = ({
 
       // Handle success add to bag
       markInstallEngagement();
+      trackPixel('AddToCart', {
+        content_ids: [item.productId],
+        content_name: item.name,
+        content_type: 'product',
+        contents: [{ id: item.productId, quantity: 1 }],
+        value: Number(item.price),
+      });
       toast({
         description: res.message,
         action: (

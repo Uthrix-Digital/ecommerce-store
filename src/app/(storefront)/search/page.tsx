@@ -14,6 +14,8 @@ import { getAllProducts, getAllCategories } from '@/features/products/queries';
 import { getMyBag } from '@/features/bag/queries';
 import { Product } from '@/features/products/types';
 import { convertToPlainObject, cn, formatCurrency } from '@/lib/utils';
+import { noIndex } from '@/lib/metadata';
+import TrackEvent from '@/features/analytics/components/track-event';
 
 export async function generateMetadata(props: {
   searchParams: Promise<{
@@ -39,6 +41,8 @@ export async function generateMetadata(props: {
       Search ${isQuerySet ? q : ''}
       ${isCategorySet ? `: Category ${category}` : ''}
       ${isPriceSet ? `: Price ${price}` : ''}`,
+      // A filtered view duplicates the shop page; only /search itself ranks
+      robots: noIndex,
     };
   } else {
     return {
@@ -153,55 +157,60 @@ const SearchPage = async (props: {
   // Shown in the sidebar from md up, and in the Filters sheet on phones
   const filters = (
     <>
-          <SidebarCard title='Product categories'>
-            <ul className='flex flex-col gap-6 md:gap-8'>
-              {[{ category: 'all', label: 'All products' }]
-                .concat(
-                  categories.map((x) => ({
-                    category: x.category,
-                    label: x.category,
-                  }))
-                )
-                .map((x) => {
-                  const active =
-                    x.category === 'all'
-                      ? !hasCategory
-                      : category === x.category;
-                  return (
-                    <li key={x.category}>
-                      <Link
-                        href={getFilterUrl({ c: x.category })}
-                        className={cn(
-                          'flex items-center gap-2 font-bold leading-[1.2] hover:text-brand-blue',
-                          active ? 'text-brand-blue' : 'text-[#171717]'
-                        )}
-                      >
-                        <Image
-                          src={
-                            active
-                              ? '/images/icons/plus-active.svg'
-                              : '/images/icons/plus.svg'
-                          }
-                          alt=''
-                          width={18}
-                          height={18}
-                        />
-                        {x.label}
-                      </Link>
-                    </li>
-                  );
-                })}
-            </ul>
-          </SidebarCard>
+      <SidebarCard title='Product categories'>
+        <ul className='flex flex-col gap-6 md:gap-8'>
+          {[{ category: 'all', label: 'All products' }]
+            .concat(
+              categories.map((x) => ({
+                category: x.category,
+                label: x.category,
+              }))
+            )
+            .map((x) => {
+              const active =
+                x.category === 'all' ? !hasCategory : category === x.category;
+              return (
+                <li key={x.category}>
+                  <Link
+                    href={getFilterUrl({ c: x.category })}
+                    className={cn(
+                      'flex items-center gap-2 font-bold leading-[1.2] hover:text-brand-blue',
+                      active ? 'text-brand-blue' : 'text-[#171717]'
+                    )}
+                  >
+                    <Image
+                      src={
+                        active
+                          ? '/images/icons/plus-active.svg'
+                          : '/images/icons/plus.svg'
+                      }
+                      alt=''
+                      width={18}
+                      height={18}
+                    />
+                    {x.label}
+                  </Link>
+                </li>
+              );
+            })}
+        </ul>
+      </SidebarCard>
 
-          <SidebarCard title='Filter by price'>
-            <PriceFilter key={price} />
-          </SidebarCard>
+      <SidebarCard title='Filter by price'>
+        <PriceFilter key={price} />
+      </SidebarCard>
     </>
   );
 
   return (
     <>
+      {hasQuery && (
+        <TrackEvent
+          event='Search'
+          // Query only, so paging through results doesn't count as a search
+          params={{ search_string: q }}
+        />
+      )}
       <Breadcrumbs items={crumbs} />
       <div className='wrapper flex flex-col gap-10 !pb-20 !pt-5 max-md:gap-6 lg:flex-row lg:gap-[60px]'>
         {/* Sidebar */}

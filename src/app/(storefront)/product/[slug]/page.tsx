@@ -1,11 +1,9 @@
+import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Banknote } from 'lucide-react';
-import {
-  getAllProducts,
-  getProductBySlug,
-} from '@/features/products/queries';
+import { getAllProducts, getProductBySlug } from '@/features/products/queries';
 import ProductImages from '@/features/products/components/product-images';
 import ProductTabs from '@/features/products/components/product-tabs';
 import ProductCard from '@/features/products/components/product-card';
@@ -17,9 +15,43 @@ import Breadcrumbs from '@/components/shared/breadcrumbs';
 import MobileActionBar from '@/components/mobile/mobile-action-bar';
 import { Product } from '@/features/products/types';
 import { getSession } from '@/lib/auth/guards';
-import { PAYMENT_METHODS, paymentMethodLabel } from '@/features/checkout/payment-methods';
+import {
+  PAYMENT_METHODS,
+  paymentMethodLabel,
+} from '@/features/checkout/payment-methods';
 import { siteConfig } from '@/config/site';
+import { currencyConfig } from '@/config/currency';
+import { baseOpenGraph, toMetaDescription } from '@/lib/metadata';
+import TrackEvent from '@/features/analytics/components/track-event';
 import { convertToPlainObject, formatCurrency, formatId } from '@/lib/utils';
+
+export async function generateMetadata(props: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await props.params;
+  const product = await getProductBySlug(slug);
+  if (!product) return { title: 'Product not found' };
+
+  const url = `/product/${product.slug}`;
+  const description = toMetaDescription(product.description);
+
+  return {
+    title: product.name,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      ...baseOpenGraph,
+      url,
+      title: product.name,
+      description,
+      // Relative /api/files/... paths resolve against metadataBase
+      images: product.images.slice(0, 4).map((src) => ({
+        url: src,
+        alt: product.name,
+      })),
+    },
+  };
+}
 
 const ProductDetailsPage = async (props: {
   params: Promise<{ slug: string }>;
@@ -55,7 +87,9 @@ const ProductDetailsPage = async (props: {
     qty: 1,
     image: product.images![0],
   };
-  const pageUrl = encodeURIComponent(`${siteConfig.url}/product/${product.slug}`);
+  const pageUrl = encodeURIComponent(
+    `${siteConfig.url}/product/${product.slug}`
+  );
   const shareLinks = [
     {
       name: 'Twitter',
@@ -76,6 +110,28 @@ const ProductDetailsPage = async (props: {
 
   return (
     <>
+      {/* Product tags the Meta Pixel reads from the page (catalog matching
+          for ads). Next's openGraph has no product type, so they are written
+          here. They stream in the body (head is already sent), which the
+          pixel doesn't mind; link previews only need the og:* tags above. */}
+      <meta property='product:price:amount' content={product.price} />
+      <meta property='product:price:currency' content={currencyConfig.code} />
+      <meta
+        property='product:availability'
+        content={inStock ? 'in stock' : 'out of stock'}
+      />
+      <meta property='product:retailer_item_id' content={product.id} />
+      <TrackEvent
+        event='ViewContent'
+        params={{
+          content_ids: [product.id],
+          content_name: product.name,
+          content_category: product.category,
+          content_type: 'product',
+          value: Number(product.price),
+          currency: currencyConfig.code,
+        }}
+      />
       <Breadcrumbs
         items={[
           { label: 'Home', href: '/' },
@@ -167,7 +223,9 @@ const ProductDetailsPage = async (props: {
                   </dt>
                   <dd
                     className={
-                      inStock ? 'inline text-brand-green' : 'inline text-brand-red'
+                      inStock
+                        ? 'inline text-brand-green'
+                        : 'inline text-brand-red'
                     }
                   >
                     {inStock ? 'In stock' : 'Out of stock'}
@@ -183,9 +241,7 @@ const ProductDetailsPage = async (props: {
             </div>
 
             <div className='flex flex-col gap-4 rounded-[10px] border border-brand-line px-4 py-3.5'>
-              <h2 className='font-semibold text-brand-ink'>
-                Payment options
-              </h2>
+              <h2 className='font-semibold text-brand-ink'>Payment options</h2>
               <ul className='flex flex-wrap gap-2'>
                 {PAYMENT_METHODS.map((m) => (
                   <li

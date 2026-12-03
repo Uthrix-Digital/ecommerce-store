@@ -1,5 +1,10 @@
+import type { Metadata } from 'next';
+import { noIndex } from '@/lib/metadata';
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
+
+// Checkout steps and orders are personal: keep them out of search results.
+export const metadata: Metadata = { robots: noIndex };
 
 // Checkout is a focused flow: on phones there is no tab bar and no footer,
 // only the header and the current step.

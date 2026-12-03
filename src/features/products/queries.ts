@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { cache } from 'react';
 import { prisma } from '@/lib/db/prisma';
 import { convertToPlainObject } from '@/lib/utils';
 import { LATEST_PRODUCTS_LIMIT } from '@/features/products/constants';
@@ -17,12 +18,13 @@ export async function getLatestProducts() {
   return convertToPlainObject(data);
 }
 
-// Get single product by it's slug
-export async function getProductBySlug(slug: string) {
+// Get single product by it's slug. Cached per request: the product page's
+// generateMetadata and the page itself both ask for it.
+export const getProductBySlug = cache(async (slug: string) => {
   return await prisma.product.findFirst({
     where: { slug: slug },
   });
-}
+});
 
 // Get single product by it's ID
 export async function getProductById(productId: string) {

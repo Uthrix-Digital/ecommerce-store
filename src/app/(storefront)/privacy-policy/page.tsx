@@ -4,6 +4,7 @@ import LegalPage, {
   LegalSection,
 } from '@/features/legal/components/legal-page';
 import { emailHref, siteConfig } from '@/config/site';
+import CookieSettingsButton from '@/features/analytics/components/cookie-settings-button';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 // Keep this in sync with what the app actually stores and the services it
-// uses (prisma/schema.prisma, lib/payments, lib/email, middleware cookies).
+// uses (prisma/schema.prisma, lib/email, proxy.ts cookies, features/analytics).
 const SECTIONS: LegalSection[] = [
   {
     id: 'information-we-collect',
@@ -81,9 +82,8 @@ const SECTIONS: LegalSection[] = [
     content: (
       <>
         <p>
-          We do not sell or rent your personal information, and we do not use
-          advertising networks. We share data only with service providers that
-          help us run the shop, and only as needed:
+          We do not sell or rent your personal information. We share data only
+          with service providers that help us run the shop, and only as needed:
         </p>
         <ul>
           <li>
@@ -96,6 +96,12 @@ const SECTIONS: LegalSection[] = [
           <li>
             <strong>Delivery partners</strong>, who receive your name and
             delivery address to bring your order to you.
+          </li>
+          <li>
+            <strong>Meta (Facebook)</strong>, only if you accept advertising
+            cookies: the pages you visit and the products you view, add to your
+            bag or order, with prices. Never your name, email, phone number or
+            address. See <a href='#cookies'>Cookies</a>.
           </li>
         </ul>
         <p>
@@ -110,11 +116,11 @@ const SECTIONS: LegalSection[] = [
     title: 'Cookies',
     content: (
       <>
-        <p>We use only essential cookies:</p>
+        <p>We use essential cookies, which the shop needs to work:</p>
         <ul>
           <li>
-            a <strong>bag cookie</strong> that remembers your shopping bag,
-            even before you sign in; and
+            a <strong>bag cookie</strong> that remembers your shopping bag, even
+            before you sign in; and
           </li>
           <li>
             a <strong>sign-in cookie</strong> that keeps you logged in for up to
@@ -122,9 +128,28 @@ const SECTIONS: LegalSection[] = [
           </li>
         </ul>
         <p>
-          We do not use analytics or advertising cookies. If you block cookies,
-          the bag and sign-in will not work.
+          If you block these, the bag and sign-in will not work. We also keep a
+          <strong> cookie choice</strong> cookie for a year to remember your
+          answer below.
         </p>
+        <p>
+          With your permission only, we also use the{' '}
+          <strong>Meta (Facebook) Pixel</strong>, an advertising cookie that
+          tells us which of our Facebook and Instagram ads bring visitors to the
+          shop and lead to orders. It records the pages you visit and the
+          products you view, add to your bag or order, with their prices. Meta
+          may link this to your Facebook account under{' '}
+          <a
+            href='https://www.facebook.com/privacy/policy'
+            target='_blank'
+            rel='noopener noreferrer'
+          >
+            Meta&apos;s privacy policy
+          </a>
+          . The pixel does not load until you choose Accept, and you can change
+          your mind at any time:
+        </p>
+        <CookieSettingsButton />
       </>
     ),
   },
@@ -213,7 +238,7 @@ const SECTIONS: LegalSection[] = [
 const PrivacyPolicyPage = () => (
   <LegalPage
     title='Privacy Policy'
-    updated='November 30, 2026'
+    updated='December 3, 2026'
     intro={
       <p>
         This policy explains what personal information {siteConfig.name}{' '}

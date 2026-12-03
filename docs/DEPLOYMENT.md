@@ -125,6 +125,7 @@ These must also have **different values** in Production and Preview:
 - `RESEND_API_KEY`, `SENDER_EMAIL`: sign-up needs email verification, so without these nobody can finish signing up. The sender's domain must be verified in Resend.
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` (optional; Google sign-in is hidden without them). Use a separate OAuth client per environment. Authorized redirect URI: `<origin>/api/auth/callback/google`. Per-branch preview URLs change on every deploy, so Google sign-in works on the `dev.` domain and production only.
 - `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION`: Neon Object Storage (see below). Credentials are scoped to one Neon branch, so Production needs the `production` values and Preview/Development the `development` ones.
+- `NEXT_FB_PIXEL_ID` (optional): the Meta Pixel ID (Events Manager → Data sources). Without it the pixel and the cookie banner are off. Set it for Production; set it for Preview only to test with Meta's Test Events tool. It is inlined at build time, so redeploy after changing it.
 
 ### Object storage (product images)
 

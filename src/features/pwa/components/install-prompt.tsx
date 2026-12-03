@@ -12,6 +12,8 @@ import {
   DrawerTitle,
 } from '@/components/ui/drawer';
 import { siteConfig } from '@/config/site';
+import { isPixelEnabled } from '@/config/analytics';
+import { useConsent } from '@/features/analytics/consent';
 import {
   INSTALL_STORAGE_KEYS,
   VISIT_COUNTED_KEY,
@@ -75,9 +77,7 @@ const InstallPrompt = () => {
   const evaluate = useCallback(() => {
     if (isStandalone()) return setEligible(false);
     const stored = readStorage();
-    setEligible(
-      !!stored && shouldOfferInstall({ ...stored, now: Date.now() })
-    );
+    setEligible(!!stored && shouldOfferInstall({ ...stored, now: Date.now() }));
   }, []);
 
   useEffect(() => {
@@ -121,8 +121,15 @@ const InstallPrompt = () => {
     else setEligible(false);
   };
 
+  // The cookie banner sits in the same spot: one card at a time
+  const consent = useConsent();
+  const consentPending = isPixelEnabled && !consent;
+
   const visible =
-    eligible && platform !== 'unsupported' && isPathAllowed(pathname);
+    eligible &&
+    !consentPending &&
+    platform !== 'unsupported' &&
+    isPathAllowed(pathname);
 
   return (
     <>

@@ -9,6 +9,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { formatCurrency, round2 } from '@/lib/utils';
 import MobileActionBar from '@/components/mobile/mobile-action-bar';
+import { trackPixel } from '@/features/analytics/pixel';
 
 // NOTE: Each button keeps its own transition so loaders show independently
 // for each item in the bag
@@ -147,8 +148,16 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
   }
 
   const itemCount = bag.items.reduce((a, c) => a + c.qty, 0);
-  const checkout = () =>
+  const checkout = () => {
+    trackPixel('InitiateCheckout', {
+      content_ids: bag.items.map((x) => x.productId),
+      content_type: 'product',
+      contents: bag.items.map((x) => ({ id: x.productId, quantity: x.qty })),
+      num_items: itemCount,
+      value: Number(bag.totalPrice),
+    });
     startTransition(() => router.push('/shipping-address'));
+  };
 
   return (
     <div className='flex flex-col gap-10'>
@@ -192,7 +201,9 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
                 {item.name}
               </Link>
               <span className='font-price text-brand-ink lg:col-auto'>
-                <span className='text-sm text-brand-gray lg:hidden'>Price: </span>
+                <span className='text-sm text-brand-gray lg:hidden'>
+                  Price:{' '}
+                </span>
                 {formatCurrency(item.price)}
               </span>
               <div className='col-start-2 lg:col-auto'>
