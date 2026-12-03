@@ -137,3 +137,18 @@ export function toGa(
       };
   }
 }
+
+// Google Tag Manager's dataLayer, in the GA4 ecommerce format: the GA4 event
+// name as `event`, its parameters under `ecommerce` (search_term stays at
+// the top level). null for page_view: GTM sees App Router page changes with a
+// History Change trigger (see gtm.ts).
+export function toDataLayer(
+  event: StoreEvent,
+  currency: string
+): Record<string, unknown> | null {
+  const ga = toGa(event, currency);
+  if (!ga) return null;
+  return ga.name === 'search'
+    ? { event: ga.name, ...ga.params }
+    : { event: ga.name, ecommerce: ga.params };
+}

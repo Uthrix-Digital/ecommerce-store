@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_FB_PIXEL_ID: process.env.NEXT_FB_PIXEL_ID ?? '',
     NEXT_GA_MEASUREMENT_ID: process.env.NEXT_GA_MEASUREMENT_ID ?? '',
+    NEXT_GTM_ID: process.env.NEXT_GTM_ID ?? '',
   },
   experimental: {
     // Product image uploads (features/products/actions.ts) allow 4 MB files

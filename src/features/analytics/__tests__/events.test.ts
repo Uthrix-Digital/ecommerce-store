@@ -1,4 +1,9 @@
-import { StoreEvent, toGa, toPixel } from '@/features/analytics/events';
+import {
+  StoreEvent,
+  toDataLayer,
+  toGa,
+  toPixel,
+} from '@/features/analytics/events';
 
 const teddy = {
   id: 'p1',
@@ -118,5 +123,28 @@ describe('toGa', () => {
       name: 'add_payment_info',
       params: { payment_type: 'CashOnDelivery' },
     });
+  });
+});
+
+describe('toDataLayer', () => {
+  it('puts ecommerce events under `ecommerce`', () => {
+    expect(
+      toDataLayer({ name: 'add_to_cart', items: [ball], value: 500 }, 'LKR')
+    ).toEqual({
+      event: 'add_to_cart',
+      ecommerce: {
+        currency: 'LKR',
+        value: 500,
+        items: [{ item_id: 'p2', item_name: 'Ball', price: 500, quantity: 1 }],
+      },
+    });
+  });
+
+  it('keeps search_term at the top level and skips page views', () => {
+    expect(toDataLayer({ name: 'search', term: 'bear' }, 'LKR')).toEqual({
+      event: 'search',
+      search_term: 'bear',
+    });
+    expect(toDataLayer({ name: 'page_view' }, 'LKR')).toBeNull();
   });
 });

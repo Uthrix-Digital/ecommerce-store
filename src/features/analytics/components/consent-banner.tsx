@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { Cookie } from 'lucide-react';
 import {
   isGaEnabled,
+  isGtmEnabled,
   isPixelEnabled,
   isTrackingEnabled,
 } from '@/config/analytics';
@@ -14,14 +15,16 @@ import { setTrackingConsent } from '@/features/analytics/track';
 
 // What the visitor is agreeing to: only the trackers that are configured
 const OPTIONAL_USES = [
-  isGaEnabled && 'Google Analytics to see how the shop is used',
+  (isGaEnabled || isGtmEnabled) &&
+    'Google Analytics to see how the shop is used',
   isPixelEnabled && 'Facebook’s pixel to see which of our ads bring you here',
 ].filter(Boolean) as string[];
 
-// Asks once (the answer is kept for a year) before the Facebook Pixel and
-// Google Analytics may load. Essential cookies (bag, sign-in) don't need
-// consent and are always set. Shown only when a tracker is configured.
-// "Change cookie choice" on the privacy policy clears the answer to ask again.
+// Asks once (the answer is kept for a year) before the Facebook Pixel,
+// Google Analytics and Google Tag Manager may load. Essential cookies (bag,
+// sign-in) don't need consent and are always set. Shown only when a tracker
+// is configured. "Change cookie choice" on the privacy policy clears the
+// answer to ask again.
 const ConsentBanner = () => {
   const pathname = usePathname();
   const consent = useConsent();

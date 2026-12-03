@@ -151,10 +151,11 @@ const SECTIONS: LegalSection[] = [
         </p>
         <p>
           With your permission only, we also use{' '}
-          <strong>Google Analytics</strong>, an analytics cookie that tells us
-          how visitors use the shop: which pages and products they look at and
-          what they buy. We turn off Google&apos;s advertising features and its
-          link to Google accounts. Google processes this data under{' '}
+          <strong>Google Analytics</strong> (loaded directly or through Google
+          Tag Manager), an analytics cookie that tells us how visitors use the
+          shop: which pages and products they look at and what they buy. We turn
+          off Google&apos;s advertising features and its link to Google
+          accounts. Google processes this data under{' '}
           <a
             href='https://policies.google.com/privacy'
             target='_blank'
