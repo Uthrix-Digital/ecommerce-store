@@ -169,7 +169,7 @@ const SearchPage = async (props: {
     ? `Results for “${q}”`
     : hasCategory
       ? category
-      : 'All Toys';
+      : 'All Products';
 
   const crumbs: Crumb[] = [
     { label: 'Home', href: '/' },
