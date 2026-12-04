@@ -16,8 +16,13 @@ import { Product } from '@/features/products/types';
 import { convertToPlainObject, cn, formatCurrency } from '@/lib/utils';
 import type { Metadata } from 'next';
 import { siteConfig } from '@/config/site';
+import {
+  NEW_ARRIVALS_CATEGORY,
+  NEW_ARRIVALS_LABEL,
+} from '@/features/products/constants';
 import { noIndex, noIndexFollow } from '@/lib/metadata';
 import { categoryPath } from '@/lib/sitemap';
+import { PAGE_SIZE } from '@/config/pagination';
 import { itemListJsonLd } from '@/lib/structured-data';
 import JsonLd from '@/components/shared/json-ld';
 import TrackEvent from '@/features/analytics/components/track-event';
@@ -59,6 +64,15 @@ export async function generateMetadata(props: {
         .filter(Boolean)
         .join(' '),
       robots: noIndex,
+    };
+  }
+
+  // Changes with every new product and overlaps the other listings
+  if (category === NEW_ARRIVALS_CATEGORY) {
+    return {
+      title: NEW_ARRIVALS_LABEL,
+      description: `The newest toys at ${siteConfig.name}. ${siteConfig.tagline}`,
+      robots: noIndexFollow,
     };
   }
 
@@ -165,22 +179,24 @@ const SearchPage = async (props: {
 
   const hasQuery = q !== 'all' && q !== '';
   const hasCategory = category !== 'all' && category !== '';
+  const isNewArrivals = category === NEW_ARRIVALS_CATEGORY;
+  const categoryLabel = isNewArrivals ? NEW_ARRIVALS_LABEL : category;
   const title = hasQuery
     ? `Results for “${q}”`
     : hasCategory
-      ? category
+      ? categoryLabel
       : 'All Products';
 
   const crumbs: Crumb[] = [
     { label: 'Home', href: '/' },
     { label: 'Products', href: '/search' },
   ];
-  if (hasCategory) crumbs.push({ label: category });
+  if (hasCategory) crumbs.push({ label: categoryLabel });
 
   // Active filter chips (each removes its own filter)
   const chips = [
     hasQuery && { label: `Search: ${q}`, href: getFilterUrl({ query: 'all' }) },
-    hasCategory && { label: category, href: getFilterUrl({ c: 'all' }) },
+    hasCategory && { label: categoryLabel, href: getFilterUrl({ c: 'all' }) },
     price !== 'all' && {
       label: price
         .split('-')
@@ -190,14 +206,17 @@ const SearchPage = async (props: {
     },
   ].filter(Boolean) as { label: string; href: string }[];
 
-  const firstIndex = (Number(page) - 1) * 12 + 1;
+  const firstIndex = (Number(page) - 1) * PAGE_SIZE + 1;
 
   // Shown in the sidebar from md up, and in the Filters sheet on phones
   const filters = (
     <>
       <SidebarCard title='Product categories'>
         <ul className='flex flex-col gap-6 md:gap-8'>
-          {[{ category: 'all', label: 'All products' }]
+          {[
+            { category: NEW_ARRIVALS_CATEGORY, label: NEW_ARRIVALS_LABEL },
+            { category: 'all', label: 'All products' },
+          ]
             .concat(
               categories.map((x) => ({
                 category: x.category,
@@ -249,7 +268,7 @@ const SearchPage = async (props: {
         />
       )}
       {/* The products on an indexable listing page (see generateMetadata) */}
-      {!hasQuery && price === 'all' && Number(page) <= 1 && (
+      {!hasQuery && !isNewArrivals && price === 'all' && Number(page) <= 1 && (
         <JsonLd data={itemListJsonLd(title, items)} />
       )}
       <Breadcrumbs items={crumbs} />

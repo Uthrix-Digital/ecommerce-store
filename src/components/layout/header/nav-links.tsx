@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 export const NAV_LINKS = [
   { title: 'Home', href: '/' },
   { title: 'Shop', href: '/search' },
-  { title: 'New Arrivals', href: '/search?sort=newest' },
+  { title: 'New Arrivals', href: '/search?category=new-arrivals' },
   // The Categories drawer button (passed in as `categories`) goes here
   { title: 'Blog', href: '/blog' },
   { title: 'Contact', href: '/contact' },

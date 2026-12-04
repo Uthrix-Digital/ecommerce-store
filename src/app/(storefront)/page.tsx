@@ -6,6 +6,7 @@ import {
   getFeaturedProducts,
 } from '@/features/products/queries';
 import { Product } from '@/features/products/types';
+import { HOME_NEW_ARRIVALS_LIMIT } from '@/features/products/constants';
 import { convertToPlainObject } from '@/lib/utils';
 import Hero from '@/features/home/components/hero';
 import HeroCarousel from '@/features/banners/components/hero-carousel';
@@ -30,7 +31,12 @@ const Homepage = async () => {
     getActiveHeroSlides(),
     getAllCategories(),
     getFeaturedProducts(),
-    getAllProducts({ query: 'all', page: 1, limit: 8, sort: 'newest' }),
+    getAllProducts({
+      query: 'all',
+      page: 1,
+      limit: HOME_NEW_ARRIVALS_LIMIT,
+      sort: 'newest',
+    }),
     getAllProducts({ query: 'all', page: 1, limit: 24, sort: 'rating' }),
   ]);
 

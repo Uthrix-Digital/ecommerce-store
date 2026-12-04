@@ -3,7 +3,11 @@ import 'server-only';
 import { cache } from 'react';
 import { prisma } from '@/lib/db/prisma';
 import { convertToPlainObject } from '@/lib/utils';
-import { LATEST_PRODUCTS_LIMIT } from '@/features/products/constants';
+import {
+  LATEST_PRODUCTS_LIMIT,
+  NEW_ARRIVALS_CATEGORY,
+  NEW_ARRIVALS_LIMIT,
+} from '@/features/products/constants';
 import { PAGE_SIZE } from '@/config/pagination';
 import { Prisma } from '@prisma/client';
 import { requireAdmin } from '@/lib/auth/guards';
@@ -85,8 +89,24 @@ export async function getAllProducts({
         }
       : {};
 
-  // Category filter
-  const categoryFilter = category && category !== 'all' ? { category } : {};
+  // Category filter. "New arrivals" is not a stored category: it narrows the
+  // listing to the newest NEW_ARRIVALS_LIMIT products by date added.
+  const categoryFilter: Prisma.ProductWhereInput =
+    category === NEW_ARRIVALS_CATEGORY
+      ? {
+          id: {
+            in: (
+              await prisma.product.findMany({
+                select: { id: true },
+                orderBy: { createdAt: 'desc' },
+                take: NEW_ARRIVALS_LIMIT,
+              })
+            ).map((p) => p.id),
+          },
+        }
+      : category && category !== 'all'
+        ? { category }
+        : {};
 
   // Price filter
   const priceFilter: Prisma.ProductWhereInput =
@@ -99,25 +119,28 @@ export async function getAllProducts({
         }
       : {};
 
-  const data = await prisma.product.findMany({
-    where: {
-      ...queryFilter,
-      ...categoryFilter,
-      ...priceFilter,
-    },
-    orderBy:
-      sort === 'lowest'
-        ? { price: 'asc' }
-        : sort === 'highest'
-          ? { price: 'desc' }
-          : sort === 'rating'
-            ? { rating: 'desc' }
-            : { createdAt: 'desc' },
-    skip: (page - 1) * limit,
-    take: limit,
-  });
+  const where: Prisma.ProductWhereInput = {
+    ...queryFilter,
+    ...categoryFilter,
+    ...priceFilter,
+  };
 
-  const dataCount = await prisma.product.count();
+  const [data, dataCount] = await Promise.all([
+    prisma.product.findMany({
+      where,
+      orderBy:
+        sort === 'lowest'
+          ? { price: 'asc' }
+          : sort === 'highest'
+            ? { price: 'desc' }
+            : sort === 'rating'
+              ? { rating: 'desc' }
+              : { createdAt: 'desc' },
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    prisma.product.count({ where }),
+  ]);
 
   return {
     data,
