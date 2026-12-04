@@ -30,6 +30,7 @@ model Product {
   OrderItem      OrderItem[]
   Review         Review[]
   stockMovements StockMovement[]
+  watchlistItems WatchlistItem[]
 }
 
 // User, Account, Session and Verification follow Better Auth's core schema
@@ -61,8 +62,22 @@ model User {
   Order               Order[]
   Review              Review[]
   stockMovements      StockMovement[]
+  watchlistItems      WatchlistItem[]
 
   @@index([phoneNumber])
+}
+
+// A product a signed-in customer saved with the heart button (/watchlist).
+// One row per user and product; removing the product or user removes it.
+model WatchlistItem {
+  userId    String   @db.Uuid
+  productId String   @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([userId, productId])
+  @@index([productId])
 }
 
 // One row per sign-in method. Email/password users have

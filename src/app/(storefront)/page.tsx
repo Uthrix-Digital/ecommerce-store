@@ -7,6 +7,7 @@ import {
 } from '@/features/products/queries';
 import { Product } from '@/features/products/types';
 import { HOME_NEW_ARRIVALS_LIMIT } from '@/features/products/constants';
+import { getHeaderBag } from '@/components/layout/header-bag';
 import { convertToPlainObject } from '@/lib/utils';
 import Hero from '@/features/home/components/hero';
 import HeroCarousel from '@/features/banners/components/hero-carousel';
@@ -27,18 +28,21 @@ export const metadata: Metadata = {
 };
 
 const Homepage = async () => {
-  const [slides, categories, featured, newest, topRated] = await Promise.all([
-    getActiveHeroSlides(),
-    getAllCategories(),
-    getFeaturedProducts(),
-    getAllProducts({
-      query: 'all',
-      page: 1,
-      limit: HOME_NEW_ARRIVALS_LIMIT,
-      sort: 'newest',
-    }),
-    getAllProducts({ query: 'all', page: 1, limit: 24, sort: 'rating' }),
-  ]);
+  const [slides, categories, featured, newest, topRated, bag] =
+    await Promise.all([
+      getActiveHeroSlides(),
+      getAllCategories(),
+      getFeaturedProducts(),
+      getAllProducts({
+        query: 'all',
+        page: 1,
+        limit: HOME_NEW_ARRIVALS_LIMIT,
+        sort: 'newest',
+      }),
+      getAllProducts({ query: 'all', page: 1, limit: 24, sort: 'rating' }),
+      // Shared with the header (cached per request)
+      getHeaderBag(),
+    ]);
 
   const newArrivals = convertToPlainObject(newest.data) as Product[];
   const ratedProducts = convertToPlainObject(topRated.data) as Product[];
@@ -52,6 +56,7 @@ const Homepage = async () => {
       {slides.length > 0 ? <HeroCarousel slides={slides} /> : <Hero />}
       <CategoryCollection categories={categories} />
       <TopPicks
+        bag={bag}
         tabs={[
           { label: 'Featured', products: featured as Product[] },
           { label: 'Best rated', products: ratedProducts.slice(0, 8) },
@@ -61,7 +66,7 @@ const Homepage = async () => {
       <PromoBanners />
       <section className='wrapper flex flex-col gap-[60px] !pb-0 !pt-[70px]'>
         <SectionHeading title='Customer Loves' subtitle='Popular products' />
-        <ProductGrid products={popular} />
+        <ProductGrid products={popular} bag={bag} />
       </section>
       <Testimonials />
       <PhotoGallery />

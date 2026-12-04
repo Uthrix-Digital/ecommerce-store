@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import {
+  HeartIcon,
   LayoutDashboardIcon,
   LogOutIcon,
   PackageIcon,
@@ -80,6 +81,12 @@ const UserButton = async () => {
             <Link href='/user/profile?tab=orders'>
               <PackageIcon />
               My orders
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild className={menuItemClass}>
+            <Link href='/watchlist'>
+              <HeartIcon />
+              Watchlist
             </Link>
           </DropdownMenuItem>
         </DropdownMenuGroup>

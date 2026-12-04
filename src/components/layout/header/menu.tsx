@@ -1,6 +1,8 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import BagLink from '@/components/layout/header/bag-link';
+import WatchlistDrawer from '@/features/watchlist/components/watchlist-drawer';
+import { getHeaderBag } from '@/components/layout/header-bag';
 import Search from '@/components/layout/header/search';
 import NavLinks from '@/components/layout/header/nav-links';
 import CategoryDrawer from '@/components/layout/header/category-drawer';
@@ -13,7 +15,8 @@ import { signOutUser } from '@/features/auth/actions';
 import { LogOutIcon } from 'lucide-react';
 
 const Menu = async () => {
-  const session = await getSession();
+  // The bag is cached per request (shared with the bag drawer)
+  const [session, bag] = await Promise.all([getSession(), getHeaderBag()]);
 
   return (
     <div className='flex items-center gap-2 md:gap-4'>
@@ -21,6 +24,7 @@ const Menu = async () => {
       {/* Phones: search opens from an icon; bag and account live in the
           bottom tab bar */}
       <MobileSearch />
+      <WatchlistDrawer bag={bag} />
       <div className='hidden md:contents'>
         <BagLink />
         {session && <UserButton />}

@@ -2,12 +2,13 @@
 
 import { useState } from 'react';
 import { Product } from '@/features/products/types';
+import { Bag } from '@/features/bag/types';
 import ProductGrid from '@/features/home/components/product-grid';
 import { cn } from '@/lib/utils';
 
 type Tab = { label: string; products: Product[] };
 
-const TopPicks = ({ tabs }: { tabs: Tab[] }) => {
+const TopPicks = ({ tabs, bag }: { tabs: Tab[]; bag?: Bag }) => {
   // Open the first tab that has products
   const [active, setActive] = useState(() =>
     Math.max(
@@ -42,7 +43,7 @@ const TopPicks = ({ tabs }: { tabs: Tab[] }) => {
           ))}
         </div>
       </div>
-      <ProductGrid products={tabs[active]?.products ?? []} />
+      <ProductGrid products={tabs[active]?.products ?? []} bag={bag} />
     </section>
   );
 };

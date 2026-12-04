@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { Banknote } from 'lucide-react';
 import { getAllProducts, getProductBySlug } from '@/features/products/queries';
 import ProductImages from '@/features/products/components/product-images';
+import WatchlistButton from '@/features/watchlist/components/watchlist-button';
 import ProductTabs from '@/features/products/components/product-tabs';
 import ProductCard from '@/features/products/components/product-card';
 import Rating from '@/features/products/components/rating';
@@ -146,7 +147,16 @@ const ProductDetailsPage = async (props: {
       <div className='wrapper flex flex-col gap-16 !pb-20 !pt-8 max-md:!pb-28 md:gap-20'>
         <section className='grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,610px)_minmax(0,560px)] lg:justify-between'>
           {/* Gallery */}
-          <ProductImages images={product.images} name={product.name} />
+          <ProductImages
+            images={product.images}
+            name={product.name}
+            action={
+              <WatchlistButton
+                productId={product.id}
+                productName={product.name}
+              />
+            }
+          />
 
           {/* Details */}
           <div className='flex flex-col gap-8'>

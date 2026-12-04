@@ -10,6 +10,7 @@ const protectedPaths = [
   /^\/place-order/,
   /^\/user\//,
   /^\/order\//,
+  /^\/watchlist/,
   /^\/admin/,
 ];
 
