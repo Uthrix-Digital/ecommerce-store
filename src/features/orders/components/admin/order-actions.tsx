@@ -21,19 +21,30 @@ import {
   ORDER_TRANSITIONS,
   OrderStatus,
 } from '@/features/orders/status';
+import { isBankTransfer } from '@/features/checkout/payment-methods';
+import { formatOrderRef } from '@/features/orders/reference';
+import { formatCurrency } from '@/lib/utils';
 
 // Admin controls for one order: a button per move the state machine allows
 // from the current status. "Mark as paid" records the payment, takes the stock
 // and emails the receipt; cancelling a paid order puts the stock back.
+// A bank transfer is only marked paid after the admin confirms the money is in
+// the bank account: a slip alone can be faked or reused.
 const OrderActions = ({
   orderId,
   status,
+  paymentMethod,
+  totalPrice,
 }: {
   orderId: string;
   status: OrderStatus;
+  paymentMethod: string;
+  totalPrice: string;
 }) => {
   const [isPending, startTransition] = useTransition();
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [confirmTransfer, setConfirmTransfer] = useState(false);
+  const bankTransfer = isBankTransfer(paymentMethod);
   const { toast } = useToast();
   const router = useRouter();
 
@@ -45,6 +56,7 @@ const OrderActions = ({
         description: res.message,
       });
       setConfirmCancel(false);
+      setConfirmTransfer(false);
     });
 
   const next = ORDER_TRANSITIONS[status];
@@ -53,6 +65,8 @@ const OrderActions = ({
     <div className='flex flex-wrap items-center gap-2'>
       {next
         .filter((to) => to !== 'CANCELLED')
+        // A bank transfer's Mark as paid asks for confirmation (below)
+        .filter((to) => !(bankTransfer && to === 'PAID'))
         .map((to) => (
           <Button
             key={to}
@@ -63,6 +77,45 @@ const OrderActions = ({
             {isPending ? 'Saving...' : ORDER_ACTION_LABELS[to]}
           </Button>
         ))}
+
+      {bankTransfer && next.includes('PAID') && (
+        <AlertDialog open={confirmTransfer} onOpenChange={setConfirmTransfer}>
+          <AlertDialogTrigger asChild>
+            <Button size='sm' disabled={isPending}>
+              {ORDER_ACTION_LABELS.PAID}
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Has the transfer arrived?</AlertDialogTitle>
+              <AlertDialogDescription asChild>
+                <div className='space-y-2'>
+                  <p>
+                    Check your bank account (statement or banking app) for{' '}
+                    <strong>{formatCurrency(totalPrice)}</strong> for order{' '}
+                    <strong>{formatOrderRef(orderId)}</strong>. A slip alone is
+                    not proof: it can be edited or reused.
+                  </p>
+                  <p>
+                    Marking it paid takes the items from stock and emails the
+                    customer a receipt.
+                  </p>
+                </div>
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Not yet</AlertDialogCancel>
+              <Button
+                size='sm'
+                disabled={isPending}
+                onClick={() => moveTo('PAID')}
+              >
+                {isPending ? 'Saving...' : 'Money received: mark as paid'}
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      )}
 
       {next.includes('CANCELLED') && (
         <AlertDialog open={confirmCancel} onOpenChange={setConfirmCancel}>

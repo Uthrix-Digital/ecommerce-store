@@ -7,14 +7,22 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { deleteOrder } from '@/features/orders/actions';
-import { getAllOrders } from '@/features/orders/queries';
+import {
+  countOrdersAwaitingTransfer,
+  getAllOrders,
+} from '@/features/orders/queries';
 import {
   isOrderStatus,
   ORDER_STATUS_LABELS,
   ORDER_STATUSES,
 } from '@/features/orders/status';
 import OrderStatusBadge from '@/features/orders/components/admin/order-status-badge';
-import { cn, formatCurrency, formatDateTime, formatId } from '@/lib/utils';
+import { cn, formatCurrency, formatDateTime } from '@/lib/utils';
+import { formatOrderRef } from '@/features/orders/reference';
+import {
+  isBankTransfer,
+  paymentMethodLabel,
+} from '@/features/checkout/payment-methods';
 import { Metadata } from 'next';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -25,6 +33,21 @@ import { requireAdmin } from '@/lib/auth/guards';
 export const metadata: Metadata = {
   title: 'Admin Orders',
 };
+
+// The status tab for bank transfers waiting for the admin to confirm the money
+const AWAITING_TRANSFER = 'awaiting-transfer';
+
+// What the admin has to check a bank transfer against
+const transferProof = (order: {
+  paymentSlip: string | null;
+  slipSentOnWhatsApp: boolean;
+}) =>
+  [
+    order.paymentSlip && 'Slip uploaded',
+    order.slipSentOnWhatsApp && 'Slip on WhatsApp',
+  ]
+    .filter(Boolean)
+    .join(' · ') || 'No slip yet';
 
 const AdminOrdersPage = async (props: {
   searchParams: Promise<{ page?: string; query?: string; status?: string }>;
@@ -37,13 +60,20 @@ const AdminOrdersPage = async (props: {
 
   await requireAdmin();
 
+  const awaitingTransfer = statusParam === AWAITING_TRANSFER;
   const status = isOrderStatus(statusParam) ? statusParam : undefined;
+  // The tab that is open: a status, the transfer queue, or All
+  const activeTab = awaitingTransfer ? AWAITING_TRANSFER : status;
 
-  const orders = await getAllOrders({
-    page: Number(page) || 1,
-    query: searchText,
-    status,
-  });
+  const [orders, awaitingCount] = await Promise.all([
+    getAllOrders({
+      page: Number(page) || 1,
+      query: searchText,
+      status,
+      awaitingTransfer,
+    }),
+    countOrdersAwaitingTransfer(),
+  ]);
 
   // Status tabs keep the search text and go back to page 1
   const tabHref = (tabStatus?: string) => {
@@ -54,9 +84,13 @@ const AdminOrdersPage = async (props: {
     return qs ? `/admin/orders?${qs}` : '/admin/orders';
   };
 
-  const tabs = [
+  const tabs: { label: string; value?: string }[] = [
     { label: 'All', value: undefined },
     ...ORDER_STATUSES.map((s) => ({ label: ORDER_STATUS_LABELS[s], value: s })),
+    {
+      label: `Awaiting transfer${awaitingCount > 0 ? ` (${awaitingCount})` : ''}`,
+      value: AWAITING_TRANSFER,
+    },
   ];
 
   return (
@@ -66,7 +100,7 @@ const AdminOrdersPage = async (props: {
         {searchText && (
           <div>
             Filtered by <i>&quot;{searchText}&quot;</i>{' '}
-            <Link href={tabHref(status)}>
+            <Link href={tabHref(activeTab)}>
               <Button variant='outline' size='sm'>
                 Remove Filter
               </Button>
@@ -77,7 +111,7 @@ const AdminOrdersPage = async (props: {
 
       <nav aria-label='Filter by status' className='flex flex-wrap gap-2'>
         {tabs.map((tab) => {
-          const active = tab.value === status;
+          const active = tab.value === activeTab;
           return (
             <Link
               key={tab.label}
@@ -96,6 +130,15 @@ const AdminOrdersPage = async (props: {
         })}
       </nav>
 
+      {awaitingTransfer && (
+        <p className='text-sm text-muted-foreground'>
+          Bank transfers waiting for you to confirm the money, oldest first.
+          Search by the order number in the customer&apos;s WhatsApp message
+          (e.g. #3F9A1C) or their phone number, check the amount has reached
+          your bank account, then open the order and mark it paid.
+        </p>
+      )}
+
       <div className='overflow-x-auto rounded-lg border bg-background'>
         <Table>
           <TableHeader>
@@ -104,6 +147,7 @@ const AdminOrdersPage = async (props: {
               <TableHead>DATE</TableHead>
               <TableHead>BUYER</TableHead>
               <TableHead>TOTAL</TableHead>
+              <TableHead>PAYMENT</TableHead>
               <TableHead>STATUS</TableHead>
               <TableHead>ACTIONS</TableHead>
             </TableRow>
@@ -112,7 +156,7 @@ const AdminOrdersPage = async (props: {
             {orders.data.length === 0 && (
               <TableRow>
                 <TableCell
-                  colSpan={6}
+                  colSpan={7}
                   className='py-10 text-center text-muted-foreground'
                 >
                   No orders found
@@ -121,12 +165,22 @@ const AdminOrdersPage = async (props: {
             )}
             {orders.data.map((order) => (
               <TableRow key={order.id}>
-                <TableCell>{formatId(order.id)}</TableCell>
+                <TableCell className='font-mono'>
+                  {formatOrderRef(order.id)}
+                </TableCell>
                 <TableCell>
                   {formatDateTime(order.createdAt).dateTime}
                 </TableCell>
                 <TableCell>{order.user.name}</TableCell>
                 <TableCell>{formatCurrency(order.totalPrice)}</TableCell>
+                <TableCell>
+                  {paymentMethodLabel(order.paymentMethod)}
+                  {isBankTransfer(order.paymentMethod) && (
+                    <span className='block text-xs text-muted-foreground'>
+                      {transferProof(order)}
+                    </span>
+                  )}
+                </TableCell>
                 <TableCell>
                   <OrderStatusBadge status={order.status} />
                 </TableCell>

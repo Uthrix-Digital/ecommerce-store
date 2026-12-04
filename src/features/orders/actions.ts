@@ -7,9 +7,13 @@ import { getUserById } from '@/features/users/queries';
 import { insertOrderSchema } from '@/features/orders/schemas';
 import { prisma } from '@/lib/db/prisma';
 import { BagItem } from '@/features/bag/types';
-import { isBankTransfer } from '@/features/checkout/payment-methods';
+import { z } from 'zod';
+import {
+  BANK_TRANSFER,
+  isBankTransfer,
+} from '@/features/checkout/payment-methods';
 import { isPaymentMethodAvailable } from '@/features/checkout/queries';
-import { paymentProofError } from '@/features/checkout/bank-transfer';
+import { MAX_UNPAID_BANK_TRANSFERS } from '@/features/checkout/bank-transfer';
 import {
   deletePaymentSlip,
   uploadPaymentSlip,
@@ -32,23 +36,20 @@ function revalidateOrderPages(orderId: string) {
   revalidatePath('/product/[slug]', 'page');
 }
 
-// The slip a bank transfer checkout sent, or null. A file input with nothing
-// chosen still sends an empty, unnamed File, which is not a slip.
+// The slip file a form sent, or null. A file input with nothing chosen
+// still sends an empty, unnamed File, which is not a slip.
 function slipFromForm(formData: FormData) {
   const value = formData.get('paymentSlip');
   if (!(value instanceof File)) return null;
   return value.size > 0 || value.name !== '' ? value : null;
 }
 
-// Create order and create the order items. `formData` carries what the
-// place-order page showed: the payment method, and for a bank transfer the
-// proof of payment (`paymentSlip` file and/or `slipSentOnWhatsApp`).
+// Create order and create the order items. `formData` carries the payment
+// method the place-order page showed. A bank transfer order is placed
+// unpaid: its order page then shows the bank details, and the customer
+// uploads the slip there (uploadOrderPaymentSlip) or sends it on WhatsApp.
 export async function createOrder(formData: FormData = new FormData()) {
   const { userId } = await requireUser();
-
-  // Set once the slip is stored, so it can be removed if the order fails
-  let slipKey: string | null = null;
-  let orderCreated = false;
 
   try {
     const bag = await getMyBag();
@@ -93,19 +94,19 @@ export async function createOrder(formData: FormData = new FormData()) {
       };
     }
 
-    // Bank transfer: the customer must upload the slip, or confirm they sent
-    // it on WhatsApp (or both)
-    const bankTransfer = isBankTransfer(user.paymentMethod);
-    const slip = bankTransfer ? slipFromForm(formData) : null;
-    const slipSentOnWhatsApp =
-      bankTransfer && formData.get('slipSentOnWhatsApp') === 'true';
-
-    if (bankTransfer) {
-      const proofError = paymentProofError({
-        slip,
-        sentOnWhatsApp: slipSentOnWhatsApp,
+    // Bank details are shown only on an order page, so placing orders is how
+    // they are reached. Cap the unpaid ones so they can't be farmed with
+    // throwaway orders (and so admins aren't flooded with them).
+    if (isBankTransfer(user.paymentMethod)) {
+      const unpaid = await prisma.order.count({
+        where: { userId, status: 'PENDING', paymentMethod: BANK_TRANSFER },
       });
-      if (proofError) return { success: false, message: proofError };
+      if (unpaid >= MAX_UNPAID_BANK_TRANSFERS) {
+        return {
+          success: false,
+          message: `You already have ${unpaid} bank transfer orders waiting for payment. Please pay for those first, or choose cash on delivery.`,
+        };
+      }
     }
 
     // Create order object
@@ -122,18 +123,12 @@ export async function createOrder(formData: FormData = new FormData()) {
       shippingPrice: bag.shippingPrice,
       taxPrice: bag.taxPrice,
       totalPrice: bag.totalPrice,
-      slipSentOnWhatsApp,
     });
-
-    // Stored last, after every check, so a refused order leaves no file
-    if (slip) slipKey = await uploadPaymentSlip(slip);
 
     // Create a transaction to create order and order items in database
     const insertedOrderId = await prisma.$transaction(async (tx) => {
       // Create order
-      const insertedOrder = await tx.order.create({
-        data: { ...order, paymentSlip: slipKey },
-      });
+      const insertedOrder = await tx.order.create({ data: order });
       // Create order items from the bag items
       for (const item of bag.items as BagItem[]) {
         await tx.orderItem.create({
@@ -160,7 +155,6 @@ export async function createOrder(formData: FormData = new FormData()) {
     });
 
     if (!insertedOrderId) throw new Error('Order not created');
-    orderCreated = true;
 
     return {
       success: true,
@@ -168,9 +162,101 @@ export async function createOrder(formData: FormData = new FormData()) {
       redirectTo: `/order/${insertedOrderId}`,
     };
   } catch (error) {
-    // The order was not saved, so nothing refers to the slip
-    if (!orderCreated) await deletePaymentSlip(slipKey);
     if (isRedirectError(error)) throw error;
+    return { success: false, message: formatError(error) };
+  }
+}
+
+// The signed-in customer's own bank transfer order, while it still waits for
+// payment: the only state in which its slip can change. Same message for
+// "not found" and "not yours", so order ids can't be probed.
+async function findOwnUnpaidTransfer(orderId: string, userId: string) {
+  const id = z.string().uuid().safeParse(orderId);
+  const order = id.success
+    ? await prisma.order.findFirst({
+        where: { id: id.data, userId },
+        select: {
+          id: true,
+          status: true,
+          paymentMethod: true,
+          paymentSlip: true,
+        },
+      })
+    : null;
+
+  if (!order || !isBankTransfer(order.paymentMethod)) {
+    throw new Error('Order not found');
+  }
+  if (order.status !== 'PENDING') {
+    throw new Error('This order is no longer waiting for payment');
+  }
+  return order;
+}
+
+// The customer uploads (or replaces) the bank transfer slip on their order
+// page, after paying with the details shown there
+export async function uploadOrderPaymentSlip(
+  orderId: string,
+  formData: FormData
+) {
+  const { userId } = await requireUser();
+
+  let newKey: string | null = null;
+  try {
+    const order = await findOwnUnpaidTransfer(orderId, userId);
+
+    const slip = slipFromForm(formData);
+    if (!slip) throw new Error('Choose your payment slip to upload');
+
+    newKey = await uploadPaymentSlip(slip);
+
+    // Only if nothing changed meanwhile (admin marked it paid, or another
+    // upload landed first)
+    const { count } = await prisma.order.updateMany({
+      where: {
+        id: order.id,
+        userId,
+        status: 'PENDING',
+        paymentSlip: order.paymentSlip,
+      },
+      data: { paymentSlip: newKey },
+    });
+    if (count === 0) {
+      throw new Error('This order changed. Refresh the page and try again.');
+    }
+
+    // The replaced slip belongs to nothing now
+    await deletePaymentSlip(order.paymentSlip);
+    newKey = null;
+
+    revalidateOrderPages(order.id);
+    return { success: true, message: 'Payment slip uploaded. Thank you!' };
+  } catch (error) {
+    await deletePaymentSlip(newKey);
+    return { success: false, message: formatError(error) };
+  }
+}
+
+// The customer says they sent (or didn't send) the slip on WhatsApp
+export async function setSlipSentOnWhatsApp(orderId: string, sent: boolean) {
+  const { userId } = await requireUser();
+
+  try {
+    const order = await findOwnUnpaidTransfer(orderId, userId);
+
+    await prisma.order.updateMany({
+      where: { id: order.id, userId, status: 'PENDING' },
+      data: { slipSentOnWhatsApp: z.boolean().parse(sent) },
+    });
+
+    revalidateOrderPages(order.id);
+    return {
+      success: true,
+      message: sent
+        ? 'Thanks! We’ll check your slip and confirm your payment.'
+        : 'Noted',
+    };
+  } catch (error) {
     return { success: false, message: formatError(error) };
   }
 }

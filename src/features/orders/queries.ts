@@ -6,6 +6,9 @@ import { PAGE_SIZE } from '@/config/pagination';
 import { Prisma } from '@prisma/client';
 import { requireAdmin, requireUser } from '@/lib/auth/guards';
 import { LOW_STOCK_THRESHOLD } from '@/features/products/constants';
+import { BANK_TRANSFER } from '@/features/checkout/payment-methods';
+import { normalizePhone } from '@/lib/phone';
+import { parseOrderSearch } from '@/features/orders/reference';
 import {
   OPEN_ORDER_STATUSES,
   ORDER_STATUSES,
@@ -151,34 +154,74 @@ export async function getOrderSummary() {
   };
 }
 
-// Get all orders, optionally filtered by buyer name and status
+// The admin orders search: buyer name, order reference (#3F9A1C) or full id,
+// or a phone number (the one on the order, or the buyer's current one), so a
+// bank transfer slip sent on WhatsApp can be matched by its message or sender
+async function orderSearchFilter(
+  text: string
+): Promise<Prisma.OrderWhereInput> {
+  const or: Prisma.OrderWhereInput[] = [
+    { user: { name: { contains: text, mode: 'insensitive' } } },
+  ];
+
+  const order = parseOrderSearch(text);
+  if (order && 'id' in order) or.push({ id: order.id });
+  if (order && 'ref' in order) {
+    // The reference is 6 checked hex characters, safe in a LIKE pattern
+    const rows = await prisma.$queryRaw<Array<{ id: string }>>`
+      SELECT "id" FROM "Order" WHERE "id"::text LIKE ${`%${order.ref}`}`;
+    if (rows.length > 0) or.push({ id: { in: rows.map((row) => row.id) } });
+  }
+
+  const phone = normalizePhone(text);
+  if (phone) {
+    const rows = await prisma.$queryRaw<Array<{ id: string }>>`
+      SELECT "id" FROM "Order" WHERE "shippingAddress"->>'phone' = ${phone}`;
+    if (rows.length > 0) or.push({ id: { in: rows.map((row) => row.id) } });
+    or.push({ user: { phoneNumber: phone } });
+  }
+
+  return { OR: or };
+}
+
+// Get all orders, optionally filtered by search text and status.
+// `awaitingTransfer` lists bank transfer orders still waiting for the admin
+// to confirm the money, oldest first (the queue to work through).
 export async function getAllOrders({
   limit = PAGE_SIZE,
   page,
   query,
   status,
+  awaitingTransfer = false,
 }: {
   limit?: number;
   page: number;
   query?: string;
   status?: OrderStatus;
+  awaitingTransfer?: boolean;
 }) {
   await requireAdmin();
 
+  const text = query && query !== 'all' ? query.trim() : '';
+
   const where: Prisma.OrderWhereInput = {
-    ...(query && query !== 'all'
-      ? { user: { name: { contains: query, mode: 'insensitive' } } }
-      : {}),
-    ...(status ? { status } : {}),
+    ...(text ? await orderSearchFilter(text) : {}),
+    ...(awaitingTransfer
+      ? { status: 'PENDING', paymentMethod: BANK_TRANSFER }
+      : status
+        ? { status }
+        : {}),
   };
 
   const [data, dataCount] = await Promise.all([
     prisma.order.findMany({
       where,
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: awaitingTransfer ? 'asc' : 'desc' },
       take: limit,
       skip: (page - 1) * limit,
       include: { user: { select: { name: true } } },
+      // paymentResult is legacy PayPal/Stripe data
+      omit: { paymentResult: true },
     }),
     prisma.order.count({ where }),
   ]);
@@ -187,4 +230,13 @@ export async function getAllOrders({
     data,
     totalPages: Math.ceil(dataCount / limit),
   };
+}
+
+// How many bank transfer orders wait for the admin to confirm the money
+export async function countOrdersAwaitingTransfer() {
+  await requireAdmin();
+
+  return prisma.order.count({
+    where: { status: 'PENDING', paymentMethod: BANK_TRANSFER },
+  });
 }

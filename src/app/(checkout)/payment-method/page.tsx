@@ -6,7 +6,6 @@ import PaymentMethodForm from '@/features/checkout/components/payment-method-for
 import CheckoutShell from '@/features/checkout/components/checkout-shell';
 import OrderSummary from '@/features/checkout/components/order-summary';
 import { getAvailablePaymentMethods } from '@/features/checkout/queries';
-import { getActiveBankAccounts } from '@/features/bank-accounts/queries';
 
 export const metadata: Metadata = {
   title: 'Select Payment Method',
@@ -23,11 +22,10 @@ const getBagSafe = async () => {
 const PaymentMethodPage = async () => {
   const { userId } = await requireUser();
 
-  const [user, bag, paymentMethods, bankAccounts] = await Promise.all([
+  const [user, bag, paymentMethods] = await Promise.all([
     getUserById(userId),
     getBagSafe(),
     getAvailablePaymentMethods(),
-    getActiveBankAccounts(),
   ]);
 
   return (
@@ -36,7 +34,6 @@ const PaymentMethodPage = async () => {
         <PaymentMethodForm
           preferredPaymentMethod={user.paymentMethod}
           paymentMethods={paymentMethods}
-          bankAccounts={bankAccounts}
         />
         {bag && bag.items.length > 0 && <OrderSummary {...bag} />}
       </div>

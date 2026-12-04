@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import {
   PAYMENT_SLIP_MAX_BYTES,
-  paymentProofError,
+  MAX_UNPAID_BANK_TRANSFERS,
   paymentSlipError,
   slipWhatsAppHref,
 } from '@/features/checkout/bank-transfer';
@@ -52,24 +52,10 @@ describe('paymentSlipError', () => {
   });
 });
 
-describe('paymentProofError', () => {
-  it('needs a slip or the WhatsApp tick', () => {
-    expect(paymentProofError({ slip: null, sentOnWhatsApp: false })).toMatch(
-      /Upload your payment slip/
-    );
-    expect(paymentProofError({ slip: null, sentOnWhatsApp: true })).toBeNull();
-    expect(
-      paymentProofError({ slip: file('image/png'), sentOnWhatsApp: false })
-    ).toBeNull();
-    expect(
-      paymentProofError({ slip: file('image/png'), sentOnWhatsApp: true })
-    ).toBeNull();
-  });
-
-  it('refuses a bad slip even when the tick is set', () => {
-    expect(
-      paymentProofError({ slip: file('text/html'), sentOnWhatsApp: true })
-    ).toMatch(/JPG/);
+describe('MAX_UNPAID_BANK_TRANSFERS', () => {
+  it('allows a few unpaid bank transfer orders, not unlimited', () => {
+    expect(MAX_UNPAID_BANK_TRANSFERS).toBeGreaterThanOrEqual(1);
+    expect(MAX_UNPAID_BANK_TRANSFERS).toBeLessThanOrEqual(5);
   });
 });
 
@@ -82,10 +68,10 @@ describe('WhatsApp links', () => {
   });
 
   it('points the slip link at the store number with the amount', () => {
-    const href = slipWhatsAppHref({ amount: '4927.50', orderRef: 'ab12cd' });
+    const href = slipWhatsAppHref({ amount: '4927.50', orderRef: '#AB12CD' });
     expect(href).toMatch(/^https:\/\/wa\.me\/94\d{9}\?text=/);
     const text = decodeURIComponent(href!.split('?text=')[1]);
-    expect(text).toContain('ab12cd');
+    expect(text).toContain('order #AB12CD');
     expect(text).toContain('4,927.50');
   });
 });

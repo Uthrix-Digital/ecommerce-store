@@ -12,7 +12,6 @@ import {
   DEFAULT_PAYMENT_METHOD,
   isBankTransfer,
 } from '@/features/checkout/payment-methods';
-import type { BankAccountDetails } from '@/features/bank-accounts/types';
 import {
   Form,
   FormControl,
@@ -26,7 +25,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { updateUserPaymentMethod } from '@/features/users/actions';
 import { track } from '@/features/analytics/track';
 import CheckoutCard from '@/features/checkout/components/checkout-card';
-import BankDetails from '@/features/checkout/components/bank-details';
+import BankTransferNote from '@/features/checkout/components/bank-transfer-note';
 import { cn } from '@/lib/utils';
 
 const METHOD_INFO: Record<
@@ -52,12 +51,10 @@ const METHOD_INFO: Record<
 const PaymentMethodForm = ({
   preferredPaymentMethod,
   paymentMethods,
-  bankAccounts,
 }: {
   preferredPaymentMethod: string | null;
   // The methods offered right now (getAvailablePaymentMethods)
   paymentMethods: string[];
-  bankAccounts: BankAccountDetails[];
 }) => {
   const router = useRouter();
   const { toast } = useToast();
@@ -164,15 +161,7 @@ const PaymentMethodForm = ({
             )}
           />
 
-          {isBankTransfer(selectedMethod) && (
-            <div className='flex flex-col gap-3'>
-              <p className='text-sm text-brand-ink2'>
-                Transfer your order total to this account. On the next step you
-                can upload the payment slip, or send it to us on WhatsApp.
-              </p>
-              <BankDetails accounts={bankAccounts} />
-            </div>
-          )}
+          {isBankTransfer(selectedMethod) && <BankTransferNote />}
 
           <button
             type='submit'

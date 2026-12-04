@@ -5,7 +5,7 @@ import OrderDetails from '@/features/orders/components/order-details';
 import { OrderShippingAddress } from '@/features/checkout/types';
 import { requireOrderOwner } from '@/lib/auth/guards';
 import CheckoutShell from '@/features/checkout/components/checkout-shell';
-import { formatId } from '@/lib/utils';
+import { formatOrderRef } from '@/features/orders/reference';
 import TrackEvent from '@/features/analytics/components/track-event';
 import { PURCHASE_WINDOW_MS } from '@/features/analytics/constants';
 import { isBankTransfer } from '@/features/checkout/payment-methods';
@@ -70,7 +70,7 @@ const OrderDetailsPage = async (props: {
         crumbs={[
           { label: 'Home', href: '/' },
           { label: 'My orders', href: '/user/profile?tab=orders' },
-          { label: `Order ${formatId(order.id)}` },
+          { label: `Order ${formatOrderRef(order.id)}` },
         ]}
       >
         <OrderDetails

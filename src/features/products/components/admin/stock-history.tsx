@@ -9,7 +9,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { cn, formatDateTime, formatId } from '@/lib/utils';
+import { cn, formatDateTime } from '@/lib/utils';
+import { formatOrderRef } from '@/features/orders/reference';
 
 const reasonLabels: Record<StockMovementReason, string> = {
   OPENING_BALANCE: 'Opening balance',
@@ -65,7 +66,7 @@ const StockHistory = ({ movements }: { movements: Movement[] }) => (
                         href={`/admin/orders/${m.orderId}`}
                         className='text-brand-blue hover:underline'
                       >
-                        {formatId(m.orderId)}
+                        {formatOrderRef(m.orderId)}
                       </Link>
                     </>
                   )}

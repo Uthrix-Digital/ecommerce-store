@@ -19,7 +19,8 @@ import {
   isPaidStatus,
   type OrderStatus,
 } from '@/features/orders/status';
-import { cn, formatCurrency, formatDateTime, formatId } from '@/lib/utils';
+import { cn, formatCurrency, formatDateTime } from '@/lib/utils';
+import { formatOrderRef } from '@/features/orders/reference';
 
 type AccountOrder = {
   id: string;
@@ -87,7 +88,7 @@ const OrderCard = ({ order }: { order: AccountOrder }) => {
           <div>
             <span className='text-brand-gray'>Order </span>
             <span className='font-bold text-brand-ink'>
-              #{formatId(order.id)}
+              {formatOrderRef(order.id)}
             </span>
           </div>
           <div className='text-brand-body'>

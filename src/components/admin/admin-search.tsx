@@ -13,6 +13,9 @@ const AdminSearch = () => {
       : '/admin/products';
 
   const searchParams = useSearchParams();
+  const onOrders = formActionUrl === '/admin/orders';
+  // Searching keeps the open orders tab (e.g. Awaiting transfer)
+  const status = onOrders ? searchParams.get('status') : null;
   const [queryValue, setQueryValue] = useState(searchParams.get('query') || '');
 
   useEffect(() => {
@@ -23,12 +26,18 @@ const AdminSearch = () => {
     <form action={formActionUrl} method='GET'>
       <Input
         type='search'
-        placeholder='Search...'
+        placeholder={onOrders ? 'Name, order # or phone' : 'Search...'}
+        aria-label={
+          onOrders
+            ? 'Search orders by buyer name, order number or phone'
+            : 'Search'
+        }
         name='query'
         value={queryValue}
         onChange={(e) => setQueryValue(e.target.value)}
         className='w-full max-w-xs md:w-[300px]'
       />
+      {status && <input type='hidden' name='status' value={status} />}
       <button className='sr-only' type='submit'>
         Search
       </button>

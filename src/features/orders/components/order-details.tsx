@@ -1,4 +1,5 @@
-import { formatDateTime, formatId } from '@/lib/utils';
+import { formatDateTime } from '@/lib/utils';
+import { formatOrderRef } from '@/features/orders/reference';
 import { Order } from '@/features/orders/types';
 import CheckoutCard from '@/features/checkout/components/checkout-card';
 import OrderSummary from '@/features/checkout/components/order-summary';
@@ -8,7 +9,7 @@ import {
   paymentMethodLabel,
 } from '@/features/checkout/payment-methods';
 import { slipWhatsAppHref } from '@/features/checkout/bank-transfer';
-import BankDetails from '@/features/checkout/components/bank-details';
+import BankTransferPayment from '@/features/orders/components/bank-transfer-payment';
 import type { BankAccountDetails } from '@/features/bank-accounts/types';
 import { isDeliveredStatus, isPaidStatus } from '@/features/orders/status';
 
@@ -54,10 +55,10 @@ const OrderDetails = ({
   const isPaid = isPaidStatus(status);
   const isDelivered = isDeliveredStatus(status);
   const bankTransfer = isBankTransfer(paymentMethod);
-  // Still to pay: keep showing where to pay and where to send the slip
+  // Still to pay: the only time the store's bank details are shown
   const awaitingTransfer = bankTransfer && status === 'PENDING';
   const whatsapp = awaitingTransfer
-    ? slipWhatsAppHref({ amount: totalPrice, orderRef: formatId(id) })
+    ? slipWhatsAppHref({ amount: totalPrice, orderRef: formatOrderRef(id) })
     : null;
 
   return (
@@ -77,9 +78,14 @@ const OrderDetails = ({
             {statusPill(
               isPaid,
               isPaid ? `Paid at ${formatDateTime(paidAt!).dateTime}` : '',
-              awaitingTransfer ? 'Awaiting payment check' : 'Not paid'
+              !awaitingTransfer
+                ? 'Not paid'
+                : paymentSlip || slipSentOnWhatsApp
+                  ? 'Awaiting payment check'
+                  : 'Awaiting payment'
             )}
-            {bankTransfer && (
+            {/* After payment: what the customer sent, for their records */}
+            {bankTransfer && !awaitingTransfer && (
               <ul className='flex flex-col gap-1 text-sm text-brand-ink2'>
                 <li>
                   Payment slip:{' '}
@@ -100,28 +106,15 @@ const OrderDetails = ({
               </ul>
             )}
             {awaitingTransfer && (
-              <div className='flex flex-col gap-3'>
-                <p className='text-sm text-brand-ink2'>
-                  We&apos;ll confirm your payment once we&apos;ve checked your
-                  transfer.{' '}
-                  {bankAccounts.length > 0
-                    ? "Haven't paid yet? Transfer the total to our account and send us the slip on WhatsApp."
-                    : "Haven't paid yet? Contact us on WhatsApp for our bank details."}
-                </p>
-                {bankAccounts.length > 0 && (
-                  <BankDetails accounts={bankAccounts} amount={totalPrice} />
-                )}
-                {whatsapp && (
-                  <a
-                    href={whatsapp}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                    className='flex h-12 items-center justify-center rounded-lg border border-brand-green font-semibold text-brand-green transition-colors hover:bg-brand-green/10 md:h-[38px]'
-                  >
-                    Send slip on WhatsApp
-                  </a>
-                )}
-              </div>
+              <BankTransferPayment
+                orderId={id}
+                orderRef={formatOrderRef(id)}
+                amount={totalPrice}
+                accounts={bankAccounts}
+                whatsappHref={whatsapp}
+                hasSlip={!!paymentSlip}
+                sentOnWhatsApp={slipSentOnWhatsApp}
+              />
             )}
           </div>
         </CheckoutCard>
@@ -145,7 +138,7 @@ const OrderDetails = ({
         shippingPrice={shippingPrice}
         taxPrice={taxPrice}
         totalPrice={totalPrice}
-        title={`Order ${formatId(id)}`}
+        title={`Order ${formatOrderRef(id)}`}
       />
     </div>
   );

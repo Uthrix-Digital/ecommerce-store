@@ -70,9 +70,9 @@ const SECTIONS: LegalSection[] = [
         </p>
         <p>
           Prices are shown in Sri Lankan rupees (LKR). A {TAX_RATE * 100}% tax
-          is added to the items in your bag and shown separately before you
-          pay. If a product is listed at an obviously wrong price, we may cancel
-          the order and refund you in full.
+          is added to the items in your bag and shown separately before you pay.
+          If a product is listed at an obviously wrong price, we may cancel the
+          order and refund you in full.
         </p>
       </>
     ),
@@ -98,9 +98,10 @@ const SECTIONS: LegalSection[] = [
         We accept cash on delivery and bank transfer. With cash on delivery you
         pay the order total in cash when your order arrives, so please have the
         exact amount ready. With bank transfer you transfer the exact order
-        total to the account shown at checkout and send us the payment slip
-        (upload it at checkout or send it on WhatsApp); we ship the order once
-        we have confirmed the payment. We do not take card payments.
+        total to the account shown on your order page after you place the order,
+        and send us the payment slip (upload it on that page or send it on
+        WhatsApp with your order number); we ship the order once we have
+        confirmed the payment. We do not take card payments.
       </p>
     ),
   },

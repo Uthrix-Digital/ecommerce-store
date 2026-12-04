@@ -3,8 +3,9 @@
 //   CashOnDelivery  the customer pays the courier
 //   BankTransfer    the customer transfers the total to one of the store's
 //                   bank accounts (BankAccount, /admin/bank-accounts) and
-//                   proves it with a slip (uploaded at checkout and/or sent
-//                   on WhatsApp). Offered only while an account is active:
+//                   proves it with a slip (uploaded on the order page and/or
+//                   sent on WhatsApp). Bank details are only shown on the
+//                   customer's own order page, after the order is placed. Offered only while an account is active:
 //                   see getAvailablePaymentMethods (features/checkout/queries.ts)
 // Either way an admin records the payment with "Mark as paid".
 export const CASH_ON_DELIVERY = 'CashOnDelivery';

@@ -10,14 +10,12 @@ import CheckoutCard from '@/features/checkout/components/checkout-card';
 import OrderSummary from '@/features/checkout/components/order-summary';
 import AddressBlock from '@/features/checkout/components/address-block';
 import PlaceOrderForm from '@/features/orders/components/place-order-form';
-import { PlaceOrderProvider } from '@/features/orders/components/place-order-provider';
-import BankTransferProof from '@/features/orders/components/bank-transfer-proof';
+import BankTransferNote from '@/features/checkout/components/bank-transfer-note';
 import {
   isBankTransfer,
   paymentMethodLabel,
 } from '@/features/checkout/payment-methods';
 import { isPaymentMethodAvailable } from '@/features/checkout/queries';
-import { getActiveBankAccounts } from '@/features/bank-accounts/queries';
 
 export const metadata: Metadata = {
   title: 'Place Order',
@@ -48,48 +46,42 @@ const PlaceOrderPage = async () => {
   }
 
   const userAddress = user.address as ShippingAddress;
-  const bankTransfer = isBankTransfer(user.paymentMethod);
-  const bankAccounts = bankTransfer ? await getActiveBankAccounts() : [];
+  // Checked by isPaymentMethodAvailable above
+  const paymentMethod = user.paymentMethod as string;
+  const bankTransfer = isBankTransfer(paymentMethod);
 
   return (
     <CheckoutShell step={3}>
-      <PlaceOrderProvider paymentMethod={user.paymentMethod!}>
-        <div className='grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,492px)_minmax(0,400px)] lg:justify-between'>
-          <div className='flex flex-col gap-10'>
-            <CheckoutCard
-              title='Delivery info'
-              action={<EditLink href='/shipping-address' />}
-            >
-              <AddressBlock
-                address={{ ...userAddress, phone: user.phoneNumber }}
-              />
-            </CheckoutCard>
-            <CheckoutCard
-              title='Payment'
-              subtitle={
-                bankTransfer
-                  ? 'Pay by bank transfer before we ship your order.'
-                  : 'Pay in cash when your order is delivered.'
-              }
-              action={<EditLink href='/payment-method' />}
-            >
-              <p className='flex items-center gap-2 font-semibold text-brand-ink'>
-                <span className='size-3 rounded-full border-[3px] border-brand-blue' />
-                {paymentMethodLabel(user.paymentMethod!)}
-              </p>
-              {bankTransfer && (
-                <BankTransferProof
-                  amount={bag.totalPrice}
-                  bankAccounts={bankAccounts}
-                />
-              )}
-            </CheckoutCard>
-          </div>
-          <OrderSummary {...bag}>
-            <PlaceOrderForm />
-          </OrderSummary>
+      <div className='grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,492px)_minmax(0,400px)] lg:justify-between'>
+        <div className='flex flex-col gap-10'>
+          <CheckoutCard
+            title='Delivery info'
+            action={<EditLink href='/shipping-address' />}
+          >
+            <AddressBlock
+              address={{ ...userAddress, phone: user.phoneNumber }}
+            />
+          </CheckoutCard>
+          <CheckoutCard
+            title='Payment'
+            subtitle={
+              bankTransfer
+                ? 'Pay by bank transfer after you place your order.'
+                : 'Pay in cash when your order is delivered.'
+            }
+            action={<EditLink href='/payment-method' />}
+          >
+            <p className='flex items-center gap-2 font-semibold text-brand-ink'>
+              <span className='size-3 rounded-full border-[3px] border-brand-blue' />
+              {paymentMethodLabel(paymentMethod)}
+            </p>
+            {bankTransfer && <BankTransferNote />}
+          </CheckoutCard>
         </div>
-      </PlaceOrderProvider>
+        <OrderSummary {...bag}>
+          <PlaceOrderForm paymentMethod={paymentMethod} />
+        </OrderSummary>
+      </div>
     </CheckoutShell>
   );
 };

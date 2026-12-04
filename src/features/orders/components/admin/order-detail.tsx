@@ -18,7 +18,8 @@ import {
 import OrderActions from '@/features/orders/components/admin/order-actions';
 import OrderStatusBadge from '@/features/orders/components/admin/order-status-badge';
 import VerifiedBadge from '@/features/users/components/verified-badge';
-import { formatCurrency, formatDateTime, formatId, round2 } from '@/lib/utils';
+import { formatCurrency, formatDateTime, round2 } from '@/lib/utils';
+import { formatOrderRef } from '@/features/orders/reference';
 import { formatPhone, phoneHref } from '@/lib/phone';
 
 // The admin's view of an order: who bought it, what, where it goes, and the
@@ -55,13 +56,18 @@ const AdminOrderDetail = ({ order }: { order: Order }) => {
     <div className='space-y-6'>
       <div className='flex flex-wrap items-start justify-between gap-4'>
         <div className='space-y-2'>
-          <h1 className='h2-bold'>Order {formatId(id)}</h1>
+          <h1 className='h2-bold'>Order {formatOrderRef(id)}</h1>
           <p className='text-sm text-muted-foreground'>
             Placed {formatDateTime(createdAt).dateTime}
           </p>
           <OrderStatusBadge status={status} />
         </div>
-        <OrderActions orderId={id} status={status} />
+        <OrderActions
+          orderId={id}
+          status={status}
+          paymentMethod={paymentMethod}
+          totalPrice={totalPrice}
+        />
       </div>
 
       <div className='grid items-start gap-6 lg:grid-cols-3'>
@@ -201,8 +207,8 @@ const AdminOrderDetail = ({ order }: { order: Order }) => {
                     <dt className='text-muted-foreground'>WhatsApp</dt>
                     <dd>
                       {slipSentOnWhatsApp
-                        ? 'Customer says slip sent'
-                        : 'Not sent'}
+                        ? `Customer says sent (look for ${formatOrderRef(id)})`
+                        : 'Not yet'}
                     </dd>
                   </>
                 )}

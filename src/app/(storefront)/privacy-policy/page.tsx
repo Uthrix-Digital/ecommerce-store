@@ -34,16 +34,17 @@ const SECTIONS: LegalSection[] = [
           <li>
             <strong>Phone number:</strong> the mobile number you add to your
             account or at checkout, and whether you have verified it. Our
-            courier calls this number to arrange the delivery (and, for cash
-            on delivery, the payment). Each order keeps the number it was
-            placed with.
+            courier calls this number to arrange the delivery (and, for cash on
+            delivery, the payment). Each order keeps the number it was placed
+            with.
           </li>
           <li>
             <strong>Bank transfer slips:</strong> if you pay by bank transfer
-            and upload your payment slip at checkout, we keep it privately with
-            your order. It may show your name, bank and account number. Only
-            you and our staff can open it, and we use it only to confirm your
-            payment. Slips you send on WhatsApp are handled the same way.
+            and upload your payment slip on your order page, we keep it
+            privately with your order. It may show your name, bank and account
+            number. Only you and our staff can open it, and we use it only to
+            confirm your payment. Slips you send on WhatsApp are handled the
+            same way.
           </li>
           <li>
             <strong>Orders and bag:</strong> the products in your bag, the
@@ -92,9 +93,9 @@ const SECTIONS: LegalSection[] = [
       <p>
         We accept cash on delivery and bank transfer. With cash on delivery you
         pay when your order arrives. With bank transfer you pay into our bank
-        account yourself and send us the payment slip; we keep the slip only
-        to confirm your payment. We never collect or store card or online
-        banking details.
+        account yourself and send us the payment slip; we keep the slip only to
+        confirm your payment. We never collect or store card or online banking
+        details.
       </p>
     ),
   },

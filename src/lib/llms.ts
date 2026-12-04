@@ -47,7 +47,7 @@ function header() {
     '## Shopping facts',
     '',
     `- Delivery: anywhere in ${siteConfig.country.name}, to the address given at checkout. Shipping is ${fee} per order, free on orders over ${free}.`,
-    '- Payment: cash on delivery, or bank transfer (the customer uploads the payment slip at checkout or sends it on WhatsApp). No card payments.',
+    '- Payment: cash on delivery, or bank transfer (bank details are shown on the order page after ordering; the customer uploads the payment slip there or sends it on WhatsApp). No card payments.',
     `- Tax: ${TAX_RATE * 100}% is added to the item total at checkout.`,
     `- Returns: within ${RETURN_WINDOW_DAYS} days of delivery; unused items in original packaging, faulty or damaged items replaced or refunded in full. ${link('Terms', '/terms-and-conditions#returns')}`,
     '- Ordering: customers need an account to check out.',
