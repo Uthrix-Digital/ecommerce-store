@@ -7,9 +7,12 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
+  BANK_TRANSFER,
+  CASH_ON_DELIVERY,
   DEFAULT_PAYMENT_METHOD,
-  PAYMENT_METHODS,
+  isBankTransfer,
 } from '@/features/checkout/payment-methods';
+import type { BankAccountDetails } from '@/features/bank-accounts/types';
 import {
   Form,
   FormControl,
@@ -18,11 +21,12 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
-import { Banknote, Loader } from 'lucide-react';
+import { Banknote, Landmark, Loader } from 'lucide-react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { updateUserPaymentMethod } from '@/features/users/actions';
 import { track } from '@/features/analytics/track';
 import CheckoutCard from '@/features/checkout/components/checkout-card';
+import BankDetails from '@/features/checkout/components/bank-details';
 import { cn } from '@/lib/utils';
 
 const METHOD_INFO: Record<
@@ -33,17 +37,27 @@ const METHOD_INFO: Record<
     icon: React.ComponentType<{ className?: string }>;
   }
 > = {
-  CashOnDelivery: {
+  [CASH_ON_DELIVERY]: {
     label: 'Cash on delivery',
     hint: 'Pay when your order arrives',
     icon: Banknote,
+  },
+  [BANK_TRANSFER]: {
+    label: 'Bank transfer',
+    hint: 'Transfer to our bank account and send us the slip',
+    icon: Landmark,
   },
 };
 
 const PaymentMethodForm = ({
   preferredPaymentMethod,
+  paymentMethods,
+  bankAccounts,
 }: {
   preferredPaymentMethod: string | null;
+  // The methods offered right now (getAvailablePaymentMethods)
+  paymentMethods: string[];
+  bankAccounts: BankAccountDetails[];
 }) => {
   const router = useRouter();
   const { toast } = useToast();
@@ -54,13 +68,14 @@ const PaymentMethodForm = ({
       // A saved method the store no longer offers falls back to the default
       type:
         preferredPaymentMethod &&
-        PAYMENT_METHODS.includes(preferredPaymentMethod)
+        paymentMethods.includes(preferredPaymentMethod)
           ? preferredPaymentMethod
           : DEFAULT_PAYMENT_METHOD,
     },
   });
 
   const [isPending, startTransition] = useTransition();
+  const selectedMethod = form.watch('type');
 
   const onSubmit = async (values: z.infer<typeof paymentMethodSchema>) => {
     startTransition(async () => {
@@ -82,7 +97,7 @@ const PaymentMethodForm = ({
   return (
     <CheckoutCard
       title='Payment'
-      subtitle='Pay in cash when your order is delivered.'
+      subtitle='Choose how you want to pay for your order.'
     >
       <Form {...form}>
         <form
@@ -101,7 +116,7 @@ const PaymentMethodForm = ({
                     onValueChange={field.onChange}
                     className='flex flex-col gap-3'
                   >
-                    {PAYMENT_METHODS.map((paymentMethod) => {
+                    {paymentMethods.map((paymentMethod) => {
                       const info = METHOD_INFO[paymentMethod] ?? {
                         label: paymentMethod,
                         hint: '',
@@ -148,6 +163,16 @@ const PaymentMethodForm = ({
               </FormItem>
             )}
           />
+
+          {isBankTransfer(selectedMethod) && (
+            <div className='flex flex-col gap-3'>
+              <p className='text-sm text-brand-ink2'>
+                Transfer your order total to this account. On the next step you
+                can upload the payment slip, or send it to us on WhatsApp.
+              </p>
+              <BankDetails accounts={bankAccounts} />
+            </div>
+          )}
 
           <button
             type='submit'

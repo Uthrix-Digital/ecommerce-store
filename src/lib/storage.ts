@@ -20,6 +20,11 @@ export const FILES_ROUTE = '/api/files';
 // else in the bucket (e.g. future private documents) stays private.
 export const PUBLIC_PREFIXES = ['products/', 'banners/'] as const;
 
+// Bank transfer slips (features/orders/payment-slips.ts). Private: they hold
+// customers' bank details, so they are NOT in PUBLIC_PREFIXES and are only
+// served by app/api/orders/[id]/payment-slip after an owner/admin check.
+export const PAYMENT_SLIP_PREFIX = 'payment-slips/';
+
 export function fileUrl(key: string) {
   return `${FILES_ROUTE}/${key}`;
 }

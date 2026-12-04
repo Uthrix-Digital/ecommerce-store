@@ -45,7 +45,7 @@ const FAQS: { q: string; a: React.ReactNode; text: string }[] = [
   },
   {
     q: 'What do I need to know?',
-    text: `You need an account to check out, so register or log in first (anything already in your bag is kept). We accept cash on delivery only: you pay in cash when your order arrives. A ${TAX_RATE * 100}% tax is added to your items at checkout and shown separately in your order summary.`,
+    text: `You need an account to check out, so register or log in first (anything already in your bag is kept). We accept cash on delivery (you pay in cash when your order arrives) and bank transfer (you transfer the total to our bank account and upload the slip at checkout or send it to us on WhatsApp). A ${TAX_RATE * 100}% tax is added to your items at checkout and shown separately in your order summary.`,
     a: (
       <>
         You need an account to check out, so{' '}
@@ -57,7 +57,9 @@ const FAQS: { q: string; a: React.ReactNode; text: string }[] = [
           log in
         </Link>{' '}
         first (anything already in your bag is kept). We accept cash on
-        delivery only: you pay in cash when your order arrives. A{' '}
+        delivery (you pay in cash when your order arrives) and bank transfer
+        (you transfer the total to our bank account and upload the slip at
+        checkout or send it to us on WhatsApp). A{' '}
         {TAX_RATE * 100}% tax is added to your items at checkout and shown
         separately in your order summary.
       </>

@@ -46,7 +46,7 @@ export function organizationJsonLd(): Json {
     telephone: siteConfig.contact.phone,
     areaServed: { '@type': 'Country', name: siteConfig.country.name },
     currenciesAccepted: currencyConfig.code,
-    paymentAccepted: 'Cash on delivery',
+    paymentAccepted: 'Cash on delivery, Bank transfer',
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'customer service',

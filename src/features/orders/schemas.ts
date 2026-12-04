@@ -14,6 +14,11 @@ export const insertOrderSchema = z.object({
     message: 'Invalid payment method',
   }),
   shippingAddress: orderShippingAddressSchema,
+  // Bank transfer proof (see features/checkout/bank-transfer.ts): the private
+  // storage key of the uploaded slip, and whether the customer says they sent
+  // the slip on WhatsApp. Cash on delivery orders have neither.
+  paymentSlip: z.string().nullable().default(null),
+  slipSentOnWhatsApp: z.boolean().default(false),
 });
 
 // Schema for inserting an order item

@@ -2,8 +2,10 @@ import type { OrderStatus } from '@prisma/client';
 
 export type { OrderStatus };
 
-// Order state machine (cash on delivery):
-//   PENDING -> PAID       an admin records the cash; stock is taken
+// Order state machine (cash on delivery or bank transfer):
+//   PENDING -> PAID       an admin records the payment (cash collected, or a
+//                         bank transfer checked against its slip); stock is
+//                         taken
 //   PAID    -> DELIVERED
 //   PENDING -> CANCELLED
 //   PAID    -> CANCELLED  stock is put back
@@ -29,7 +31,7 @@ export function canTransition(from: OrderStatus, to: OrderStatus) {
 // Orders still on their way: not yet delivered and not cancelled
 export const OPEN_ORDER_STATUSES: OrderStatus[] = ['PENDING', 'PAID'];
 
-// Orders whose cash has been collected
+// Orders whose payment has been received
 export const PAID_ORDER_STATUSES: OrderStatus[] = ['PAID', 'DELIVERED'];
 
 export function isPaidStatus(status: OrderStatus) {

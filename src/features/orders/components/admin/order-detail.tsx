@@ -11,7 +11,10 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Order } from '@/features/orders/types';
-import { paymentMethodLabel } from '@/features/checkout/payment-methods';
+import {
+  isBankTransfer,
+  paymentMethodLabel,
+} from '@/features/checkout/payment-methods';
 import OrderActions from '@/features/orders/components/admin/order-actions';
 import OrderStatusBadge from '@/features/orders/components/admin/order-status-badge';
 import VerifiedBadge from '@/features/users/components/verified-badge';
@@ -19,7 +22,8 @@ import { formatCurrency, formatDateTime, formatId, round2 } from '@/lib/utils';
 import { formatPhone, phoneHref } from '@/lib/phone';
 
 // The admin's view of an order: who bought it, what, where it goes, and the
-// cash-on-delivery workflow controls.
+// payment workflow controls (cash on delivery, or a bank transfer whose slip
+// the admin checks before marking the order paid).
 const AdminOrderDetail = ({ order }: { order: Order }) => {
   const {
     id,
@@ -37,6 +41,8 @@ const AdminOrderDetail = ({ order }: { order: Order }) => {
     paidAt,
     deliveredAt,
     cancelledAt,
+    paymentSlip,
+    slipSentOnWhatsApp,
   } = order;
 
   const timeline = [
@@ -175,6 +181,31 @@ const AdminOrderDetail = ({ order }: { order: Order }) => {
               <dl className='grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm'>
                 <dt className='text-muted-foreground'>Method</dt>
                 <dd>{paymentMethodLabel(paymentMethod)}</dd>
+                {isBankTransfer(paymentMethod) && (
+                  <>
+                    <dt className='text-muted-foreground'>Slip</dt>
+                    <dd>
+                      {paymentSlip ? (
+                        <a
+                          href={`/api/orders/${id}/payment-slip`}
+                          target='_blank'
+                          rel='noopener noreferrer'
+                          className='font-semibold text-primary hover:underline'
+                        >
+                          View slip
+                        </a>
+                      ) : (
+                        'Not uploaded'
+                      )}
+                    </dd>
+                    <dt className='text-muted-foreground'>WhatsApp</dt>
+                    <dd>
+                      {slipSentOnWhatsApp
+                        ? 'Customer says slip sent'
+                        : 'Not sent'}
+                    </dd>
+                  </>
+                )}
                 {timeline.map(({ label, at }) =>
                   // Cancelled only shows on cancelled orders
                   label === 'Cancelled' && !at ? null : (

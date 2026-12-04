@@ -204,7 +204,7 @@ const OrdersSection = ({
       id='orders'
       icon={PackageIcon}
       title='My orders'
-      description='Track your orders. You pay in cash when they are delivered.'
+      description='Track your orders and their payment and delivery status.'
     >
       <div className='mb-6 grid grid-cols-3 gap-2 sm:gap-3'>
         <Stat label='Orders' value={String(stats.total)} />

@@ -95,9 +95,12 @@ const SECTIONS: LegalSection[] = [
     title: 'Payment',
     content: (
       <p>
-        We accept cash on delivery only. You pay the order total in cash when
-        your order arrives, so please have the exact amount ready. We do not
-        take card or other online payments.
+        We accept cash on delivery and bank transfer. With cash on delivery you
+        pay the order total in cash when your order arrives, so please have the
+        exact amount ready. With bank transfer you transfer the exact order
+        total to the account shown at checkout and send us the payment slip
+        (upload it at checkout or send it on WhatsApp); we ship the order once
+        we have confirmed the payment. We do not take card payments.
       </p>
     ),
   },

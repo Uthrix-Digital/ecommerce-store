@@ -26,6 +26,8 @@ PurchaseReceiptEmail.PreviewProps = {
       email: 'test@test.com',
     },
     paymentMethod: 'CashOnDelivery',
+    paymentSlip: null,
+    slipSentOnWhatsApp: false,
     shippingAddress: {
       fullName: 'John Doe',
       streetAddress: '12 Galle Road',

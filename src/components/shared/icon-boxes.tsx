@@ -25,9 +25,9 @@ const IconBoxes = () => {
           </div>
           <div className='space-y-2'>
             <WalletCards />
-            <div className='text-sm font-bold'>Cash on Delivery</div>
+            <div className='text-sm font-bold'>Cash or Bank Transfer</div>
             <div className='text-sm text-muted-foreground'>
-              Pay in cash when your order arrives
+              Pay on delivery or by bank transfer
             </div>
           </div>
           <div className='space-y-2'>

@@ -67,7 +67,7 @@ export async function generateMetadata(props: {
     const known = categories.some((c) => c.category === category);
     return {
       title: category,
-      description: `Shop ${category} at ${siteConfig.name}. ${siteConfig.tagline} Cash on delivery across ${siteConfig.country.name}.`,
+      description: `Shop ${category} at ${siteConfig.name}. ${siteConfig.tagline} Cash on delivery and bank transfer across ${siteConfig.country.name}.`,
       alternates: { canonical: categoryPath(category) },
       ...listingRobots(known ? isFirstPage : null),
     };
@@ -75,7 +75,7 @@ export async function generateMetadata(props: {
 
   return {
     title: 'Shop all toys',
-    description: `Browse every toy at ${siteConfig.name}. ${siteConfig.tagline} Cash on delivery across ${siteConfig.country.name}.`,
+    description: `Browse every toy at ${siteConfig.name}. ${siteConfig.tagline} Cash on delivery and bank transfer across ${siteConfig.country.name}.`,
     alternates: { canonical: '/search' },
     ...listingRobots(isFirstPage),
   };

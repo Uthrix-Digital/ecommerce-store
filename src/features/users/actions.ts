@@ -1,5 +1,6 @@
 'use server';
 
+import { isPaymentMethodAvailable } from '@/features/checkout/queries';
 import {
   checkoutDetailsSchema,
   shippingAddressSchema,
@@ -106,6 +107,10 @@ export async function updateUserPaymentMethod(
 
   try {
     const paymentMethod = paymentMethodSchema.parse(data);
+    // Bank transfer is only offered while a bank account is active
+    if (!(await isPaymentMethodAvailable(paymentMethod.type))) {
+      throw new Error('This payment method is not available right now');
+    }
 
     await prisma.user.update({
       where: { id: userId },

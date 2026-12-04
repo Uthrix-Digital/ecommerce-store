@@ -120,7 +120,7 @@ const ProfileForm = ({
           <Field
             label='Phone number'
             htmlFor='profile-phone'
-            hint='Our courier calls this number to deliver your cash-on-delivery orders.'
+            hint='Our courier calls this number to deliver your orders.'
           >
             <div className='relative'>
               <input

@@ -23,7 +23,7 @@ import {
 } from '@/features/orders/status';
 
 // Admin controls for one order: a button per move the state machine allows
-// from the current status. "Mark as paid" records the cash, takes the stock
+// from the current status. "Mark as paid" records the payment, takes the stock
 // and emails the receipt; cancelling a paid order puts the stock back.
 const OrderActions = ({
   orderId,

@@ -14,10 +14,8 @@ import Breadcrumbs from '@/components/shared/breadcrumbs';
 import MobileActionBar from '@/components/mobile/mobile-action-bar';
 import { Product } from '@/features/products/types';
 import { getSession } from '@/lib/auth/guards';
-import {
-  PAYMENT_METHODS,
-  paymentMethodLabel,
-} from '@/features/checkout/payment-methods';
+import { paymentMethodLabel } from '@/features/checkout/payment-methods';
+import { getAvailablePaymentMethods } from '@/features/checkout/queries';
 import { siteConfig } from '@/config/site';
 import { currencyConfig } from '@/config/currency';
 import { baseOpenGraph, toMetaDescription } from '@/lib/metadata';
@@ -66,7 +64,7 @@ const ProductDetailsPage = async (props: {
   const session = await getSession();
   const userId = session?.user?.id;
 
-  const [bag, related] = await Promise.all([
+  const [bag, related, paymentMethods] = await Promise.all([
     getMyBag(),
     getAllProducts({
       query: 'all',
@@ -74,6 +72,7 @@ const ProductDetailsPage = async (props: {
       page: 1,
       limit: 5,
     }),
+    getAvailablePaymentMethods(),
   ]);
 
   const relatedProducts = (convertToPlainObject(related.data) as Product[])
@@ -250,7 +249,7 @@ const ProductDetailsPage = async (props: {
             <div className='flex flex-col gap-4 rounded-[10px] border border-brand-line px-4 py-3.5'>
               <h2 className='font-semibold text-brand-ink'>Payment options</h2>
               <ul className='flex flex-wrap gap-2'>
-                {PAYMENT_METHODS.map((m) => (
+                {paymentMethods.map((m) => (
                   <li
                     key={m}
                     className='flex items-center gap-1.5 rounded-md border border-brand-line bg-white px-2.5 py-1.5 text-xs font-semibold text-brand-ink2'

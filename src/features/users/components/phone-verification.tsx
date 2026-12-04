@@ -97,7 +97,7 @@ const PhoneVerification = ({ phone }: { phone: string }) => {
               <span className='font-semibold text-brand-ink'>
                 {formatPhone(phone)}
               </span>{' '}
-              so our courier can reach you for cash on delivery. We&apos;ll text
+              so our courier can reach you about your delivery. We&apos;ll text
               you a code.
             </>
           )}

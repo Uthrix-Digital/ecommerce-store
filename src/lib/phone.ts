@@ -65,3 +65,9 @@ export function formatPhone(e164: string): string {
 export function phoneHref(e164: string): string {
   return `tel:${e164}`;
 }
+
+/** A WhatsApp chat link (wa.me wants the number as digits only) */
+export function whatsappHref(e164: string, text?: string): string {
+  const base = `https://wa.me/${e164.replace(/\D/g, '')}`;
+  return text ? `${base}?text=${encodeURIComponent(text)}` : base;
+}

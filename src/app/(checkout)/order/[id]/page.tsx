@@ -8,6 +8,8 @@ import CheckoutShell from '@/features/checkout/components/checkout-shell';
 import { formatId } from '@/lib/utils';
 import TrackEvent from '@/features/analytics/components/track-event';
 import { PURCHASE_WINDOW_MS } from '@/features/analytics/constants';
+import { isBankTransfer } from '@/features/checkout/payment-methods';
+import { getActiveBankAccounts } from '@/features/bank-accounts/queries';
 
 export const metadata: Metadata = {
   title: 'Order Details',
@@ -30,6 +32,12 @@ const OrderDetailsPage = async (props: {
   // older orders; keep it out of the client component.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { paymentResult, ...orderDetails } = order;
+
+  // An unpaid bank transfer order shows where to pay (the accounts active now)
+  const bankAccounts =
+    isBankTransfer(order.paymentMethod) && order.status === 'PENDING'
+      ? await getActiveBankAccounts()
+      : [];
 
   // The order page is where checkout lands, so a just-placed order counts as
   // a purchase here, once per order (TrackEvent `once`). Cash on delivery:
@@ -70,6 +78,7 @@ const OrderDetailsPage = async (props: {
             ...orderDetails,
             shippingAddress: order.shippingAddress as OrderShippingAddress,
           }}
+          bankAccounts={bankAccounts}
         />
       </CheckoutShell>
     </>
