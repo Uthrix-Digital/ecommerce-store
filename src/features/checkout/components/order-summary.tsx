@@ -77,10 +77,15 @@ const OrderSummary = ({
             {Number(shippingPrice) === 0 ? 'Free' : formatCurrency(shippingPrice)}
           </dd>
         </div>
-        <div className='flex justify-between'>
-          <dt>Tax</dt>
-          <dd className='font-price font-semibold'>{formatCurrency(taxPrice)}</dd>
-        </div>
+        {/* No tax is charged now; only older orders carry one */}
+        {Number(taxPrice) > 0 && (
+          <div className='flex justify-between'>
+            <dt>Tax</dt>
+            <dd className='font-price font-semibold'>
+              {formatCurrency(taxPrice)}
+            </dd>
+          </div>
+        )}
       </dl>
       <div className='flex justify-between px-2 py-3 text-sm font-semibold text-brand-ink'>
         <span>Total</span>

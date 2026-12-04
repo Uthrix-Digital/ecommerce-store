@@ -254,10 +254,6 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
                   : formatCurrency(bag.shippingPrice)}
               </dd>
             </div>
-            <div className='flex justify-between'>
-              <dt>Tax</dt>
-              <dd className='font-price'>{formatCurrency(bag.taxPrice)}</dd>
-            </div>
             <div className='flex justify-between border-t border-brand-line pt-4 font-semibold'>
               <dt>Total</dt>
               <dd className='font-price'>{formatCurrency(bag.totalPrice)}</dd>

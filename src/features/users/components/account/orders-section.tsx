@@ -171,8 +171,12 @@ const OrderCard = ({ order }: { order: AccountOrder }) => {
               ? 'Free'
               : formatCurrency(order.shippingPrice)}
           </dd>
-          <dt>Tax</dt>
-          <dd className='text-right'>{formatCurrency(order.taxPrice)}</dd>
+          {Number(order.taxPrice) > 0 && (
+            <>
+              <dt>Tax</dt>
+              <dd className='text-right'>{formatCurrency(order.taxPrice)}</dd>
+            </>
+          )}
           <dt className='font-bold text-brand-ink'>Total</dt>
           <dd className='text-right font-bold text-brand-ink'>
             {formatCurrency(order.totalPrice)}

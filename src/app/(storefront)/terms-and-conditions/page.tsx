@@ -7,7 +7,6 @@ import { emailHref, siteConfig } from '@/config/site';
 import {
   FREE_SHIPPING_THRESHOLD,
   SHIPPING_FEE,
-  TAX_RATE,
 } from '@/features/bag/pricing';
 import { formatCurrency } from '@/lib/utils';
 
@@ -17,7 +16,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/terms-and-conditions' },
 };
 
-// Prices, shipping, tax and payment methods below mirror
+// Prices, shipping and payment methods below mirror
 // features/bag/pricing.ts and config PAYMENT_METHODS. Update both together.
 const SECTIONS: LegalSection[] = [
   {
@@ -69,8 +68,8 @@ const SECTIONS: LegalSection[] = [
           product, and supervise young children during play.
         </p>
         <p>
-          Prices are shown in Sri Lankan rupees (LKR). A {TAX_RATE * 100}% tax
-          is added to the items in your bag and shown separately before you pay.
+          Prices are shown in Sri Lankan rupees (LKR). No tax is added at
+          checkout: you pay the product prices plus shipping.
           If a product is listed at an obviously wrong price, we may cancel the
           order and refund you in full.
         </p>

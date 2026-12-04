@@ -131,7 +131,7 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
               </span>
             </div>
             <p className='-mt-2 text-sm text-brand-gray'>
-              Shipping and tax are added at checkout.
+              Shipping is added at checkout.
             </p>
             <DrawerClose asChild>
               <Link

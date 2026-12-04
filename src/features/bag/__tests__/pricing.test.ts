@@ -25,12 +25,12 @@ describe('calcPrice', () => {
     expect(bag.shippingPrice).toBe(SHIPPING_FEE.toFixed(2));
   });
 
-  it('ships free above the threshold and adds 15% tax', () => {
+  it('ships free above the threshold and charges no tax', () => {
     expect(calcPrice([item('8000.00', 2)])).toEqual({
       itemsPrice: '16000.00',
       shippingPrice: '0.00',
-      taxPrice: '2400.00',
-      totalPrice: '18400.00',
+      taxPrice: '0.00',
+      totalPrice: '16000.00',
     });
   });
 });

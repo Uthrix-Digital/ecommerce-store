@@ -117,13 +117,6 @@ export function productJsonLd(product: JsonLdProduct): Json {
       url,
       price: price.toFixed(2),
       priceCurrency: currencyConfig.code,
-      // Tax is added at checkout (features/bag/pricing.ts)
-      priceSpecification: {
-        '@type': 'UnitPriceSpecification',
-        price: price.toFixed(2),
-        priceCurrency: currencyConfig.code,
-        valueAddedTaxIncluded: false,
-      },
       availability:
         product.stock > 0
           ? 'https://schema.org/InStock'

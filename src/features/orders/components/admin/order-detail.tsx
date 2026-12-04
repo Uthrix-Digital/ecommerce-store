@@ -123,8 +123,13 @@ const AdminOrderDetail = ({ order }: { order: Order }) => {
                   ? 'Free'
                   : formatCurrency(shippingPrice)}
               </dd>
-              <dt className='text-muted-foreground'>Tax</dt>
-              <dd className='text-right'>{formatCurrency(taxPrice)}</dd>
+              {/* No tax is charged now; only older orders carry one */}
+              {Number(taxPrice) > 0 && (
+                <>
+                  <dt className='text-muted-foreground'>Tax</dt>
+                  <dd className='text-right'>{formatCurrency(taxPrice)}</dd>
+                </>
+              )}
               <dt className='border-t pt-2 font-semibold'>Total</dt>
               <dd className='border-t pt-2 text-right font-semibold'>
                 {formatCurrency(totalPrice)}

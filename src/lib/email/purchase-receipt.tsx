@@ -131,7 +131,10 @@ export default function PurchaseReceiptEmail({ order }: OrderInformationProps) {
               ))}
               {[
                 { name: 'Items', price: order.itemsPrice },
-                { name: 'Tax', price: order.taxPrice },
+                // No tax is charged now; only older orders carry one
+                ...(Number(order.taxPrice) > 0
+                  ? [{ name: 'Tax', price: order.taxPrice }]
+                  : []),
                 { name: 'Shipping', price: order.shippingPrice },
                 { name: 'Total', price: order.totalPrice },
               ].map(({ name, price }) => (
