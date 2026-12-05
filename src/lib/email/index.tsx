@@ -6,6 +6,8 @@ dotenv.config();
 
 import PurchaseReceiptEmail from './purchase-receipt';
 import AuthLinkEmail from './auth-link-email';
+import { receiptImages } from './receipt-images';
+import { formatOrderRef } from '@/features/orders/reference';
 
 const SENDER_EMAIL = process.env.SENDER_EMAIL || 'onboarding@resend.dev';
 
@@ -61,10 +63,17 @@ export const sendResetPasswordEmail = (user: EmailUser, url: string) =>
   });
 
 export const sendPurchaseReceipt = async ({ order }: { order: Order }) => {
-  await resend.emails.send({
+  const { attachments, imageSrc } = await receiptImages(order.orderitems);
+
+  const { error } = await resend.emails.send({
     from: `${siteConfig.name} <${SENDER_EMAIL}>`,
     to: order.user.email,
-    subject: `Order Confirmation ${order.id}`,
-    react: <PurchaseReceiptEmail order={order} />,
+    subject: `Your ${siteConfig.name} receipt for order ${formatOrderRef(order.id)}`,
+    react: <PurchaseReceiptEmail order={order} imageSrc={imageSrc} />,
+    attachments,
   });
+
+  if (error) {
+    throw new Error(`Could not send receipt: ${error.message}`);
+  }
 };

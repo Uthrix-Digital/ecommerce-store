@@ -92,10 +92,16 @@ async function emailReceipt(orderId: string) {
 
   if (!order) return;
 
-  sendPurchaseReceipt({
-    order: {
-      ...order,
-      shippingAddress: order.shippingAddress as ShippingAddress,
-    },
-  });
+  // Awaited so a serverless function can't freeze before the email is out.
+  // The order is already PAID, so a failed email is only logged.
+  try {
+    await sendPurchaseReceipt({
+      order: {
+        ...order,
+        shippingAddress: order.shippingAddress as ShippingAddress,
+      },
+    });
+  } catch (error) {
+    console.error(`[receipt] order ${orderId}:`, error);
+  }
 }

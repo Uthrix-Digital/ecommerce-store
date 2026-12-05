@@ -1,12 +1,15 @@
 import 'dotenv/config';
 import {
   Body,
+  Button,
   Column,
   Container,
   Head,
   Heading,
+  Hr,
   Html,
   Img,
+  Link,
   Preview,
   Row,
   Section,
@@ -14,12 +17,15 @@ import {
   Text,
 } from '@react-email/components';
 import { Order } from '@/features/orders/types';
-import { siteConfig } from '@/config/site';
+import { formatOrderRef } from '@/features/orders/reference';
+import { paymentMethodLabel } from '@/features/checkout/payment-methods';
+import { siteConfig, emailHref } from '@/config/site';
 import { formatCurrency } from '@/lib/utils';
+
 // Sample order for `npm run email` previews only.
 PurchaseReceiptEmail.PreviewProps = {
   order: {
-    id: crypto.randomUUID(),
+    id: '875f87b7-c657-4c47-8187-78f4836e5ebe',
     userId: '123',
     user: {
       name: 'John Doe',
@@ -34,10 +40,11 @@ PurchaseReceiptEmail.PreviewProps = {
       city: 'Colombo',
       postalCode: '00300',
       country: 'Sri Lanka',
+      phone: '0771234567',
     },
     createdAt: new Date(),
-    totalPrice: '4927.50',
-    taxPrice: '577.50',
+    totalPrice: '4350.00',
+    taxPrice: '0.00',
     shippingPrice: '500.00',
     itemsPrice: '3850.00',
     orderitems: [
@@ -46,7 +53,7 @@ PurchaseReceiptEmail.PreviewProps = {
         productId: '1',
         slug: 'felt-cot-mobile',
         qty: 1,
-        image: '/images/products/placeholder.png',
+        image: '/icons/icon-192.png',
         price: '2850.00',
       },
       {
@@ -54,97 +61,295 @@ PurchaseReceiptEmail.PreviewProps = {
         productId: '2',
         slug: 'felt-finger-puppets-3-pack',
         qty: 2,
-        image: '/images/products/placeholder.png',
+        image: '/icons/icon-192.png',
         price: '500.00',
       },
     ],
-    status: 'DELIVERED',
+    status: 'PAID',
     cancelledAt: null,
-    deliveredAt: new Date(),
+    deliveredAt: null,
     paidAt: new Date(),
   },
-} satisfies OrderInformationProps;
+} satisfies PurchaseReceiptEmailProps;
 
 const dateFormatter = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
 
-type OrderInformationProps = {
+// Brand colours (tailwind.config.ts / globals.css), written out because mail
+// clients don't get the site's CSS variables.
+const BRAND = '#0F83B2';
+const ACCENT = '#F8EDF8';
+
+type PurchaseReceiptEmailProps = {
   order: Order;
+  // Image URL → src to use, filled by sendPurchaseReceipt with `cid:` inline
+  // attachments (lib/email/receipt-images.ts). An item missing from the map
+  // gets a placeholder. Without the map (previews), images link to the site.
+  imageSrc?: Record<string, string>;
 };
 
-export default function PurchaseReceiptEmail({ order }: OrderInformationProps) {
+function itemImageSrc(
+  image: string,
+  imageSrc: PurchaseReceiptEmailProps['imageSrc']
+) {
+  if (imageSrc) return imageSrc[image];
+  return image.startsWith('/') ? `${siteConfig.url}${image}` : image;
+}
+
+export default function PurchaseReceiptEmail({
+  order,
+  imageSrc,
+}: PurchaseReceiptEmailProps) {
+  const ref = formatOrderRef(order.id);
+  const firstName = order.user.name.split(' ')[0] || order.user.name;
+  const address = order.shippingAddress;
+  const totals = [
+    { name: 'Subtotal', price: order.itemsPrice },
+    // No tax is charged now; only older orders carry one
+    ...(Number(order.taxPrice) > 0
+      ? [{ name: 'Tax', price: order.taxPrice }]
+      : []),
+    {
+      name: 'Shipping',
+      price: order.shippingPrice,
+      free: Number(order.shippingPrice) === 0,
+    },
+  ];
+
   return (
     <Html>
-      <Preview>View order receipt</Preview>
+      <Head />
+      <Preview>
+        {`Your ${siteConfig.name} receipt for order ${ref} – ${formatCurrency(order.totalPrice)}`}
+      </Preview>
       <Tailwind>
-        <Head />
-        <Body className='font-sans bg-white'>
-          <Container className='max-w-xl'>
-            <Heading>Purchase Receipt</Heading>
-            <Section>
+        <Body
+          className='m-0 py-8 font-sans'
+          style={{ backgroundColor: '#f4f6f8' }}
+        >
+          <Container className='mx-auto w-full max-w-[600px] overflow-hidden rounded-xl bg-white'>
+            {/* Header */}
+            <Section
+              className='px-8 py-6 text-center'
+              style={{ backgroundColor: BRAND }}
+            >
+              <Link href={siteConfig.url} className='no-underline'>
+                <Text className='m-0 text-2xl font-bold tracking-wide text-white'>
+                  {siteConfig.name}
+                </Text>
+              </Link>
+              <Text className='m-0 mt-1 text-sm text-white opacity-80'>
+                {siteConfig.tagline}
+              </Text>
+            </Section>
+
+            {/* Thanks + order number */}
+            <Section className='px-8 pt-8 text-center'>
+              <Heading
+                as='h1'
+                className='m-0 text-2xl font-bold'
+                style={{ color: '#1f2937' }}
+              >
+                Thank you for your order, {firstName}!
+              </Heading>
+              <Text className='mx-auto mb-0 mt-3 max-w-[440px] text-[15px] leading-6 text-gray-600'>
+                We&apos;ve received your payment. Here&apos;s your purchase
+                receipt; keep it for your records.
+              </Text>
+              <Section
+                className='mx-auto mt-6 w-auto rounded-lg px-6 py-3'
+                style={{ backgroundColor: ACCENT }}
+              >
+                <Text className='m-0 text-xs font-semibold uppercase tracking-widest text-gray-500'>
+                  Order number
+                </Text>
+                <Text
+                  className='m-0 mt-1 text-[28px] font-bold leading-9 tracking-wider'
+                  style={{ color: BRAND }}
+                >
+                  {ref}
+                </Text>
+              </Section>
+            </Section>
+
+            {/* Order details */}
+            <Section className='px-8 pt-8'>
               <Row>
-                <Column>
-                  <Text className='mb-0 mr-4 text-gray-500 whitespace-nowrap text-nowrap'>
-                    Order ID
+                <Column className='w-1/3 align-top'>
+                  <Text className='m-0 text-xs uppercase tracking-wide text-gray-500'>
+                    Order date
                   </Text>
-                  <Text className='mt-0 mr-4'>{order.id.toString()}</Text>
-                </Column>
-                <Column>
-                  <Text className='mb-0 mr-4 text-gray-500 whitespace-nowrap text-nowrap'>
-                    Purchase Date
-                  </Text>
-                  <Text className='mt-0 mr-4'>
+                  <Text className='m-0 mt-1 text-sm font-semibold text-gray-800'>
                     {dateFormatter.format(order.createdAt)}
                   </Text>
                 </Column>
-                <Column>
-                  <Text className='mb-0 mr-4 text-gray-500 whitespace-nowrap text-nowrap'>
-                    Price Paid
+                <Column className='w-1/3 align-top'>
+                  <Text className='m-0 text-xs uppercase tracking-wide text-gray-500'>
+                    Payment
                   </Text>
-                  <Text className='mt-0 mr-4'>
+                  <Text className='m-0 mt-1 text-sm font-semibold text-gray-800'>
+                    {paymentMethodLabel(order.paymentMethod)}
+                  </Text>
+                </Column>
+                <Column className='w-1/3 align-top' align='right'>
+                  <Text className='m-0 text-xs uppercase tracking-wide text-gray-500'>
+                    Amount paid
+                  </Text>
+                  <Text className='m-0 mt-1 text-sm font-semibold text-gray-800'>
                     {formatCurrency(order.totalPrice)}
                   </Text>
                 </Column>
               </Row>
             </Section>
-            <Section className='border border-solid border-gray-500 rounded-lg p-4 md:p-6 my-4'>
-              {order.orderitems.map((item) => (
-                <Row key={item.productId} className='mt-8'>
-                  <Column className='w-20'>
-                    <Img
-                      width='80'
-                      alt={item.name}
-                      className='rounded'
-                      src={
-                        item.image.startsWith('/')
-                          ? `${siteConfig.url}${item.image}`
-                          : item.image
-                      }
-                    />
+
+            {/* Items */}
+            <Section className='px-8 pt-6'>
+              <Text className='m-0 mb-2 text-base font-bold text-gray-800'>
+                Items ordered
+              </Text>
+              <Hr className='m-0 border-gray-200' />
+              {order.orderitems.map((item) => {
+                const src = itemImageSrc(item.image, imageSrc);
+                return (
+                  <Section key={item.productId}>
+                    <Row className='py-4'>
+                      <Column className='w-[80px] align-middle'>
+                        {src ? (
+                          <Img
+                            src={src}
+                            width='64'
+                            height='64'
+                            alt={item.name}
+                            className='rounded-lg border border-solid border-gray-200'
+                            style={{ objectFit: 'cover' }}
+                          />
+                        ) : (
+                          <Section
+                            className='h-[64px] w-[64px] rounded-lg text-center'
+                            style={{ backgroundColor: ACCENT }}
+                          >
+                            <Text
+                              className='m-0 text-xl font-bold leading-[64px]'
+                              style={{ color: BRAND }}
+                            >
+                              {item.name.charAt(0)}
+                            </Text>
+                          </Section>
+                        )}
+                      </Column>
+                      <Column className='align-middle'>
+                        <Link
+                          href={`${siteConfig.url}/product/${item.slug}`}
+                          className='text-sm font-semibold text-gray-800 no-underline'
+                        >
+                          {item.name}
+                        </Link>
+                        <Text className='m-0 mt-1 text-[13px] text-gray-500'>
+                          Qty {item.qty} × {formatCurrency(item.price)}
+                        </Text>
+                      </Column>
+                      <Column
+                        align='right'
+                        className='w-[110px] align-middle text-sm font-semibold text-gray-800'
+                      >
+                        {formatCurrency(
+                          (Number(item.price) * item.qty).toFixed(2)
+                        )}
+                      </Column>
+                    </Row>
+                    <Hr className='m-0 border-gray-200' />
+                  </Section>
+                );
+              })}
+            </Section>
+
+            {/* Totals */}
+            <Section className='px-8 pt-4'>
+              {totals.map(({ name, price, free }) => (
+                <Row key={name}>
+                  <Column>
+                    <Text className='m-0 py-1 text-sm text-gray-600'>
+                      {name}
+                    </Text>
                   </Column>
-                  <Column className='align-top'>
-                    {item.name} x {item.qty}
-                  </Column>
-                  <Column align='right' className='align-top'>
-                    {formatCurrency(item.price)}
+                  <Column align='right'>
+                    <Text className='m-0 py-1 text-sm text-gray-800'>
+                      {free ? 'Free' : formatCurrency(price)}
+                    </Text>
                   </Column>
                 </Row>
               ))}
-              {[
-                { name: 'Items', price: order.itemsPrice },
-                // No tax is charged now; only older orders carry one
-                ...(Number(order.taxPrice) > 0
-                  ? [{ name: 'Tax', price: order.taxPrice }]
-                  : []),
-                { name: 'Shipping', price: order.shippingPrice },
-                { name: 'Total', price: order.totalPrice },
-              ].map(({ name, price }) => (
-                <Row key={name} className='py-1'>
-                  <Column align='right'>{name}: </Column>
-                  <Column align='right' width={70} className='align-top'>
-                    <Text className='m-0'>{formatCurrency(price)}</Text>
-                  </Column>
-                </Row>
-              ))}
+              <Hr className='my-3 border-gray-200' />
+              <Row>
+                <Column>
+                  <Text className='m-0 text-base font-bold text-gray-800'>
+                    Total
+                  </Text>
+                </Column>
+                <Column align='right'>
+                  <Text
+                    className='m-0 text-lg font-bold'
+                    style={{ color: BRAND }}
+                  >
+                    {formatCurrency(order.totalPrice)}
+                  </Text>
+                </Column>
+              </Row>
+            </Section>
+
+            {/* Shipping address */}
+            <Section className='px-8 pt-8'>
+              <Section className='rounded-lg border border-solid border-gray-200 px-5 py-4'>
+                <Text className='m-0 text-xs uppercase tracking-wide text-gray-500'>
+                  Shipping to
+                </Text>
+                <Text className='m-0 mt-2 text-sm leading-6 text-gray-800'>
+                  <strong>{address.fullName}</strong>
+                  <br />
+                  {address.streetAddress}
+                  <br />
+                  {address.city} {address.postalCode}
+                  <br />
+                  {address.country}
+                  {address.phone ? (
+                    <>
+                      <br />
+                      {address.phone}
+                    </>
+                  ) : null}
+                </Text>
+              </Section>
+            </Section>
+
+            {/* Call to action */}
+            <Section className='px-8 py-8 text-center'>
+              <Button
+                href={`${siteConfig.url}/order/${order.id}`}
+                className='rounded-lg px-6 py-3 text-sm font-semibold text-white'
+                style={{ backgroundColor: BRAND }}
+              >
+                View your order
+              </Button>
+            </Section>
+
+            {/* Footer */}
+            <Section
+              className='px-8 py-6 text-center'
+              style={{ backgroundColor: '#f9fafb' }}
+            >
+              <Text className='m-0 text-[13px] leading-5 text-gray-500'>
+                Questions about your order? Contact us
+                at{' '}
+                <Link href={emailHref} style={{ color: BRAND }}>
+                  {siteConfig.contact.email}
+                </Link>{' '}
+                · {siteConfig.contact.phone}
+                <br />
+                Please mention your order number <strong>{ref}</strong>.
+              </Text>
+              <Text className='m-0 mt-4 text-xs text-gray-400'>
+                © {new Date().getFullYear()} {siteConfig.name}.{' '}
+                {siteConfig.country.name}.
+              </Text>
             </Section>
           </Container>
         </Body>
