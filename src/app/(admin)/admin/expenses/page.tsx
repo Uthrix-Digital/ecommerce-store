@@ -76,7 +76,7 @@ const AdminExpensesPage = async (props: {
 
   return (
     <div className='space-y-6'>
-      <header className='flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between'>
+      <header className='flex flex-col gap-3 xl:flex-row xl:items-start xl:justify-between'>
         <div className='flex items-start justify-between gap-3'>
           <div>
             <h1 className='h2-bold'>Expenses</h1>
@@ -90,7 +90,7 @@ const AdminExpensesPage = async (props: {
             </Link>
           </Button>
         </div>
-        <div className='flex flex-wrap items-center gap-2'>
+        <div className='flex flex-col gap-2 xl:items-end'>
           <PeriodPicker period={period} basePath={BASE_PATH} />
           <Button asChild size='sm' className='hidden xl:inline-flex'>
             <Link href='/admin/expenses/create'>
