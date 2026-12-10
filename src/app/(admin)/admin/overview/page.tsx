@@ -32,7 +32,10 @@ import { getOrderSummary } from '@/features/orders/queries';
 import OrderStatusBadge from '@/features/orders/components/admin/order-status-badge';
 import { LOW_STOCK_THRESHOLD } from '@/features/products/constants';
 import { paymentMethodLabel } from '@/features/checkout/payment-methods';
-import { ORDER_SOURCE_LABELS } from '@/features/orders/channels';
+import {
+  ORDER_SOURCE_LABELS,
+  orderCustomerName,
+} from '@/features/orders/channels';
 import {
   getActionQueue,
   getCategoryBreakdown,
@@ -294,7 +297,7 @@ const AdminOverviewPage = async (props: {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>BUYER</TableHead>
+                    <TableHead>CUSTOMER</TableHead>
                     <TableHead>DATE</TableHead>
                     <TableHead>TOTAL</TableHead>
                     <TableHead>STATUS</TableHead>
@@ -305,7 +308,7 @@ const AdminOverviewPage = async (props: {
                   {summary.latestSales.map((order) => (
                     <TableRow key={order.id}>
                       <TableCell>
-                        {order?.user?.name ? order.user.name : 'Deleted User'}
+                        {orderCustomerName(order)}
                       </TableCell>
                       <TableCell>
                         {formatDateTime(order.createdAt).dateOnly}
