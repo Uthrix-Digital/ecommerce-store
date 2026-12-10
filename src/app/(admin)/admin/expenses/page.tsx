@@ -15,7 +15,11 @@ import DeleteDialog from '@/components/shared/delete-dialog';
 import Pagination from '@/components/shared/pagination';
 import { requireAdmin } from '@/lib/auth/guards';
 import { cn, formatCurrency } from '@/lib/utils';
-import { parsePeriod, PeriodParams } from '@/features/dashboard/period';
+import {
+  formatPeriodRange,
+  parsePeriod,
+  PeriodParams,
+} from '@/features/dashboard/period';
 import PeriodPicker from '@/features/dashboard/components/admin/period-picker';
 import ShareList from '@/features/dashboard/components/admin/share-list';
 import {
@@ -72,16 +76,29 @@ const AdminExpensesPage = async (props: {
 
   return (
     <div className='space-y-6'>
-      <div className='flex flex-wrap items-center gap-3'>
-        <h1 className='h2-bold'>Expenses</h1>
-        <Button asChild size='sm' className='ml-auto'>
-          <Link href='/admin/expenses/create'>
-            <PlusIcon className='size-4' aria-hidden='true' /> Add expense
-          </Link>
-        </Button>
-      </div>
-
-      <PeriodPicker period={period} basePath={BASE_PATH} />
+      <header className='flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between'>
+        <div className='flex items-start justify-between gap-3'>
+          <div>
+            <h1 className='h2-bold'>Expenses</h1>
+            <p className='text-xs text-muted-foreground'>
+              {period.label}: {formatPeriodRange(period)}
+            </p>
+          </div>
+          <Button asChild size='sm' className='xl:hidden'>
+            <Link href='/admin/expenses/create'>
+              <PlusIcon className='size-4' aria-hidden='true' /> Add expense
+            </Link>
+          </Button>
+        </div>
+        <div className='flex flex-wrap items-center gap-2'>
+          <PeriodPicker period={period} basePath={BASE_PATH} />
+          <Button asChild size='sm' className='hidden xl:inline-flex'>
+            <Link href='/admin/expenses/create'>
+              <PlusIcon className='size-4' aria-hidden='true' /> Add expense
+            </Link>
+          </Button>
+        </div>
+      </header>
 
       <div className='grid items-start gap-4 xl:grid-cols-12'>
         <div className='space-y-3 xl:col-span-8'>
