@@ -21,6 +21,13 @@ import VerifiedBadge from '@/features/users/components/verified-badge';
 import { formatCurrency, formatDateTime, round2 } from '@/lib/utils';
 import { formatOrderRef } from '@/features/orders/reference';
 import { formatPhone, phoneHref } from '@/lib/phone';
+import OrderDetailsForm from '@/features/orders/components/admin/order-details-form';
+import {
+  balanceDue,
+  ORDER_SOURCE_LABELS,
+  PAYMENT_STATE_LABELS,
+  paymentState,
+} from '@/features/orders/channels';
 
 // The admin's view of an order: who bought it, what, where it goes, and the
 // payment workflow controls (cash on delivery, or a bank transfer whose slip
@@ -44,7 +51,15 @@ const AdminOrderDetail = ({ order }: { order: Order }) => {
     cancelledAt,
     paymentSlip,
     slipSentOnWhatsApp,
+    source,
+    invoiceNumber,
+    advancePaid,
+    deliveryMethod,
+    fulfilment,
+    notes,
+    enteredBy,
   } = order;
+  const balance = balanceDue(order);
 
   const timeline = [
     { label: 'Paid', at: paidAt },
@@ -58,7 +73,9 @@ const AdminOrderDetail = ({ order }: { order: Order }) => {
         <div className='space-y-2'>
           <h1 className='h2-bold'>Order {formatOrderRef(id)}</h1>
           <p className='text-sm text-muted-foreground'>
-            Placed {formatDateTime(createdAt).dateTime}
+            {invoiceNumber && <>{invoiceNumber} · </>}
+            {ORDER_SOURCE_LABELS[source]} · {formatDateTime(createdAt).dateTime}
+            {enteredBy && <> · entered by {enteredBy.name}</>}
           </p>
           <OrderStatusBadge status={status} />
         </div>
@@ -87,7 +104,7 @@ const AdminOrderDetail = ({ order }: { order: Order }) => {
               </TableHeader>
               <TableBody>
                 {orderitems.map((item) => (
-                  <TableRow key={item.productId}>
+                  <TableRow key={item.id ?? item.productId}>
                     <TableCell>
                       <Link
                         href={`/admin/products/${item.productId}`}
@@ -100,7 +117,16 @@ const AdminOrderDetail = ({ order }: { order: Order }) => {
                           height={40}
                           className='size-10 rounded-md border object-cover'
                         />
-                        {item.name}
+                        <span>
+                          {item.name}
+                          {(item.size || item.color) && (
+                            <span className='block text-xs text-muted-foreground'>
+                              {[item.size, item.color]
+                                .filter(Boolean)
+                                .join(' · ')}
+                            </span>
+                          )}
+                        </span>
                       </Link>
                     </TableCell>
                     <TableCell className='text-right'>
@@ -134,6 +160,20 @@ const AdminOrderDetail = ({ order }: { order: Order }) => {
               <dd className='border-t pt-2 text-right font-semibold'>
                 {formatCurrency(totalPrice)}
               </dd>
+              {Number(advancePaid) > 0 && (
+                <>
+                  <dt className='text-muted-foreground'>Advance received</dt>
+                  <dd className='text-right'>{formatCurrency(advancePaid)}</dd>
+                </>
+              )}
+              {balance > 0 && (
+                <>
+                  <dt className='font-semibold'>Balance to collect</dt>
+                  <dd className='text-right font-semibold'>
+                    {formatCurrency(balance)}
+                  </dd>
+                </>
+              )}
             </dl>
           </CardContent>
         </Card>
@@ -144,13 +184,24 @@ const AdminOrderDetail = ({ order }: { order: Order }) => {
               <CardTitle>Customer</CardTitle>
             </CardHeader>
             <CardContent className='space-y-1 text-sm'>
-              <Link
-                href={`/admin/users/${userId}`}
-                className='font-semibold hover:underline'
-              >
-                {user.name}
-              </Link>
-              <p className='break-all text-muted-foreground'>{user.email}</p>
+              {userId && user ? (
+                <>
+                  <Link
+                    href={`/admin/users/${userId}`}
+                    className='font-semibold hover:underline'
+                  >
+                    {user.name}
+                  </Link>
+                  <p className='break-all text-muted-foreground'>
+                    {user.email}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className='font-semibold'>{address.fullName}</p>
+                  <p className='text-muted-foreground'>No account</p>
+                </>
+              )}
             </CardContent>
           </Card>
 
@@ -192,6 +243,8 @@ const AdminOrderDetail = ({ order }: { order: Order }) => {
               <dl className='grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm'>
                 <dt className='text-muted-foreground'>Method</dt>
                 <dd>{paymentMethodLabel(paymentMethod)}</dd>
+                <dt className='text-muted-foreground'>Payment</dt>
+                <dd>{PAYMENT_STATE_LABELS[paymentState(order)]}</dd>
                 {isBankTransfer(paymentMethod) && (
                   <>
                     <dt className='text-muted-foreground'>Slip</dt>
@@ -227,6 +280,24 @@ const AdminOrderDetail = ({ order }: { order: Order }) => {
                   )
                 )}
               </dl>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Progress &amp; notes</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <OrderDetailsForm
+                orderId={id}
+                canChangeAdvance={status === 'PENDING'}
+                values={{
+                  fulfilment,
+                  deliveryMethod,
+                  advancePaid,
+                  notes: notes ?? '',
+                }}
+              />
             </CardContent>
           </Card>
         </div>

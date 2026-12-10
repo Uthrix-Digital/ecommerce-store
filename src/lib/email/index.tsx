@@ -1,6 +1,6 @@
 import { Resend } from 'resend';
 import { siteConfig } from '@/config/site';
-import { Order } from '@/features/orders/types';
+import { ReceiptOrder } from '@/features/orders/types';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -62,7 +62,11 @@ export const sendResetPasswordEmail = (user: EmailUser, url: string) =>
       "If you didn't ask for this, ignore this email: your password stays the same.",
   });
 
-export const sendPurchaseReceipt = async ({ order }: { order: Order }) => {
+export const sendPurchaseReceipt = async ({
+  order,
+}: {
+  order: ReceiptOrder;
+}) => {
   const { attachments, imageSrc } = await receiptImages(order.orderitems);
 
   const { error } = await resend.emails.send({

@@ -16,7 +16,7 @@ import {
   Tailwind,
   Text,
 } from '@react-email/components';
-import { Order } from '@/features/orders/types';
+import { ReceiptOrder } from '@/features/orders/types';
 import { formatOrderRef } from '@/features/orders/reference';
 import { paymentMethodLabel } from '@/features/checkout/payment-methods';
 import { siteConfig, emailHref } from '@/config/site';
@@ -80,7 +80,7 @@ const BRAND = '#0F83B2';
 const ACCENT = '#F8EDF8';
 
 type PurchaseReceiptEmailProps = {
-  order: Order;
+  order: ReceiptOrder;
   // Image URL → src to use, filled by sendPurchaseReceipt with `cid:` inline
   // attachments (lib/email/receipt-images.ts). An item missing from the map
   // gets a placeholder. Without the map (previews), images link to the site.
@@ -210,7 +210,7 @@ export default function PurchaseReceiptEmail({
               {order.orderitems.map((item) => {
                 const src = itemImageSrc(item.image, imageSrc);
                 return (
-                  <Section key={item.productId}>
+                  <Section key={item.id ?? item.productId}>
                     <Row className='py-4'>
                       <Column className='w-[80px] align-middle'>
                         {src ? (

@@ -124,7 +124,10 @@ const OrderCard = ({ order }: { order: AccountOrder }) => {
 
       <ul className='divide-y divide-brand-line px-4'>
         {order.orderitems.map((item) => (
-          <li key={item.productId} className='flex items-center gap-4 py-3'>
+          <li
+            key={item.id ?? item.productId}
+            className='flex items-center gap-4 py-3'
+          >
             <Image
               src={item.image}
               alt=''

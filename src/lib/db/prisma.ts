@@ -82,6 +82,12 @@ export const prisma = new PrismaClient({ adapter }).$extends({
           return cart.totalPrice.toString();
         },
       },
+      advancePaid: {
+        needs: { advancePaid: true },
+        compute(order) {
+          return order.advancePaid.toString();
+        },
+      },
     },
     orderItem: {
       price: {

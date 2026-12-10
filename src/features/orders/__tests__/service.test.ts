@@ -10,7 +10,13 @@ jest.mock('@/lib/email', () => ({
 }));
 
 type Item = { productId: string; qty: number };
-let order: { id: string; status: string; orderitems: Item[] } | null;
+let order: {
+  id: string;
+  status: string;
+  source: string;
+  user: { name: string; email: string } | null;
+  orderitems: Item[];
+} | null;
 let updateCount: number;
 const stock: Record<string, number> = {};
 const movements: Record<string, unknown>[] = [];
@@ -62,7 +68,13 @@ const items: Item[] = [
 ];
 
 beforeEach(() => {
-  order = { id: 'o1', status: 'PENDING', orderitems: items };
+  order = {
+    id: 'o1',
+    status: 'PENDING',
+    source: 'WEBSITE',
+    user: { name: 'Nimal', email: 'nimal@example.com' },
+    orderitems: items,
+  };
   updateCount = 1;
   stock.p1 = 10;
   stock.p2 = 3;
@@ -95,6 +107,26 @@ describe('transitionOrderStatus', () => {
       data: { status: 'PAID', paidAt: expect.any(Date) },
     });
     expect(mockSendReceipt).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not email orders entered in the admin', async () => {
+    order = { ...order!, source: 'WHATSAPP', user: null };
+    await move('PAID');
+
+    expect(stock).toMatchObject({ p1: 8, p2: 2 });
+    expect(mockSendReceipt).not.toHaveBeenCalled();
+  });
+
+  it('backdates the move for an order entered after the fact', async () => {
+    const at = new Date('2026-03-06T06:30:00Z');
+    await transitionOrderStatus({
+      orderId: 'o1',
+      to: 'PAID',
+      actorId: 'a',
+      at,
+    });
+
+    expect(orderUpdates[0]).toMatchObject({ data: { paidAt: at } });
   });
 
   it('puts the stock back when a PAID order is cancelled', async () => {

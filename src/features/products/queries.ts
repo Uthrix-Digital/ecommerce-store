@@ -179,3 +179,14 @@ export async function getStockMovements(productId: string, take = 20) {
     include: { user: { select: { name: true } } },
   });
 }
+
+// Every product as a choice for an order entered in the admin
+export async function getProductOptions() {
+  await requireAdmin();
+
+  const products = await prisma.product.findMany({
+    orderBy: { name: 'asc' },
+    select: { id: true, name: true, price: true, stock: true },
+  });
+  return convertToPlainObject(products);
+}

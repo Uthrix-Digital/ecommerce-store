@@ -21,8 +21,10 @@ import type {
   PaymentMethodBreakdown,
   ProductPerformance,
   SalesTotals,
+  SourceBreakdown,
   TrendPoint,
 } from '@/features/dashboard/types';
+import type { OrderSource } from '@/features/orders/channels';
 
 // Every report here counts a *sale*: an order whose payment was received
 // (PAID or DELIVERED), dated when it was paid. Older orders without paidAt
@@ -247,6 +249,29 @@ export async function getPaymentMethodBreakdown(
   );
 }
 
+// Orders and revenue by channel (website, WhatsApp, Instagram…)
+export async function getSourceBreakdown(
+  period: Period
+): Promise<SourceBreakdown[]> {
+  await requireAdmin();
+
+  const rows = await prisma.$queryRaw<
+    Array<{ source: OrderSource; orders: number; revenue: Money }>
+  >`
+    SELECT o."source"::text AS "source",
+           count(*)::int AS "orders",
+           sum(o."itemsPrice") AS "revenue"
+    FROM "Order" o
+    WHERE ${SOLD} AND ${inWindow(SALE_AT, period)}
+    GROUP BY 1
+    ORDER BY "revenue" DESC`;
+
+  return withShare(
+    rows.map((row) => ({ ...row, revenue: money(row.revenue) })),
+    (row) => toNumber(row.revenue)
+  );
+}
+
 // One row per month of the calendar year, like the spreadsheet's monthly
 // report: months without sales are listed with zeros
 export async function getMonthlyReport(
@@ -311,7 +336,7 @@ export async function getActionQueue(): Promise<ActionQueue> {
     prisma.order.aggregate({
       where: { status: 'PENDING' },
       _count: { _all: true },
-      _sum: { totalPrice: true },
+      _sum: { totalPrice: true, advancePaid: true },
     }),
     prisma.order.count({
       where: { status: 'PENDING', paymentMethod: BANK_TRANSFER },
@@ -327,6 +352,10 @@ export async function getActionQueue(): Promise<ActionQueue> {
     awaitingPayment: {
       count: pending._count._all,
       value: money(pending._sum.totalPrice),
+      balance: money(
+        toNumber(money(pending._sum.totalPrice)) -
+          toNumber(money(pending._sum.advancePaid))
+      ),
     },
     awaitingTransfer: transfers,
     toDeliver: {

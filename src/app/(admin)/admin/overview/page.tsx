@@ -32,6 +32,7 @@ import { getOrderSummary } from '@/features/orders/queries';
 import OrderStatusBadge from '@/features/orders/components/admin/order-status-badge';
 import { LOW_STOCK_THRESHOLD } from '@/features/products/constants';
 import { paymentMethodLabel } from '@/features/checkout/payment-methods';
+import { ORDER_SOURCE_LABELS } from '@/features/orders/channels';
 import {
   getActionQueue,
   getCategoryBreakdown,
@@ -39,6 +40,7 @@ import {
   getMonthlyReport,
   getPaymentMethodBreakdown,
   getSalesTrend,
+  getSourceBreakdown,
   getTopProducts,
 } from '@/features/dashboard/queries';
 import { parsePeriod, PeriodParams } from '@/features/dashboard/period';
@@ -121,6 +123,7 @@ const AdminOverviewPage = async (props: {
     topProducts,
     categories,
     paymentMethods,
+    sources,
     monthly,
     queue,
     summary,
@@ -130,6 +133,7 @@ const AdminOverviewPage = async (props: {
     getTopProducts(period),
     getCategoryBreakdown(period),
     getPaymentMethodBreakdown(period),
+    getSourceBreakdown(period),
     getMonthlyReport(year),
     getActionQueue(),
     getOrderSummary(),
@@ -162,7 +166,7 @@ const AdminOverviewPage = async (props: {
           icon={<CreditCard className='size-5' />}
           title='Awaiting payment'
           count={queue.awaitingPayment.count}
-          detail={money(queue.awaitingPayment.value)}
+          detail={`${money(queue.awaitingPayment.balance)} to collect`}
         />
         <QueueTile
           href='/admin/orders?status=awaiting-transfer'
@@ -281,6 +285,23 @@ const AdminOverviewPage = async (props: {
           </CardContent>
         </Card>
         <div className='space-y-4 lg:col-span-3'>
+          <Card>
+            <CardHeader>
+              <CardTitle>Where orders come from</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ShareList
+                empty='No sales in this period'
+                rows={sources.map((row) => ({
+                  key: row.source,
+                  label: ORDER_SOURCE_LABELS[row.source],
+                  value: money(row.revenue),
+                  detail: `${formatNumber(row.orders)} orders`,
+                  share: row.share,
+                }))}
+              />
+            </CardContent>
+          </Card>
           <Card>
             <CardHeader>
               <CardTitle>Revenue by category</CardTitle>

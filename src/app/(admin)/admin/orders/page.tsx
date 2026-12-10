@@ -29,6 +29,17 @@ import Link from 'next/link';
 import Pagination from '@/components/shared/pagination';
 import DeleteDialog from '@/components/shared/delete-dialog';
 import { requireAdmin } from '@/lib/auth/guards';
+import { PlusIcon } from 'lucide-react';
+import {
+  balanceDue,
+  FULFILMENT_STAGE_LABELS,
+  isOrderSource,
+  ORDER_SOURCE_LABELS,
+  ORDER_SOURCES,
+  orderCustomerName,
+  PAYMENT_STATE_LABELS,
+  paymentState,
+} from '@/features/orders/channels';
 
 export const metadata: Metadata = {
   title: 'Admin Orders',
@@ -50,13 +61,20 @@ const transferProof = (order: {
     .join(' · ') || 'No slip yet';
 
 const AdminOrdersPage = async (props: {
-  searchParams: Promise<{ page?: string; query?: string; status?: string }>;
+  searchParams: Promise<{
+    page?: string;
+    query?: string;
+    status?: string;
+    source?: string;
+  }>;
 }) => {
   const {
     page = '1',
     query: searchText,
     status: statusParam,
+    source: sourceParam,
   } = await props.searchParams;
+  const source = isOrderSource(sourceParam) ? sourceParam : undefined;
 
   await requireAdmin();
 
@@ -70,16 +88,18 @@ const AdminOrdersPage = async (props: {
       page: Number(page) || 1,
       query: searchText,
       status,
+      source,
       awaitingTransfer,
     }),
     countOrdersAwaitingTransfer(),
   ]);
 
   // Status tabs keep the search text and go back to page 1
-  const tabHref = (tabStatus?: string) => {
+  const tabHref = (tabStatus?: string, tabSource = source) => {
     const params = new URLSearchParams();
     if (searchText) params.set('query', searchText);
     if (tabStatus) params.set('status', tabStatus);
+    if (tabSource) params.set('source', tabSource);
     const qs = params.toString();
     return qs ? `/admin/orders?${qs}` : '/admin/orders';
   };
@@ -97,6 +117,11 @@ const AdminOrdersPage = async (props: {
     <div className='space-y-4'>
       <div className='flex flex-wrap items-center gap-3'>
         <h1 className='h2-bold'>Orders</h1>
+        <Button asChild size='sm' className='ml-auto'>
+          <Link href='/admin/orders/create'>
+            <PlusIcon className='size-4' aria-hidden='true' /> New order
+          </Link>
+        </Button>
         {searchText && (
           <div>
             Filtered by <i>&quot;{searchText}&quot;</i>{' '}
@@ -130,6 +155,27 @@ const AdminOrdersPage = async (props: {
         })}
       </nav>
 
+      <nav aria-label='Filter by channel' className='flex flex-wrap gap-2'>
+        {[undefined, ...ORDER_SOURCES].map((value) => {
+          const active = value === source;
+          return (
+            <Link
+              key={value ?? 'all'}
+              href={tabHref(activeTab, value)}
+              aria-current={active ? 'page' : undefined}
+              className={cn(
+                'rounded-full border px-3 py-0.5 text-xs font-medium transition-colors',
+                active
+                  ? 'border-brand-teal bg-brand-teal/10 text-brand-teal'
+                  : 'bg-background text-muted-foreground hover:text-foreground'
+              )}
+            >
+              {value ? ORDER_SOURCE_LABELS[value] : 'All channels'}
+            </Link>
+          );
+        })}
+      </nav>
+
       {awaitingTransfer && (
         <p className='text-sm text-muted-foreground'>
           Bank transfers waiting for you to confirm the money, oldest first.
@@ -145,7 +191,7 @@ const AdminOrdersPage = async (props: {
             <TableRow>
               <TableHead>ID</TableHead>
               <TableHead>DATE</TableHead>
-              <TableHead>BUYER</TableHead>
+              <TableHead>CUSTOMER</TableHead>
               <TableHead>TOTAL</TableHead>
               <TableHead>PAYMENT</TableHead>
               <TableHead>STATUS</TableHead>
@@ -165,16 +211,36 @@ const AdminOrdersPage = async (props: {
             )}
             {orders.data.map((order) => (
               <TableRow key={order.id}>
-                <TableCell className='font-mono'>
-                  {formatOrderRef(order.id)}
+                <TableCell>
+                  <span className='font-mono'>{formatOrderRef(order.id)}</span>
+                  {order.invoiceNumber && (
+                    <span className='block text-xs text-muted-foreground'>
+                      {order.invoiceNumber}
+                    </span>
+                  )}
                 </TableCell>
                 <TableCell>
                   {formatDateTime(order.createdAt).dateTime}
                 </TableCell>
-                <TableCell>{order.user.name}</TableCell>
-                <TableCell>{formatCurrency(order.totalPrice)}</TableCell>
+                <TableCell>
+                  {orderCustomerName(order)}
+                  <span className='block text-xs text-muted-foreground'>
+                    {ORDER_SOURCE_LABELS[order.source]}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  {formatCurrency(order.totalPrice)}
+                  {balanceDue(order) > 0 && (
+                    <span className='block text-xs text-muted-foreground'>
+                      {formatCurrency(balanceDue(order))} to collect
+                    </span>
+                  )}
+                </TableCell>
                 <TableCell>
                   {paymentMethodLabel(order.paymentMethod)}
+                  <span className='block text-xs text-muted-foreground'>
+                    {PAYMENT_STATE_LABELS[paymentState(order)]}
+                  </span>
                   {isBankTransfer(order.paymentMethod) && (
                     <span className='block text-xs text-muted-foreground'>
                       {transferProof(order)}
@@ -183,6 +249,11 @@ const AdminOrdersPage = async (props: {
                 </TableCell>
                 <TableCell>
                   <OrderStatusBadge status={order.status} />
+                  {(order.status === 'PENDING' || order.status === 'PAID') && (
+                    <span className='mt-1 block text-xs text-muted-foreground'>
+                      {FULFILMENT_STAGE_LABELS[order.fulfilment]}
+                    </span>
+                  )}
                 </TableCell>
                 <TableCell>
                   <Button asChild variant='outline' size='sm'>

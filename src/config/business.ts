@@ -3,4 +3,7 @@
 // that day, not on the next UTC day.
 export const businessConfig = {
   timeZone: 'Asia/Colombo',
+  // Orders entered in the admin get an invoice number PREFIX-YYMM-NNN
+  // (TFCM-2612-004: the 4th of December 2026), as in the old spreadsheet
+  invoicePrefix: 'TFCM',
 } as const;

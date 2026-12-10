@@ -1,3 +1,5 @@
+import type { OrderSource } from '@/features/orders/channels';
+
 // What the admin dashboard queries return. Money is a decimal string, as
 // everywhere else in the app; counts are numbers.
 
@@ -49,6 +51,13 @@ export type PaymentMethodBreakdown = {
   share: number;
 };
 
+export type SourceBreakdown = {
+  source: OrderSource;
+  orders: number;
+  revenue: string;
+  share: number;
+};
+
 export type MonthlyReportRow = {
   month: string; // 'YYYY-MM-01'
   orders: number;
@@ -59,7 +68,8 @@ export type MonthlyReportRow = {
 
 // Work waiting on the team right now, whatever the period
 export type ActionQueue = {
-  awaitingPayment: { count: number; value: string };
+  // value: order totals; balance: what is still owed after advances
+  awaitingPayment: { count: number; value: string; balance: string };
   awaitingTransfer: number;
   toDeliver: { count: number; value: string };
 };

@@ -15,6 +15,7 @@ import {
   OrderStatus,
   PAID_ORDER_STATUSES,
 } from '@/features/orders/status';
+import type { OrderSource } from '@/features/orders/channels';
 
 // Get order by id
 export async function getOrderById(orderId: string) {
@@ -23,8 +24,9 @@ export async function getOrderById(orderId: string) {
       id: orderId,
     },
     include: {
-      orderitems: true,
+      orderitems: { orderBy: { name: 'asc' } },
       user: { select: { name: true, email: true } },
+      enteredBy: { select: { name: true } },
     },
   });
 
@@ -132,7 +134,14 @@ async function orderSearchFilter(
 ): Promise<Prisma.OrderWhereInput> {
   const or: Prisma.OrderWhereInput[] = [
     { user: { name: { contains: text, mode: 'insensitive' } } },
+    { invoiceNumber: { contains: text, mode: 'insensitive' } },
   ];
+  // Entered orders may have no account: match the name on the order too
+  const named = await prisma.$queryRaw<Array<{ id: string }>>`
+    SELECT "id" FROM "Order"
+    WHERE "shippingAddress"->>'fullName' ILIKE ${`%${text.replace(/[\\%_]/g, '\\$&')}%`}
+    LIMIT 200`;
+  if (named.length > 0) or.push({ id: { in: named.map((row) => row.id) } });
 
   const order = parseOrderSearch(text);
   if (order && 'id' in order) or.push({ id: order.id });
@@ -162,12 +171,14 @@ export async function getAllOrders({
   page,
   query,
   status,
+  source,
   awaitingTransfer = false,
 }: {
   limit?: number;
   page: number;
   query?: string;
   status?: OrderStatus;
+  source?: OrderSource;
   awaitingTransfer?: boolean;
 }) {
   await requireAdmin();
@@ -181,6 +192,7 @@ export async function getAllOrders({
       : status
         ? { status }
         : {}),
+    ...(source ? { source } : {}),
   };
 
   const [data, dataCount] = await Promise.all([

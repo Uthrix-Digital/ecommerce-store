@@ -4,7 +4,15 @@ import { isRedirectError } from 'next/dist/client/components/redirect-error';
 import { formatError } from '@/lib/utils';
 import { getMyBag } from '@/features/bag/queries';
 import { getUserById } from '@/features/users/queries';
-import { insertOrderSchema } from '@/features/orders/schemas';
+import {
+  insertOrderSchema,
+  manualOrderSchema,
+  orderDetailsSchema,
+} from '@/features/orders/schemas';
+import type {
+  ManualOrderInput,
+  OrderDetailsInput,
+} from '@/features/orders/types';
 import { prisma } from '@/lib/db/prisma';
 import { BagItem } from '@/features/bag/types';
 import { z } from 'zod';
@@ -20,7 +28,10 @@ import {
 } from '@/features/orders/payment-slips';
 import { revalidatePath } from 'next/cache';
 import { requireAdmin, requireUser } from '@/lib/auth/guards';
-import { transitionOrderStatus } from '@/features/orders/service';
+import {
+  createManualOrder,
+  transitionOrderStatus,
+} from '@/features/orders/service';
 import { isOrderStatus, ORDER_STATUS_LABELS } from '@/features/orders/status';
 
 // Refresh both views of an order (the admin's and the customer's) and the
@@ -308,6 +319,66 @@ export async function updateOrderStatus(orderId: string, status: string) {
       success: true,
       message: `Order marked ${ORDER_STATUS_LABELS[status].toLowerCase()}`,
     };
+  } catch (error) {
+    return { success: false, message: formatError(error) };
+  }
+}
+
+// Enter an order a customer placed on WhatsApp, Instagram, Messenger or in
+// person
+export async function createManualOrderAction(data: ManualOrderInput) {
+  const { userId } = await requireAdmin();
+
+  try {
+    const order = manualOrderSchema.parse(data);
+    const orderId = await createManualOrder(order, userId);
+
+    revalidateOrderPages(orderId);
+
+    return { success: true, message: 'Order saved', orderId };
+  } catch (error) {
+    return { success: false, message: formatError(error), orderId: null };
+  }
+}
+
+// Update an order's making/shipping stage, delivery method, advance and
+// notes. The advance can only change while the order is unpaid.
+export async function updateOrderDetails(
+  orderId: string,
+  data: OrderDetailsInput
+) {
+  await requireAdmin();
+
+  try {
+    const details = orderDetailsSchema.parse(data);
+    const order = await prisma.order.findUnique({
+      where: { id: orderId },
+      select: { status: true, totalPrice: true, advancePaid: true },
+    });
+    if (!order) throw new Error('Order not found');
+
+    const advanceChanged =
+      Number(details.advancePaid) !== Number(order.advancePaid);
+    if (advanceChanged && order.status !== 'PENDING') {
+      throw new Error('The advance can only change on an unpaid order');
+    }
+    if (Number(details.advancePaid) > Number(order.totalPrice)) {
+      throw new Error('The advance is more than the order total');
+    }
+
+    await prisma.order.update({
+      where: { id: orderId },
+      data: {
+        fulfilment: details.fulfilment,
+        deliveryMethod: details.deliveryMethod,
+        advancePaid: details.advancePaid,
+        notes: details.notes || null,
+      },
+    });
+
+    revalidateOrderPages(orderId);
+
+    return { success: true, message: 'Order updated' };
   } catch (error) {
     return { success: false, message: formatError(error) };
   }

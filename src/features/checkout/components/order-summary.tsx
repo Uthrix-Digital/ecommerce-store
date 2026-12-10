@@ -32,9 +32,10 @@ const OrderSummary = ({
   return (
     <CheckoutCard title={title} className='gap-2'>
       <ul>
-        {items.map((item) => (
+        {items.map((item, index) => (
           <li
-            key={item.slug}
+            // An entered order can list a product twice (two sizes)
+            key={`${item.slug}-${index}`}
             className='flex items-center gap-4 border-b border-brand-line py-4'
           >
             <Link
@@ -74,7 +75,9 @@ const OrderSummary = ({
         <div className='flex justify-between'>
           <dt>Shipping</dt>
           <dd className='font-price font-semibold'>
-            {Number(shippingPrice) === 0 ? 'Free' : formatCurrency(shippingPrice)}
+            {Number(shippingPrice) === 0
+              ? 'Free'
+              : formatCurrency(shippingPrice)}
           </dd>
         </div>
         {/* No tax is charged now; only older orders carry one */}
