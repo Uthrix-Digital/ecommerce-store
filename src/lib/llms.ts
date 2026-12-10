@@ -16,6 +16,8 @@ export type LlmsProduct = {
   name: string;
   slug: string;
   category: string;
+  // null when the category is hidden: not listed under Categories
+  categorySlug: string | null;
   brand: string;
   description: string;
   price: string;
@@ -55,15 +57,21 @@ function header() {
 }
 
 function categories(products: LlmsProduct[]) {
-  const counts = new Map<string, number>();
-  for (const p of products)
-    counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
+  const counts = new Map<string, { name: string; count: number }>();
+  for (const p of products) {
+    if (!p.categorySlug) continue;
+    const entry = counts.get(p.categorySlug);
+    counts.set(p.categorySlug, {
+      name: p.category,
+      count: (entry?.count ?? 0) + 1,
+    });
+  }
   return [
     '## Categories',
     '',
     ...[...counts].map(
-      ([category, count]) =>
-        `- ${link(category, categoryPath(category))}: ${count} ${count === 1 ? 'product' : 'products'}`
+      ([slug, { name, count }]) =>
+        `- ${link(name, categoryPath(slug))}: ${count} ${count === 1 ? 'product' : 'products'}`
     ),
   ];
 }

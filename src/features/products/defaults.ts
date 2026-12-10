@@ -4,7 +4,7 @@ import { insertProductSchema } from '@/features/products/schemas';
 export const productDefaultValues: z.input<typeof insertProductSchema> = {
   name: '',
   slug: '',
-  category: '',
+  categoryId: '',
   images: [],
   brand: '',
   description: '',

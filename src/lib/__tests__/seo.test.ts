@@ -20,15 +20,21 @@ describe('buildSitemap', () => {
     products: [
       {
         slug: 'teddy',
-        category: 'Soft Toys',
+        categorySlug: 'soft-toys',
         images: ['/api/files/products/a.jpg'],
         updatedAt: new Date('2026-11-01T00:00:00Z'),
       },
       {
         slug: 'puppets',
-        category: 'Soft Toys',
+        categorySlug: 'soft-toys',
         images: [],
         updatedAt: new Date('2026-11-20T00:00:00Z'),
+      },
+      {
+        slug: 'secret',
+        categorySlug: null,
+        images: [],
+        updatedAt: new Date('2026-11-25T00:00:00Z'),
       },
     ],
     posts: [{ slug: 'play', date: '2026-10-05' }],
@@ -40,7 +46,7 @@ describe('buildSitemap', () => {
       expect.arrayContaining([
         `${base}/`,
         `${base}/search`,
-        `${base}/search?category=Soft%20Toys`,
+        `${base}/search?category=soft-toys`,
         `${base}/product/teddy`,
         `${base}/product/puppets`,
         `${base}/blog/play`,
@@ -50,11 +56,20 @@ describe('buildSitemap', () => {
   });
 
   it('dates home and a category by their newest product', () => {
-    const newest = new Date('2026-11-20T00:00:00Z');
-    expect(byUrl.get(`${base}/`)?.lastModified).toEqual(newest);
+    expect(byUrl.get(`${base}/`)?.lastModified).toEqual(
+      new Date('2026-11-25T00:00:00Z')
+    );
     expect(
-      byUrl.get(absoluteUrl(categoryPath('Soft Toys')))?.lastModified
-    ).toEqual(newest);
+      byUrl.get(absoluteUrl(categoryPath('soft-toys')))?.lastModified
+    ).toEqual(new Date('2026-11-20T00:00:00Z'));
+  });
+
+  it('leaves out hidden categories but keeps their products', () => {
+    const categoryUrls = [...byUrl.keys()].filter((url) =>
+      url.includes('?category=')
+    );
+    expect(categoryUrls).toEqual([`${base}/search?category=soft-toys`]);
+    expect(byUrl.has(`${base}/product/secret`)).toBe(true);
   });
 
   it('gives product images as absolute URLs', () => {
@@ -76,6 +91,7 @@ const product = {
   slug: 'felt-teddy',
   description: 'A soft handmade teddy.',
   category: 'Soft Toys',
+  categorySlug: 'soft-toys',
   brand: 'kokokids',
   images: ['/api/files/products/a.jpg'],
   price: '1500.00',
@@ -181,8 +197,9 @@ describe('llms.txt', () => {
     const txt = buildLlmsTxt(products);
     expect(txt.startsWith(`# ${siteConfig.name}\n\n> `)).toBe(true);
     expect(txt).toContain('cash on delivery');
-    expect(txt).toContain(`${base}/search?category=Soft%20Toys`);
-    expect(txt).toContain('Soft Toys');
+    expect(txt).toContain(
+      `[Soft Toys](${base}/search?category=soft-toys): 2 products`
+    );
   });
 
   it('links each product with price and availability', () => {

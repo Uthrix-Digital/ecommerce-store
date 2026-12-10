@@ -8,6 +8,7 @@ import {
   LayoutDashboardIcon,
   PackageIcon,
   ShoppingBagIcon,
+  TagsIcon,
   UsersIcon,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -15,6 +16,7 @@ import { cn } from '@/lib/utils';
 const links = [
   { title: 'Overview', href: '/admin/overview', icon: LayoutDashboardIcon },
   { title: 'Products', href: '/admin/products', icon: PackageIcon },
+  { title: 'Categories', href: '/admin/categories', icon: TagsIcon },
   { title: 'Orders', href: '/admin/orders', icon: ShoppingBagIcon },
   { title: 'Users', href: '/admin/users', icon: UsersIcon },
   { title: 'Banners', href: '/admin/banners', icon: GalleryHorizontalIcon },

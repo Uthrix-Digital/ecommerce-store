@@ -15,14 +15,16 @@ const FIXED_PAGES = [
 
 export type SitemapProduct = {
   slug: string;
-  category: string;
+  // null when the product's category is hidden (no listing to index)
+  categorySlug: string | null;
   images: string[];
   updatedAt: Date;
 };
 
-// The one indexable view of a category (see the search page's metadata)
-export function categoryPath(category: string) {
-  return `/search?category=${encodeURIComponent(category)}`;
+// The one indexable view of a category, by its slug (see the search page's
+// metadata)
+export function categoryPath(slug: string) {
+  return `/search?category=${encodeURIComponent(slug)}`;
 }
 
 const latest = (dates: Date[]) =>
@@ -41,8 +43,9 @@ export function buildSitemap({
 
   const categories = new Map<string, Date[]>();
   for (const p of products) {
-    categories.set(p.category, [
-      ...(categories.get(p.category) ?? []),
+    if (!p.categorySlug) continue;
+    categories.set(p.categorySlug, [
+      ...(categories.get(p.categorySlug) ?? []),
       p.updatedAt,
     ]);
   }
@@ -50,8 +53,8 @@ export function buildSitemap({
   return [
     { url: absoluteUrl('/'), lastModified: newest },
     { url: absoluteUrl('/search'), lastModified: newest },
-    ...[...categories].map(([category, dates]) => ({
-      url: absoluteUrl(categoryPath(category)),
+    ...[...categories].map(([slug, dates]) => ({
+      url: absoluteUrl(categoryPath(slug)),
       lastModified: latest(dates),
     })),
     ...products.map((p) => ({
