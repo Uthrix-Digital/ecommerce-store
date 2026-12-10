@@ -7,6 +7,7 @@ import {
   LandmarkIcon,
   LayoutDashboardIcon,
   PackageIcon,
+  MessageSquareQuoteIcon,
   ShoppingBagIcon,
   UsersIcon,
 } from 'lucide-react';
@@ -17,6 +18,7 @@ const links = [
   { title: 'Products', href: '/admin/products', icon: PackageIcon },
   { title: 'Orders', href: '/admin/orders', icon: ShoppingBagIcon },
   { title: 'Users', href: '/admin/users', icon: UsersIcon },
+  { title: 'Reviews', href: '/admin/reviews', icon: MessageSquareQuoteIcon },
   { title: 'Banners', href: '/admin/banners', icon: GalleryHorizontalIcon },
   { title: 'Bank accounts', href: '/admin/bank-accounts', icon: LandmarkIcon },
 ];

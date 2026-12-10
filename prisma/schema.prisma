@@ -196,8 +196,17 @@ model Review {
   description        String
   isVerifiedPurchase Boolean  @default(true)
   createdAt          DateTime @default(now()) @db.Timestamp(6)
+  // Home page "Hear from Other Happy Parents" carousel, curated in /admin/reviews
+  isFeatured         Boolean  @default(false)
+  featuredPosition   Int      @default(0)
+  // Optional shorter quote and display name for the carousel; null falls back
+  // to the review text and the customer's first name + last initial
+  featuredQuote      String?
+  displayName        String?
   product            Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([isFeatured, featuredPosition])
 }
 
 // Cash on delivery: PENDING -> PAID (cash recorded, stock taken) -> DELIVERED.
