@@ -43,7 +43,10 @@ export async function getExpenses({
       orderBy: [{ spentOn: 'desc' }, { createdAt: 'desc' }],
       take: limit,
       skip: (page - 1) * limit,
-      include: { enteredBy: { select: { name: true } } },
+      include: {
+        enteredBy: { select: { name: true } },
+        campaign: { select: { name: true } },
+      },
     }),
     prisma.expense.count({ where }),
     prisma.expense.aggregate({ where, _sum: { amount: true } }),
@@ -58,6 +61,7 @@ export async function getExpenses({
         description: row.description,
         amount: row.amount.toString(),
         enteredBy: row.enteredBy?.name ?? null,
+        campaign: row.campaign?.name ?? null,
       })
     ),
     total: (sum._sum.amount ?? 0).toString(),
@@ -77,6 +81,7 @@ export async function getExpenseById(id: string) {
         category: row.category,
         description: row.description,
         amount: row.amount.toString(),
+        campaignId: row.campaignId ?? '',
       }
     : null;
 }

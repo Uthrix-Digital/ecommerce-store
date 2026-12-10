@@ -5,6 +5,7 @@ import { ChevronLeftIcon } from 'lucide-react';
 import { requireAdmin } from '@/lib/auth/guards';
 import { getOrderById } from '@/features/orders/queries';
 import { OrderShippingAddress } from '@/features/checkout/types';
+import { getCampaignOptions } from '@/features/campaigns/queries';
 import AdminOrderDetail from '@/features/orders/components/admin/order-detail';
 
 export const metadata: Metadata = {
@@ -16,7 +17,10 @@ const AdminOrderPage = async (props: { params: Promise<{ id: string }> }) => {
 
   const { id } = await props.params;
 
-  const order = await getOrderById(id);
+  const [order, campaigns] = await Promise.all([
+    getOrderById(id),
+    getCampaignOptions(),
+  ]);
   if (!order) notFound();
 
   // paymentResult only holds data from removed online payment providers on
@@ -34,6 +38,7 @@ const AdminOrderPage = async (props: { params: Promise<{ id: string }> }) => {
         Orders
       </Link>
       <AdminOrderDetail
+        campaigns={campaigns}
         order={{
           ...orderDetails,
           shippingAddress: order.shippingAddress as OrderShippingAddress,

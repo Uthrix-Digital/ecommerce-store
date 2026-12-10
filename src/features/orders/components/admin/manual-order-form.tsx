@@ -54,6 +54,8 @@ import {
   paymentMethodLabel,
 } from '@/features/checkout/payment-methods';
 import type { ManualOrderInput, ProductOption } from '@/features/orders/types';
+import type { CampaignOption } from '@/features/campaigns/types';
+import CampaignSelect from '@/features/campaigns/components/admin/campaign-select';
 
 type Option = { value: string; label: string };
 
@@ -136,9 +138,11 @@ const TextField = ({
 // person: who, what (with size and colour), delivery, and what they've paid
 const ManualOrderForm = ({
   products,
+  campaigns,
   today,
 }: {
   products: ProductOption[];
+  campaigns: CampaignOption[];
   today: string;
 }) => {
   const router = useRouter();
@@ -218,6 +222,28 @@ const ManualOrderForm = ({
               label='Address'
             />
             <TextField control={form.control} name='city' label='City' />
+            {campaigns.length > 0 && (
+              <FormField
+                control={form.control}
+                name='campaignId'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Came from ad campaign</FormLabel>
+                    <FormControl>
+                      <CampaignSelect
+                        campaigns={campaigns}
+                        value={field.value}
+                        onChange={field.onChange}
+                      />
+                    </FormControl>
+                    <FormDescription>
+                      Counts towards the campaign&apos;s orders and ROAS
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            )}
           </CardContent>
         </Card>
 

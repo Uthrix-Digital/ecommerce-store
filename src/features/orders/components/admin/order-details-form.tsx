@@ -32,6 +32,8 @@ import {
   FULFILMENT_STAGES,
 } from '@/features/orders/channels';
 import type { OrderDetailsInput } from '@/features/orders/types';
+import type { CampaignOption } from '@/features/campaigns/types';
+import CampaignSelect from '@/features/campaigns/components/admin/campaign-select';
 
 const NO_METHOD = 'none';
 
@@ -40,10 +42,12 @@ const OrderDetailsForm = ({
   orderId,
   values,
   canChangeAdvance,
+  campaigns,
 }: {
   orderId: string;
   values: OrderDetailsInput;
   canChangeAdvance: boolean;
+  campaigns: CampaignOption[];
 }) => {
   const { toast } = useToast();
   const [isPending, startTransition] = useTransition();
@@ -137,6 +141,25 @@ const OrderDetailsForm = ({
             </FormItem>
           )}
         />
+        {campaigns.length > 0 && (
+          <FormField
+            control={form.control}
+            name='campaignId'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Ad campaign</FormLabel>
+                <FormControl>
+                  <CampaignSelect
+                    campaigns={campaigns}
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
         <FormField
           control={form.control}
           name='notes'

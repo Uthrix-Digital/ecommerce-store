@@ -56,6 +56,14 @@ export const paymentResultSchema = z.object({
 const optionalText = (max: number) =>
   z.string().trim().max(max).optional().default('');
 
+// The Meta ad campaign that brought the order in ('' = none)
+const optionalCampaign = z
+  .string()
+  .uuid()
+  .or(z.literal(''))
+  .nullish()
+  .transform((value) => value || null);
+
 // One line of an order entered in the admin: a catalogue product at the
 // price agreed with the customer, with the size and colour they asked for
 export const manualOrderItemSchema = z.object({
@@ -92,6 +100,7 @@ export const manualOrderSchema = z
     markDelivered: z.boolean().default(false),
     fulfilment: z.enum(FULFILMENT_STAGES).default('NEW'),
     notes: optionalText(1000),
+    campaignId: optionalCampaign,
   })
   .superRefine((order, ctx) => {
     const { totalPrice } = manualOrderTotals(order.items, order.deliveryCharge);
@@ -117,4 +126,5 @@ export const orderDetailsSchema = z.object({
   deliveryMethod: z.enum(DELIVERY_METHODS).nullable(),
   advancePaid: currency,
   notes: optionalText(1000),
+  campaignId: optionalCampaign,
 });

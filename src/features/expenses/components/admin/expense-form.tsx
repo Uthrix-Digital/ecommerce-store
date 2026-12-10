@@ -30,13 +30,17 @@ import {
   EXPENSE_CATEGORY_LABELS,
 } from '@/features/expenses/constants';
 import type { ExpenseInput } from '@/features/expenses/types';
+import type { CampaignOption } from '@/features/campaigns/types';
+import CampaignSelect from '@/features/campaigns/components/admin/campaign-select';
 
 const ExpenseForm = ({
   expense,
   today,
+  campaigns,
 }: {
   expense?: ExpenseInput & { id: string };
   today: string;
+  campaigns: CampaignOption[];
 }) => {
   const router = useRouter();
   const { toast } = useToast();
@@ -45,6 +49,8 @@ const ExpenseForm = ({
     resolver: zodResolver(insertExpenseSchema),
     defaultValues: expense ?? { ...expenseDefaultValues, spentOn: today },
   });
+
+  const isAds = form.watch('category') === 'META_ADS';
 
   const onSubmit = (values: ExpenseInput) =>
     startTransition(async () => {
@@ -83,7 +89,14 @@ const ExpenseForm = ({
           render={({ field }) => (
             <FormItem>
               <FormLabel>Category</FormLabel>
-              <Select value={field.value} onValueChange={field.onChange}>
+              <Select
+                value={field.value}
+                onValueChange={(value) => {
+                  field.onChange(value);
+                  // Only Meta ads spend belongs to a campaign
+                  if (value !== 'META_ADS') form.setValue('campaignId', '');
+                }}
+              >
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue />
@@ -101,6 +114,25 @@ const ExpenseForm = ({
             </FormItem>
           )}
         />
+        {isAds && campaigns.length > 0 && (
+          <FormField
+            control={form.control}
+            name='campaignId'
+            render={({ field }) => (
+              <FormItem className='md:col-span-2'>
+                <FormLabel>Campaign</FormLabel>
+                <FormControl>
+                  <CampaignSelect
+                    campaigns={campaigns}
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
         <FormField
           control={form.control}
           name='description'

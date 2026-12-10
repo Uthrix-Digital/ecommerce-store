@@ -373,6 +373,7 @@ export async function updateOrderDetails(
         deliveryMethod: details.deliveryMethod,
         advancePaid: details.advancePaid,
         notes: details.notes || null,
+        campaignId: details.campaignId,
       },
     });
 

@@ -11,7 +11,24 @@ const valid = {
 
 describe('insertExpenseSchema', () => {
   it('accepts an expense', () => {
-    expect(insertExpenseSchema.parse(valid)).toEqual(valid);
+    expect(insertExpenseSchema.parse(valid)).toEqual({
+      ...valid,
+      campaignId: null,
+    });
+  });
+
+  it('links only Meta ads spend to a campaign', () => {
+    const campaignId = '00000000-0000-4000-8000-000000000001';
+    expect(
+      insertExpenseSchema.safeParse({ ...valid, campaignId }).success
+    ).toBe(true);
+    expect(
+      insertExpenseSchema.safeParse({
+        ...valid,
+        category: 'PACKAGING',
+        campaignId,
+      }).success
+    ).toBe(false);
   });
 
   it.each([

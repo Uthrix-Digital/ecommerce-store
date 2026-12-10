@@ -9,6 +9,7 @@ import {
   LandmarkIcon,
   LayoutDashboardIcon,
   LucideIcon,
+  MegaphoneIcon,
   PackageIcon,
   MessageSquareQuoteIcon,
   ShoppingBagIcon,
@@ -31,6 +32,7 @@ const links: (NavLink | NavGroup)[] = [
   { title: 'Categories', href: '/admin/categories', icon: TagsIcon },
   { title: 'Orders', href: '/admin/orders', icon: ShoppingBagIcon },
   { title: 'Expenses', href: '/admin/expenses', icon: WalletIcon },
+  { title: 'Meta campaigns', href: '/admin/campaigns', icon: MegaphoneIcon },
   { title: 'Users', href: '/admin/users', icon: UsersIcon },
   { title: 'Reviews', href: '/admin/reviews', icon: MessageSquareQuoteIcon },
   {

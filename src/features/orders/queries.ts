@@ -27,6 +27,7 @@ export async function getOrderById(orderId: string) {
       orderitems: { orderBy: { name: 'asc' } },
       user: { select: { name: true, email: true } },
       enteredBy: { select: { name: true } },
+      campaign: { select: { name: true } },
     },
   });
 

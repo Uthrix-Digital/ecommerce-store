@@ -33,6 +33,7 @@ model Product {
   updatedAt      DateTime        @default(now()) @updatedAt @db.Timestamp(6)
   OrderItem      OrderItem[]
   Review         Review[]
+  campaigns      Campaign[]
   stockMovements StockMovement[]
   watchlistItems WatchlistItem[]
 
@@ -215,6 +216,9 @@ model Order {
   fulfilment         FulfilmentStage @default(NEW)
   notes              String?
   enteredById        String?         @db.Uuid
+  // The Meta ad campaign that brought the customer in, if any
+  campaignId         String?         @db.Uuid
+  campaign           Campaign?       @relation(fields: [campaignId], references: [id], onDelete: SetNull)
   user               User?           @relation("OrderCustomer", fields: [userId], references: [id], onDelete: SetNull)
   enteredBy          User?           @relation("OrderEnteredBy", fields: [enteredById], references: [id], onDelete: SetNull)
   orderitems         OrderItem[]
@@ -223,6 +227,7 @@ model Order {
   @@index([source])
   @@index([createdAt])
   @@index([userId])
+  @@index([campaignId])
 }
 
 // One line of an order. An order can hold the same product more than once,
@@ -420,9 +425,71 @@ model Expense {
   amount      Decimal         @db.Decimal(12, 2)
   enteredById String?         @db.Uuid
   enteredBy   User?           @relation(fields: [enteredById], references: [id], onDelete: SetNull)
+  // For META_ADS: the campaign the money was spent on
+  campaignId  String?         @db.Uuid
+  campaign    Campaign?       @relation(fields: [campaignId], references: [id], onDelete: SetNull)
   createdAt   DateTime        @default(now()) @db.Timestamp(6)
   updatedAt   DateTime        @default(now()) @updatedAt @db.Timestamp(6)
 
   @@index([spentOn])
   @@index([category, spentOn])
+  @@index([campaignId])
+}
+
+enum CampaignObjective {
+  MESSAGES
+  SALES
+  TRAFFIC
+  ENGAGEMENT
+  AWARENESS
+}
+
+enum CampaignPlatform {
+  FACEBOOK
+  INSTAGRAM
+  MESSENGER
+  WHATSAPP
+  ALL_META
+}
+
+enum AdFormat {
+  IMAGE
+  VIDEO
+  CAROUSEL
+  REEL
+  STORY
+}
+
+enum CampaignStatus {
+  ACTIVE
+  PAUSED
+  ENDED
+}
+
+// A Meta (Facebook/Instagram) ad campaign (/admin/campaigns). Spend is the
+// META_ADS expenses linked to it; orders and revenue are the orders linked to
+// it. Reach, impressions, clicks and conversations are copied from Ads
+// Manager by hand.
+model Campaign {
+  id            String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name          String             @unique
+  objective     CampaignObjective?
+  platform      CampaignPlatform?
+  adFormat      AdFormat?
+  status        CampaignStatus     @default(ACTIVE)
+  productId     String?            @db.Uuid
+  product       Product?           @relation(fields: [productId], references: [id], onDelete: SetNull)
+  startDate     DateTime?          @db.Date
+  endDate       DateTime?          @db.Date
+  audience      String?
+  reach         Int                @default(0)
+  impressions   Int                @default(0)
+  linkClicks    Int                @default(0)
+  conversations Int                @default(0)
+  createdAt     DateTime           @default(now()) @db.Timestamp(6)
+  updatedAt     DateTime           @default(now()) @updatedAt @db.Timestamp(6)
+  orders        Order[]
+  expenses      Expense[]
+
+  @@index([status])
 }

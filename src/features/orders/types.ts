@@ -33,6 +33,8 @@ export type Order = Omit<z.infer<typeof insertOrderSchema>, 'userId'> & {
   fulfilment: FulfilmentStage;
   notes: string | null;
   enteredBy?: { name: string } | null;
+  campaignId: string | null;
+  campaign?: { name: string } | null;
   createdAt: Date;
   status: OrderStatus;
   cancelledAt: Date | null;
@@ -53,6 +55,8 @@ export type ReceiptOrder = Omit<
   | 'fulfilment'
   | 'notes'
   | 'enteredBy'
+  | 'campaignId'
+  | 'campaign'
 > & { user: { name: string; email: string } };
 
 // A product the admin can put on an entered order

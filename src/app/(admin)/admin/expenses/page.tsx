@@ -152,6 +152,11 @@ const AdminExpensesPage = async (props: {
                     </TableCell>
                     <TableCell>
                       {expense.description}
+                      {expense.campaign && (
+                        <span className='block text-xs text-muted-foreground'>
+                          Campaign: {expense.campaign}
+                        </span>
+                      )}
                       {expense.enteredBy && (
                         <span className='block text-xs text-muted-foreground'>
                           by {expense.enteredBy}

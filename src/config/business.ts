@@ -6,4 +6,7 @@ export const businessConfig = {
   // Orders entered in the admin get an invoice number PREFIX-YYMM-NNN
   // (TFCM-2612-004: the 4th of December 2026), as in the old spreadsheet
   invoicePrefix: 'TFCM',
+  // Return on ad spend (revenue ÷ spend) at which a Meta campaign is marked
+  // "Scale it" on /admin/campaigns
+  targetRoas: 3,
 } as const;

@@ -11,6 +11,7 @@ export type ExpenseRow = {
   description: string;
   amount: string;
   enteredBy: string | null;
+  campaign: string | null;
 };
 
 export type ExpenseCategoryTotal = {

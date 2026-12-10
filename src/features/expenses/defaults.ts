@@ -6,4 +6,5 @@ export const expenseDefaultValues: ExpenseInput = {
   category: 'MATERIALS',
   description: '',
   amount: '',
+  campaignId: '',
 };

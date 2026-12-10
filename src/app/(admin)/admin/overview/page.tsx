@@ -61,6 +61,8 @@ import {
   ratio,
   toNumber,
 } from '@/features/dashboard/metrics';
+import { getAdsSummary } from '@/features/campaigns/queries';
+import AdsSummaryCard from '@/features/campaigns/components/admin/ads-summary-card';
 import KpiCard from '@/features/dashboard/components/admin/kpi-card';
 import PeriodPicker from '@/features/dashboard/components/admin/period-picker';
 import TrendChart from '@/features/dashboard/components/admin/trend-chart';
@@ -134,6 +136,7 @@ const AdminOverviewPage = async (props: {
     categories,
     paymentMethods,
     sources,
+    ads,
     monthly,
     queue,
     summary,
@@ -144,6 +147,7 @@ const AdminOverviewPage = async (props: {
     getCategoryBreakdown(period),
     getPaymentMethodBreakdown(period),
     getSourceBreakdown(period),
+    getAdsSummary(period),
     getMonthlyReport(year),
     getActionQueue(),
     getOrderSummary(),
@@ -363,6 +367,7 @@ const AdminOverviewPage = async (props: {
           </Card>
         </div>
         <div className='space-y-4 xl:col-span-4'>
+          <AdsSummaryCard summary={ads} />
           <Card>
             <CardHeader>
               <CardTitle>Where orders come from</CardTitle>

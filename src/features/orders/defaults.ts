@@ -26,4 +26,5 @@ export const manualOrderDefaultValues: ManualOrderInput = {
   markDelivered: false,
   fulfilment: 'NEW',
   notes: '',
+  campaignId: '',
 };

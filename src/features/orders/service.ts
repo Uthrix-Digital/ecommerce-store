@@ -205,6 +205,7 @@ export async function createManualOrder(input: ManualOrder, actorId: string) {
             deliveryMethod: input.deliveryMethod,
             fulfilment: input.fulfilment,
             notes: input.notes || null,
+            campaignId: input.campaignId,
             orderitems: {
               create: input.items.map((item) => {
                 const product = byId.get(item.productId)!;

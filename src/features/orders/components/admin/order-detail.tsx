@@ -21,6 +21,7 @@ import VerifiedBadge from '@/features/users/components/verified-badge';
 import { formatCurrency, formatDateTime, round2 } from '@/lib/utils';
 import { formatOrderRef } from '@/features/orders/reference';
 import { formatPhone, phoneHref } from '@/lib/phone';
+import type { CampaignOption } from '@/features/campaigns/types';
 import OrderDetailsForm from '@/features/orders/components/admin/order-details-form';
 import {
   balanceDue,
@@ -32,7 +33,13 @@ import {
 // The admin's view of an order: who bought it, what, where it goes, and the
 // payment workflow controls (cash on delivery, or a bank transfer whose slip
 // the admin checks before marking the order paid).
-const AdminOrderDetail = ({ order }: { order: Order }) => {
+const AdminOrderDetail = ({
+  order,
+  campaigns,
+}: {
+  order: Order;
+  campaigns: CampaignOption[];
+}) => {
   const {
     id,
     userId,
@@ -58,6 +65,8 @@ const AdminOrderDetail = ({ order }: { order: Order }) => {
     fulfilment,
     notes,
     enteredBy,
+    campaignId,
+    campaign,
   } = order;
   const balance = balanceDue(order);
 
@@ -76,6 +85,7 @@ const AdminOrderDetail = ({ order }: { order: Order }) => {
             {invoiceNumber && <>{invoiceNumber} · </>}
             {ORDER_SOURCE_LABELS[source]} · {formatDateTime(createdAt).dateTime}
             {enteredBy && <> · entered by {enteredBy.name}</>}
+            {campaign && <> · from ad &ldquo;{campaign.name}&rdquo;</>}
           </p>
           <OrderStatusBadge status={status} />
         </div>
@@ -291,11 +301,13 @@ const AdminOrderDetail = ({ order }: { order: Order }) => {
               <OrderDetailsForm
                 orderId={id}
                 canChangeAdvance={status === 'PENDING'}
+                campaigns={campaigns}
                 values={{
                   fulfilment,
                   deliveryMethod,
                   advancePaid,
                   notes: notes ?? '',
+                  campaignId: campaignId ?? '',
                 }}
               />
             </CardContent>

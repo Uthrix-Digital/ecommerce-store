@@ -4,6 +4,7 @@ import { ChevronLeftIcon } from 'lucide-react';
 import { requireAdmin } from '@/lib/auth/guards';
 import { businessConfig } from '@/config/business';
 import { getProductOptions } from '@/features/products/queries';
+import { getCampaignOptions } from '@/features/campaigns/queries';
 import { zonedToday } from '@/features/dashboard/period';
 import ManualOrderForm from '@/features/orders/components/admin/manual-order-form';
 
@@ -14,7 +15,10 @@ export const metadata: Metadata = {
 const CreateOrderPage = async () => {
   await requireAdmin();
 
-  const products = await getProductOptions();
+  const [products, campaigns] = await Promise.all([
+    getProductOptions(),
+    getCampaignOptions(),
+  ]);
 
   return (
     <div className='space-y-4'>
@@ -39,6 +43,7 @@ const CreateOrderPage = async () => {
       ) : (
         <ManualOrderForm
           products={products}
+          campaigns={campaigns}
           today={zonedToday(new Date(), businessConfig.timeZone)}
         />
       )}
