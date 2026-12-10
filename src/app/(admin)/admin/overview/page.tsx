@@ -159,7 +159,7 @@ const AdminOverviewPage = async (props: {
 
       <section
         aria-label='Needs attention'
-        className='grid gap-3 sm:grid-cols-2 lg:grid-cols-4'
+        className='grid gap-3 sm:grid-cols-2 xl:grid-cols-4'
       >
         <QueueTile
           href='/admin/orders?status=PENDING'
@@ -190,101 +190,146 @@ const AdminOverviewPage = async (props: {
         />
       </section>
 
-      <section
-        aria-label='Key figures'
-        className='grid gap-4 sm:grid-cols-2 lg:grid-cols-4'
-      >
-        <KpiCard
-          title='Revenue'
-          icon={<BadgeDollarSign className='size-5' />}
-          value={money(current.revenue)}
-          change={percentChange(revenue, prevRevenue)}
-          hint='Item sales on paid orders'
-        />
-        <KpiCard
-          title='Orders'
-          icon={<CreditCard className='size-5' />}
-          value={formatNumber(current.orders)}
-          change={percentChange(current.orders, previous.orders)}
-          hint={`${formatNumber(current.customers)} customers`}
-        />
-        <KpiCard
-          title='Average order value'
-          icon={<ReceiptIcon className='size-5' />}
-          value={money(aov)}
-          change={change(aov, prevAov)}
-        />
-        <KpiCard
-          title='Units sold'
-          icon={<PackageIcon className='size-5' />}
-          value={formatNumber(current.units)}
-          change={percentChange(current.units, previous.units)}
-        />
-        <KpiCard
-          title='Delivery charges'
-          icon={<TruckIcon className='size-5' />}
-          value={money(current.deliveryCharges)}
-          change={percentChange(
-            toNumber(current.deliveryCharges),
-            toNumber(previous.deliveryCharges)
-          )}
-          hint='Collected on paid orders'
-        />
-        <KpiCard
-          title='New sign-ups'
-          icon={<UserPlusIcon className='size-5' />}
-          value={formatNumber(kpis.newCustomers.current)}
-          change={percentChange(
-            kpis.newCustomers.current,
-            kpis.newCustomers.previous
-          )}
-        />
-        <KpiCard
-          title='Returning buyers'
-          icon={<RepeatIcon className='size-5' />}
-          value={formatPercent(ratio(kpis.buyers.returning, buyers))}
-          hint={`${formatNumber(kpis.buyers.returning)} of ${formatNumber(buyers)} bought before`}
-        />
-        <KpiCard
-          title='Cancellation rate'
-          icon={<XCircleIcon className='size-5' />}
-          value={formatPercent(cancelRate, 1)}
-          change={change(cancelRate, prevCancelRate)}
-          goodWhen='down'
-          hint={`${formatNumber(kpis.cancelled.current)} of ${formatNumber(kpis.placed.current)} placed`}
-        />
-      </section>
-
-      <div className='grid gap-4 lg:grid-cols-7'>
-        <Card className='lg:col-span-4'>
-          <CardHeader>
-            <CardTitle>Revenue by {period.bucket}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <TrendChart data={trend} metric='revenue' />
-          </CardContent>
-        </Card>
-        <Card className='lg:col-span-3'>
-          <CardHeader>
-            <CardTitle>Orders by {period.bucket}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <TrendChart data={trend} metric='orders' />
-          </CardContent>
-        </Card>
+      <div className='grid items-start gap-4 xl:grid-cols-12'>
+        <section
+          aria-label='Key figures'
+          className='grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:col-span-5 xl:grid-cols-2'
+        >
+          <KpiCard
+            title='Revenue'
+            icon={<BadgeDollarSign className='size-4' />}
+            value={money(current.revenue)}
+            change={percentChange(revenue, prevRevenue)}
+            hint='Item sales on paid orders'
+          />
+          <KpiCard
+            title='Orders'
+            icon={<CreditCard className='size-4' />}
+            value={formatNumber(current.orders)}
+            change={percentChange(current.orders, previous.orders)}
+            hint={`${formatNumber(current.customers)} customers`}
+          />
+          <KpiCard
+            title='Average order value'
+            icon={<ReceiptIcon className='size-4' />}
+            value={money(aov)}
+            change={change(aov, prevAov)}
+          />
+          <KpiCard
+            title='Units sold'
+            icon={<PackageIcon className='size-4' />}
+            value={formatNumber(current.units)}
+            change={percentChange(current.units, previous.units)}
+          />
+          <KpiCard
+            title='Delivery charges'
+            icon={<TruckIcon className='size-4' />}
+            value={money(current.deliveryCharges)}
+            change={percentChange(
+              toNumber(current.deliveryCharges),
+              toNumber(previous.deliveryCharges)
+            )}
+            hint='Collected on paid orders'
+          />
+          <KpiCard
+            title='New sign-ups'
+            icon={<UserPlusIcon className='size-4' />}
+            value={formatNumber(kpis.newCustomers.current)}
+            change={percentChange(
+              kpis.newCustomers.current,
+              kpis.newCustomers.previous
+            )}
+          />
+          <KpiCard
+            title='Returning buyers'
+            icon={<RepeatIcon className='size-4' />}
+            value={formatPercent(ratio(kpis.buyers.returning, buyers))}
+            hint={`${formatNumber(kpis.buyers.returning)} of ${formatNumber(buyers)} bought before`}
+          />
+          <KpiCard
+            title='Cancellation rate'
+            icon={<XCircleIcon className='size-4' />}
+            value={formatPercent(cancelRate, 1)}
+            change={change(cancelRate, prevCancelRate)}
+            goodWhen='down'
+            hint={`${formatNumber(kpis.cancelled.current)} of ${formatNumber(kpis.placed.current)} placed`}
+          />
+        </section>
+        <div className='grid gap-4 xl:col-span-7'>
+          <Card>
+            <CardHeader>
+              <CardTitle>Revenue by {period.bucket}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <TrendChart data={trend} metric='revenue' />
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Orders by {period.bucket}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <TrendChart data={trend} metric='orders' />
+            </CardContent>
+          </Card>
+        </div>
       </div>
 
-      <div className='grid gap-4 lg:grid-cols-7'>
-        <Card className='lg:col-span-4'>
-          <CardHeader>
-            <CardTitle>Best sellers</CardTitle>
-            <CardDescription>Top 10 by units sold</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <TopProductsTable rows={topProducts} />
-          </CardContent>
-        </Card>
-        <div className='space-y-4 lg:col-span-3'>
+      <div className='grid items-start gap-4 xl:grid-cols-12'>
+        <div className='space-y-4 xl:col-span-8'>
+          <Card>
+            <CardHeader>
+              <CardTitle>Best sellers</CardTitle>
+              <CardDescription>Top 10 by units sold</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <TopProductsTable rows={topProducts} />
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Recent orders</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>BUYER</TableHead>
+                    <TableHead>DATE</TableHead>
+                    <TableHead>TOTAL</TableHead>
+                    <TableHead>STATUS</TableHead>
+                    <TableHead>ACTIONS</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {summary.latestSales.map((order) => (
+                    <TableRow key={order.id}>
+                      <TableCell>
+                        {order?.user?.name ? order.user.name : 'Deleted User'}
+                      </TableCell>
+                      <TableCell>
+                        {formatDateTime(order.createdAt).dateOnly}
+                      </TableCell>
+                      <TableCell>{formatCurrency(order.totalPrice)}</TableCell>
+                      <TableCell>
+                        <OrderStatusBadge status={order.status} />
+                      </TableCell>
+                      <TableCell>
+                        <Link
+                          href={`/admin/orders/${order.id}`}
+                          className='hover:underline'
+                        >
+                          Details
+                        </Link>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </div>
+        <div className='space-y-4 xl:col-span-4'>
           <Card>
             <CardHeader>
               <CardTitle>Where orders come from</CardTitle>
@@ -335,6 +380,52 @@ const AdminOverviewPage = async (props: {
               />
             </CardContent>
           </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className='flex items-center gap-2'>
+                <AlertTriangleIcon
+                  className='size-5 text-brand-orange'
+                  aria-hidden='true'
+                />
+                Low stock
+              </CardTitle>
+              <p className='text-sm text-muted-foreground'>
+                {LOW_STOCK_THRESHOLD} or fewer left
+              </p>
+            </CardHeader>
+            <CardContent>
+              {summary.lowStock.length === 0 ? (
+                <p className='text-sm text-muted-foreground'>
+                  Every product is well stocked
+                </p>
+              ) : (
+                <ul className='divide-y'>
+                  {summary.lowStock.map((product) => (
+                    <li
+                      key={product.id}
+                      className='flex items-center justify-between gap-4 py-2 text-sm'
+                    >
+                      <Link
+                        href={`/admin/products/${product.id}`}
+                        className='truncate hover:underline'
+                      >
+                        {product.name}
+                      </Link>
+                      <span
+                        className={
+                          product.stock <= 0
+                            ? 'font-semibold text-brand-red'
+                            : 'font-semibold'
+                        }
+                      >
+                        {product.stock <= 0 ? 'Out of stock' : product.stock}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </CardContent>
+          </Card>
         </div>
       </div>
 
@@ -362,97 +453,6 @@ const AdminOverviewPage = async (props: {
           <MonthlyReportTable rows={monthly} />
         </CardContent>
       </Card>
-
-      <div className='grid gap-4 lg:grid-cols-7'>
-        <Card className='lg:col-span-4'>
-          <CardHeader>
-            <CardTitle>Recent orders</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>BUYER</TableHead>
-                  <TableHead>DATE</TableHead>
-                  <TableHead>TOTAL</TableHead>
-                  <TableHead>STATUS</TableHead>
-                  <TableHead>ACTIONS</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {summary.latestSales.map((order) => (
-                  <TableRow key={order.id}>
-                    <TableCell>
-                      {order?.user?.name ? order.user.name : 'Deleted User'}
-                    </TableCell>
-                    <TableCell>
-                      {formatDateTime(order.createdAt).dateOnly}
-                    </TableCell>
-                    <TableCell>{formatCurrency(order.totalPrice)}</TableCell>
-                    <TableCell>
-                      <OrderStatusBadge status={order.status} />
-                    </TableCell>
-                    <TableCell>
-                      <Link
-                        href={`/admin/orders/${order.id}`}
-                        className='hover:underline'
-                      >
-                        Details
-                      </Link>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
-        <Card className='lg:col-span-3'>
-          <CardHeader>
-            <CardTitle className='flex items-center gap-2'>
-              <AlertTriangleIcon
-                className='size-5 text-brand-orange'
-                aria-hidden='true'
-              />
-              Low stock
-            </CardTitle>
-            <p className='text-sm text-muted-foreground'>
-              {LOW_STOCK_THRESHOLD} or fewer left
-            </p>
-          </CardHeader>
-          <CardContent>
-            {summary.lowStock.length === 0 ? (
-              <p className='text-sm text-muted-foreground'>
-                Every product is well stocked
-              </p>
-            ) : (
-              <ul className='divide-y'>
-                {summary.lowStock.map((product) => (
-                  <li
-                    key={product.id}
-                    className='flex items-center justify-between gap-4 py-2 text-sm'
-                  >
-                    <Link
-                      href={`/admin/products/${product.id}`}
-                      className='truncate hover:underline'
-                    >
-                      {product.name}
-                    </Link>
-                    <span
-                      className={
-                        product.stock <= 0
-                          ? 'font-semibold text-brand-red'
-                          : 'font-semibold'
-                      }
-                    >
-                      {product.stock <= 0 ? 'Out of stock' : product.stock}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
-      </div>
     </div>
   );
 };
