@@ -15,6 +15,8 @@ export type SalesTotals = {
 export type KpiSet = {
   current: SalesTotals;
   previous: SalesTotals;
+  // Everything logged on /admin/expenses
+  expenses: { current: string; previous: string };
   newCustomers: { current: number; previous: number };
   cancelled: { current: number; previous: number };
   placed: { current: number; previous: number };
@@ -64,6 +66,7 @@ export type MonthlyReportRow = {
   units: number;
   revenue: string;
   deliveryCharges: string;
+  expenses: string;
 };
 
 // Work waiting on the team right now, whatever the period

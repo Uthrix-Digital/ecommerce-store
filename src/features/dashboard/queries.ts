@@ -25,6 +25,10 @@ import type {
   TrendPoint,
 } from '@/features/dashboard/types';
 import type { OrderSource } from '@/features/orders/channels';
+import {
+  getExpenseTotal,
+  getMonthlyExpenses,
+} from '@/features/expenses/queries';
 
 // Every report here counts a *sale*: an order whose payment was received
 // (PAID or DELIVERED), dated when it was paid. Older orders without paidAt
@@ -123,6 +127,8 @@ export async function getKpis(period: Period): Promise<KpiSet> {
     placedCurrent,
     placedPrevious,
     buyers,
+    expensesCurrent,
+    expensesPrevious,
   ] = await Promise.all([
     salesTotals(period),
     salesTotals(period.previous),
@@ -133,11 +139,14 @@ export async function getKpis(period: Period): Promise<KpiSet> {
     countPlaced(period),
     countPlaced(period.previous),
     buyerMix(period),
+    getExpenseTotal(period),
+    getExpenseTotal(period.previous),
   ]);
 
   return {
     current,
     previous,
+    expenses: { current: expensesCurrent, previous: expensesPrevious },
     newCustomers: { current: newCurrent, previous: newPrevious },
     cancelled: { current: cancelledCurrent, previous: cancelledPrevious },
     placed: { current: placedCurrent, previous: placedPrevious },
@@ -283,6 +292,7 @@ export async function getMonthlyReport(
     from: zonedMidnight(`${year}-01-01`, TZ),
     to: zonedMidnight(`${year + 1}-01-01`, TZ),
   };
+  const expenses = getMonthlyExpenses(year);
   const rows = await prisma.$queryRaw<
     Array<{
       month: string;
@@ -316,6 +326,7 @@ export async function getMonthlyReport(
     (_, m) => `${year}-${String(m + 1).padStart(2, '0')}-01`
   );
   const byMonth = new Map(rows.map((row) => [row.month, row]));
+  const spent = await expenses;
   return keys.map((month) => {
     const row = byMonth.get(month);
     return {
@@ -324,6 +335,7 @@ export async function getMonthlyReport(
       units: row?.units ?? 0,
       revenue: money(row?.revenue ?? 0),
       deliveryCharges: money(row?.delivery ?? 0),
+      expenses: spent.get(month) ?? '0',
     };
   });
 }

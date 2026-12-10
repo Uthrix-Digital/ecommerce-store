@@ -1,5 +1,7 @@
 import { z } from 'zod';
-import { formatNumberWithDecimal } from '@/lib/utils';
+// Direct import: the utils barrel pulls in ESM-only query-string, which
+// Jest can't load, so schema tests couldn't import this file
+import { formatNumberWithDecimal } from '@/lib/utils/format';
 import { normalizePhone } from '@/lib/phone';
 
 export const currency = z

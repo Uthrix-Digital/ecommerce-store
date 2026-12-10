@@ -54,3 +54,9 @@ export function formatChange(value: number | null) {
   const pct = Math.round(value * 100);
   return `${pct > 0 ? '+' : ''}${pct}%`;
 }
+
+// Net profit (revenue less expenses) and margin, as the spreadsheet had them
+export function profit(revenue: number, expenses: number) {
+  const net = round2(revenue - expenses);
+  return { net, margin: ratio(net, revenue) };
+}

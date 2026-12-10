@@ -7,8 +7,10 @@ import {
   PackageIcon,
   ReceiptIcon,
   RepeatIcon,
+  TrendingUpIcon,
   TruckIcon,
   UserPlusIcon,
+  WalletIcon,
   XCircleIcon,
 } from 'lucide-react';
 import {
@@ -51,6 +53,7 @@ import {
   averageOrderValue,
   formatPercent,
   percentChange,
+  profit,
   ratio,
   toNumber,
 } from '@/features/dashboard/metrics';
@@ -150,6 +153,8 @@ const AdminOverviewPage = async (props: {
   const cancelRate = ratio(kpis.cancelled.current, kpis.placed.current);
   const prevCancelRate = ratio(kpis.cancelled.previous, kpis.placed.previous);
   const buyers = kpis.buyers.firstTime + kpis.buyers.returning;
+  const net = profit(revenue, toNumber(kpis.expenses.current));
+  const prevNet = profit(prevRevenue, toNumber(kpis.expenses.previous));
   const change = (a: number | null, b: number | null) =>
     a === null || b === null ? null : percentChange(a, b);
 
@@ -204,6 +209,24 @@ const AdminOverviewPage = async (props: {
             value={money(current.revenue)}
             change={percentChange(revenue, prevRevenue)}
             hint='Item sales on paid orders'
+          />
+          <KpiCard
+            title='Net profit'
+            icon={<TrendingUpIcon className='size-4' />}
+            value={money(net.net)}
+            change={change(net.net, prevNet.net)}
+            hint={`${formatPercent(net.margin)} margin`}
+          />
+          <KpiCard
+            title='Expenses'
+            icon={<WalletIcon className='size-4' />}
+            value={money(kpis.expenses.current)}
+            change={percentChange(
+              toNumber(kpis.expenses.current),
+              toNumber(kpis.expenses.previous)
+            )}
+            goodWhen='down'
+            hint='Logged on the Expenses page'
           />
           <KpiCard
             title='Orders'
@@ -307,9 +330,7 @@ const AdminOverviewPage = async (props: {
                 <TableBody>
                   {summary.latestSales.map((order) => (
                     <TableRow key={order.id}>
-                      <TableCell>
-                        {orderCustomerName(order)}
-                      </TableCell>
+                      <TableCell>{orderCustomerName(order)}</TableCell>
                       <TableCell>
                         {formatDateTime(order.createdAt).dateOnly}
                       </TableCell>

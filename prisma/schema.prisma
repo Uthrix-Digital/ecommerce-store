@@ -87,6 +87,7 @@ model User {
   Order               Order[]         @relation("OrderCustomer")
   // Orders this admin entered by hand (social media, walk-in)
   ordersEntered       Order[]         @relation("OrderEnteredBy")
+  expensesEntered     Expense[]
   Review              Review[]
   stockMovements      StockMovement[]
   watchlistItems      WatchlistItem[]
@@ -396,4 +397,32 @@ model FeaturedBanner {
   createdAt   DateTime             @default(now()) @db.Timestamp(6)
 
   @@index([isActive, position])
+}
+
+enum ExpenseCategory {
+  META_ADS
+  MATERIALS
+  PACKAGING
+  DELIVERY
+  TOOLS
+  SETUP
+  OTHER
+}
+
+// Money the business spends (/admin/expenses). The dashboard takes these
+// from revenue for net profit. spentOn is a calendar date in the business
+// time zone.
+model Expense {
+  id          String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  spentOn     DateTime        @db.Date
+  category    ExpenseCategory
+  description String
+  amount      Decimal         @db.Decimal(12, 2)
+  enteredById String?         @db.Uuid
+  enteredBy   User?           @relation(fields: [enteredById], references: [id], onDelete: SetNull)
+  createdAt   DateTime        @default(now()) @db.Timestamp(6)
+  updatedAt   DateTime        @default(now()) @updatedAt @db.Timestamp(6)
+
+  @@index([spentOn])
+  @@index([category, spentOn])
 }

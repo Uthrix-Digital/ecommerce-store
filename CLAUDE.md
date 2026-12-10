@@ -21,7 +21,7 @@ src/
     (auth)/               /sign-in · /sign-up · /verify-email · /forgot-password · /reset-password
     (admin)/admin/        /admin/* (overview, products, orders, orders/[id], users, banners, bank-accounts): own shell (sidebar + top bar), no storefront header/footer
     api/                  auth/[...all] (Better Auth) · files/[...key] (serves product images from object storage)
-  features/<domain>/      products · bag · orders · reviews · users · auth · checkout · banners · bank-accounts · dashboard
+  features/<domain>/      products · bag · orders · reviews · users · auth · checkout · banners · bank-accounts · dashboard · expenses
     queries.ts            reads; `import 'server-only'`; call from server components
     actions.ts            'use server' mutations (+ reads that client components need)
     service.ts            server-only internals (orders: transitionOrderStatus)
@@ -68,6 +68,7 @@ prisma/                   schema.prisma, migrations/
 - Pages are async server components, and `params`/`searchParams` are **Promises**.
 - Forms: react-hook-form + `zodResolver(schema)`, defaults from the feature's `defaults.ts`, typed `z.input<typeof schema>` (input, not output: it's what the form submits, and it catches fields that drift from the schema). Submit through `useTransition` + a server action, and give feedback with `useToast` (`@/hooks/use-toast`). Auth forms use `useActionState`.
 - **Admin dashboard** (`/admin/overview`, `features/dashboard`): `period.ts` reads the period from the URL (`?range=30d|7d|90d|mtd|last-month|ytd|12m`, or `custom&from=&to=` with an inclusive `to`) as calendar dates in `businessConfig.timeZone` (`config/business.ts`, Asia/Colombo) and compares with the equal-length window before. `queries.ts` uses raw SQL: a sale is a PAID/DELIVERED order dated `COALESCE(paidAt, createdAt)`, revenue is `itemsPrice` (delivery charges reported separately), and buckets are truncated in local time. Pure KPI maths is in `metrics.ts` (tested).
+- **Expenses** (`/admin/expenses`, `features/expenses`, `Expense` model): date, category (`ExpenseCategory`, the spreadsheet's list), description, amount, who entered it. `spentOn` is a Postgres DATE: convert with `toDbDate`/`fromDbDate` (`features/expenses/dates.ts`), never through a time zone. The list reuses the dashboard `PeriodPicker` (default this year). The dashboard's net profit = item revenue − expenses (`profit()` in `metrics.ts`), also per month in the monthly report.
 - Lists paginate with `PAGE_SIZE` and `components/shared/pagination.tsx`. Filters live in URL search params.
 - Style: Prettier — single quotes (also in JSX), semicolons, 2 spaces, trailing commas es5, 80 columns. Tailwind CSS vars and custom utilities (`flex-between`, `flex-center`, `wrapper`, `h1-bold`…) are in `src/assets/styles/globals.css`. Icons come from `lucide-react`.
 

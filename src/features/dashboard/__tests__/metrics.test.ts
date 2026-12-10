@@ -5,6 +5,7 @@ import {
   formatChange,
   formatPercent,
   percentChange,
+  profit,
   ratio,
   toNumber,
   withShare,
@@ -51,5 +52,13 @@ describe('metrics', () => {
   it('formats percentages', () => {
     expect(formatPercent(0.1234, 1)).toBe('12.3%');
     expect(formatPercent(null)).toBe('—');
+  });
+});
+
+describe('profit', () => {
+  it('takes expenses from revenue', () => {
+    expect(profit(10000, 2500)).toEqual({ net: 7500, margin: 0.75 });
+    expect(profit(1000, 1500).net).toBe(-500);
+    expect(profit(0, 100).margin).toBeNull();
   });
 });
