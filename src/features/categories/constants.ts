@@ -1,3 +1,3 @@
-// Category icons show on the home page's "Shop by category", centred on a
-// cloud. Square images with a transparent background look best.
-export const CATEGORY_ICON_SIZE = { width: 256, height: 256 };
+// Category images fill the rounded square tiles of the home page's "Shop by
+// category" (228 px on desktop), cropped to a square.
+export const CATEGORY_IMAGE_SIZE = { width: 600, height: 600 };

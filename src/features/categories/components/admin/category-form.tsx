@@ -20,11 +20,11 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import ImageUpload from '@/features/products/components/image-upload';
-import CategoryCloud from '@/features/categories/components/category-cloud';
+import CategoryTile from '@/features/categories/components/category-tile';
 import { insertCategorySchema } from '@/features/categories/schemas';
 import { categoryDefaultValues } from '@/features/categories/defaults';
 import { CategoryInput } from '@/features/categories/types';
-import { CATEGORY_ICON_SIZE } from '@/features/categories/constants';
+import { CATEGORY_IMAGE_SIZE } from '@/features/categories/constants';
 import {
   createCategory,
   updateCategory,
@@ -134,30 +134,29 @@ const CategoryForm = ({
           name='icon'
           render={() => (
             <FormItem>
-              <FormLabel>Icon (optional)</FormLabel>
+              <FormLabel>Image (optional)</FormLabel>
               <FormDescription>
-                Shown on a cloud in the home page&apos;s &quot;Shop by
-                category&quot;. Upload a square PNG or WebP with a transparent
-                background, about {CATEGORY_ICON_SIZE.width} ×{' '}
-                {CATEGORY_ICON_SIZE.height} px. Without one, a built-in
-                illustration is used.
+                The tile in the home page&apos;s &quot;Shop by category&quot;.
+                Upload a square photo or icon, about {CATEGORY_IMAGE_SIZE.width}{' '}
+                × {CATEGORY_IMAGE_SIZE.height} px; other shapes are cropped to a
+                square. Without one, the newest product&apos;s photo is used.
               </FormDescription>
               {icon ? (
                 <div className='flex items-end gap-4'>
-                  <CategoryCloud icon={icon} />
+                  <CategoryTile image={icon} className='w-[160px]' />
                   <Button
                     type='button'
                     variant='outline'
                     size='sm'
                     onClick={() => form.setValue('icon', null)}
                   >
-                    <X className='size-4' /> Remove icon
+                    <X className='size-4' /> Remove image
                   </Button>
                 </div>
               ) : (
                 <div>
                   <ImageUpload
-                    label='Upload icon'
+                    label='Upload image'
                     upload={uploadCategoryIcon}
                     onUploaded={(url) => form.setValue('icon', url)}
                   />

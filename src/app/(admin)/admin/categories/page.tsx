@@ -14,7 +14,7 @@ import DeleteDialog from '@/components/shared/delete-dialog';
 import { requireAdmin } from '@/lib/auth/guards';
 import { getAllCategoriesForAdmin } from '@/features/categories/queries';
 import { deleteCategory } from '@/features/categories/actions';
-import CategoryCloud from '@/features/categories/components/category-cloud';
+import CategoryTile from '@/features/categories/components/category-tile';
 import CategoryActiveToggle from '@/features/categories/components/admin/category-active-toggle';
 
 export const metadata: Metadata = {
@@ -33,7 +33,7 @@ const AdminCategoriesPage = async () => {
           <h1 className='h2-bold'>Categories</h1>
           <p className='text-sm text-muted-foreground'>
             The store lists shown categories that have products, by position.
-            Their icons appear in the home page&apos;s &quot;Shop by
+            Their images are the tiles in the home page&apos;s &quot;Shop by
             category&quot;.
           </p>
         </div>
@@ -46,7 +46,7 @@ const AdminCategoriesPage = async () => {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className='w-[120px]'>ICON</TableHead>
+              <TableHead className='w-[100px]'>IMAGE</TableHead>
               <TableHead>NAME</TableHead>
               <TableHead>SLUG</TableHead>
               <TableHead>PRODUCTS</TableHead>
@@ -56,13 +56,13 @@ const AdminCategoriesPage = async () => {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {categories.map((category, i) => (
+            {categories.map((category) => (
               <TableRow key={category.id}>
                 <TableCell>
-                  <CategoryCloud
-                    icon={category.icon}
-                    index={i}
-                    className='w-[96px]'
+                  <CategoryTile
+                    image={category.icon}
+                    sizes='72px'
+                    className='w-[72px] rounded-lg'
                   />
                 </TableCell>
                 <TableCell className='font-medium'>{category.name}</TableCell>

@@ -9,6 +9,8 @@ export type StoreCategory = {
   name: string;
   slug: string;
   icon: string | null;
+  // The newest product's first photo, for a category without an image
+  fallbackImage: string | null;
   productCount: number;
 };
 

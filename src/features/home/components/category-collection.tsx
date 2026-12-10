@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import { categoryPath } from '@/lib/sitemap';
 import { StoreCategory } from '@/features/categories/types';
-import CategoryCloud from '@/features/categories/components/category-cloud';
+import CategoryTile from '@/features/categories/components/category-tile';
 
-// "Shop by category", right under the hero. Categories, their order and
-// icons are managed on /admin/categories.
+// "Shop by category", right under the hero: a row of rounded square photo
+// tiles. Categories, their order and images are managed on
+// /admin/categories; a category without an image shows its newest product's
+// photo. Phones scroll the row sideways.
 const CategoryCollection = ({
   categories,
 }: {
@@ -15,22 +17,25 @@ const CategoryCollection = ({
   return (
     <section className='wrapper flex flex-col items-center gap-8 !pb-4 !pt-10 md:gap-10 md:!pt-14'>
       <h2 className='section-title text-center'>Shop by category</h2>
-      <div className='flex flex-wrap items-end justify-center gap-x-4 gap-y-10 md:gap-x-[38px]'>
-        {categories.map((x, i) => (
-          <Link
-            key={x.id}
-            href={categoryPath(x.slug)}
-            className='group flex w-[150px] flex-col items-center gap-4 md:w-[197px] md:gap-6'
-          >
-            <div className='flex h-[110px] items-end transition-transform duration-300 group-hover:-translate-y-1.5 md:h-[145px]'>
-              <CategoryCloud icon={x.icon} index={i} />
-            </div>
-            <span className='text-center text-lg font-bold leading-tight text-foreground group-hover:text-brand-blue md:text-xl'>
-              {x.name}
-            </span>
-          </Link>
+      <ul className='-mx-5 flex w-[calc(100%+2.5rem)] snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:w-full md:flex-wrap md:justify-center md:overflow-visible md:px-0'>
+        {categories.map((x) => (
+          <li key={x.id} className='w-[150px] shrink-0 snap-start md:w-[228px]'>
+            <Link
+              href={categoryPath(x.slug)}
+              className='group flex flex-col items-center gap-3'
+            >
+              <CategoryTile
+                image={x.icon ?? x.fallbackImage}
+                sizes='(min-width: 768px) 228px, 150px'
+                className='transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:shadow-md'
+              />
+              <span className='text-center text-base font-bold leading-tight text-foreground group-hover:text-brand-blue md:text-lg'>
+                {x.name}
+              </span>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 };

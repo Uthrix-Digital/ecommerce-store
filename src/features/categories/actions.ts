@@ -21,7 +21,7 @@ export async function uploadCategoryIcon(formData: FormData) {
 
   try {
     const url = await uploadPublicImage(formData.get('file'), 'categories/');
-    return { success: true, message: 'Icon uploaded', url };
+    return { success: true, message: 'Image uploaded', url };
   } catch (error) {
     return { success: false, message: formatError(error) };
   }

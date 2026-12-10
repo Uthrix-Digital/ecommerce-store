@@ -21,11 +21,17 @@ export const getStoreCategories = cache(async (): Promise<StoreCategory[]> => {
       slug: true,
       icon: true,
       _count: { select: { products: true } },
+      products: {
+        select: { images: true },
+        orderBy: { createdAt: 'desc' },
+        take: 1,
+      },
     },
   });
 
-  return data.map(({ _count, ...category }) => ({
+  return data.map(({ _count, products, ...category }) => ({
     ...category,
+    fallbackImage: products[0]?.images[0] ?? null,
     productCount: _count.products,
   }));
 });
