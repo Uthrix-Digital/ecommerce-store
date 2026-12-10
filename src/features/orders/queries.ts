@@ -84,47 +84,28 @@ export async function getMyOrderStats() {
   };
 }
 
-// Everything the admin overview shows, computed in the database (counts,
-// sums and GROUP BYs) rather than by loading rows into JavaScript
+// Counts, latest orders and low stock for the admin overview. Sales figures
+// (revenue, trends, best sellers) are in features/dashboard/queries.ts.
 export async function getOrderSummary() {
   await requireAdmin();
 
-  const paid = { status: { in: PAID_ORDER_STATUSES } };
-
-  const [
-    productsCount,
-    usersCount,
-    revenue,
-    statusGroups,
-    salesRows,
-    latestSales,
-    lowStock,
-  ] = await Promise.all([
-    prisma.product.count(),
-    prisma.user.count(),
-    prisma.order.aggregate({ where: paid, _sum: { totalPrice: true } }),
-    prisma.order.groupBy({ by: ['status'], _count: { _all: true } }),
-    // Paid revenue per month for the last 12 months, oldest first
-    prisma.$queryRaw<Array<{ month: Date; totalSales: Prisma.Decimal }>>`
-      SELECT date_trunc('month', "paidAt") AS "month",
-             sum("totalPrice") AS "totalSales"
-      FROM "Order"
-      WHERE "status" IN ('PAID', 'DELIVERED')
-        AND "paidAt" >= date_trunc('month', now()) - interval '11 months'
-      GROUP BY 1
-      ORDER BY 1`,
-    prisma.order.findMany({
-      orderBy: { createdAt: 'desc' },
-      include: { user: { select: { name: true } } },
-      take: 6,
-    }),
-    prisma.product.findMany({
-      where: { stock: { lte: LOW_STOCK_THRESHOLD } },
-      orderBy: [{ stock: 'asc' }, { name: 'asc' }],
-      select: { id: true, name: true, stock: true },
-      take: 8,
-    }),
-  ]);
+  const [productsCount, usersCount, statusGroups, latestSales, lowStock] =
+    await Promise.all([
+      prisma.product.count(),
+      prisma.user.count(),
+      prisma.order.groupBy({ by: ['status'], _count: { _all: true } }),
+      prisma.order.findMany({
+        orderBy: { createdAt: 'desc' },
+        include: { user: { select: { name: true } } },
+        take: 6,
+      }),
+      prisma.product.findMany({
+        where: { stock: { lte: LOW_STOCK_THRESHOLD } },
+        orderBy: [{ stock: 'asc' }, { name: 'asc' }],
+        select: { id: true, name: true, stock: true },
+        take: 8,
+      }),
+    ]);
 
   const ordersByStatus = Object.fromEntries(
     ORDER_STATUSES.map((status) => [status, 0])
@@ -133,22 +114,11 @@ export async function getOrderSummary() {
     ordersByStatus[group.status] = group._count._all;
   }
 
-  const salesData = salesRows.map((row) => ({
-    month: row.month.toLocaleDateString('en', {
-      month: 'short',
-      year: '2-digit',
-      timeZone: 'UTC',
-    }),
-    totalSales: Number(row.totalSales),
-  }));
-
   return {
     ordersCount: Object.values(ordersByStatus).reduce((a, b) => a + b, 0),
     ordersByStatus,
     productsCount,
     usersCount,
-    revenue: revenue._sum.totalPrice?.toString() ?? '0',
-    salesData,
     latestSales,
     lowStock,
   };
