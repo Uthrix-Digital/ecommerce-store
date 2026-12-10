@@ -48,7 +48,11 @@ import {
   getSourceBreakdown,
   getTopProducts,
 } from '@/features/dashboard/queries';
-import { parsePeriod, PeriodParams } from '@/features/dashboard/period';
+import {
+  formatPeriodRange,
+  parsePeriod,
+  PeriodParams,
+} from '@/features/dashboard/period';
 import {
   averageOrderValue,
   formatPercent,
@@ -160,10 +164,15 @@ const AdminOverviewPage = async (props: {
 
   return (
     <div className='space-y-6'>
-      <div className='space-y-3'>
-        <h1 className='h2-bold'>Dashboard</h1>
+      <header className='flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between'>
+        <div>
+          <h1 className='h2-bold'>Dashboard</h1>
+          <p className='text-xs text-muted-foreground'>
+            {period.label}: {formatPeriodRange(period)}
+          </p>
+        </div>
         <PeriodPicker period={period} basePath={BASE_PATH} />
-      </div>
+      </header>
 
       <section
         aria-label='Needs attention'
