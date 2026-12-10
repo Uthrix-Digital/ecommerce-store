@@ -11,7 +11,11 @@ import { getHeaderBag } from '@/components/layout/header-bag';
 import { convertToPlainObject } from '@/lib/utils';
 import Hero from '@/features/home/components/hero';
 import HeroCarousel from '@/features/banners/components/hero-carousel';
-import { getActiveHeroSlides } from '@/features/banners/queries';
+import {
+  getActiveFeaturedBanners,
+  getActiveGalleryPhotos,
+  getActiveHeroSlides,
+} from '@/features/banners/queries';
 import CategoryCollection from '@/features/home/components/category-collection';
 import TopPicks from '@/features/home/components/top-picks';
 import PromoBanners from '@/features/home/components/promo-banners';
@@ -28,21 +32,31 @@ export const metadata: Metadata = {
 };
 
 const Homepage = async () => {
-  const [slides, categories, featured, newest, topRated, bag] =
-    await Promise.all([
-      getActiveHeroSlides(),
-      getAllCategories(),
-      getFeaturedProducts(),
-      getAllProducts({
-        query: 'all',
-        page: 1,
-        limit: HOME_NEW_ARRIVALS_LIMIT,
-        sort: 'newest',
-      }),
-      getAllProducts({ query: 'all', page: 1, limit: 24, sort: 'rating' }),
-      // Shared with the header (cached per request)
-      getHeaderBag(),
-    ]);
+  const [
+    slides,
+    promoBanners,
+    galleryPhotos,
+    categories,
+    featured,
+    newest,
+    topRated,
+    bag,
+  ] = await Promise.all([
+    getActiveHeroSlides(),
+    getActiveFeaturedBanners(),
+    getActiveGalleryPhotos(),
+    getAllCategories(),
+    getFeaturedProducts(),
+    getAllProducts({
+      query: 'all',
+      page: 1,
+      limit: HOME_NEW_ARRIVALS_LIMIT,
+      sort: 'newest',
+    }),
+    getAllProducts({ query: 'all', page: 1, limit: 24, sort: 'rating' }),
+    // Shared with the header (cached per request)
+    getHeaderBag(),
+  ]);
 
   const newArrivals = convertToPlainObject(newest.data) as Product[];
   const ratedProducts = convertToPlainObject(topRated.data) as Product[];
@@ -63,13 +77,13 @@ const Homepage = async () => {
           { label: 'New arrivals', products: newArrivals },
         ]}
       />
-      <PromoBanners />
+      <PromoBanners banners={promoBanners} />
       <section className='wrapper flex flex-col gap-[60px] !pb-0 !pt-[70px]'>
         <SectionHeading title='Customer Loves' subtitle='Popular products' />
         <ProductGrid products={popular} bag={bag} />
       </section>
       <Testimonials />
-      <PhotoGallery />
+      <PhotoGallery photos={galleryPhotos} />
       <FeatureBoxes />
       <Newsletter />
     </>

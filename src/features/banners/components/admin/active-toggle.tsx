@@ -3,15 +3,20 @@
 import { useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { setHeroSlideActive } from '@/features/banners/actions';
 
-// Shows or hides a slide on the home page straight from the list
-const SlideActiveToggle = ({
+// Shows or hides a hero slide, gallery photo or featured banner on the home
+// page straight from its admin list
+const ActiveToggle = ({
   id,
   isActive,
+  action,
 }: {
   id: string;
   isActive: boolean;
+  action: (
+    id: string,
+    isActive: boolean
+  ) => Promise<{ success: boolean; message: string }>;
 }) => {
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
@@ -24,7 +29,7 @@ const SlideActiveToggle = ({
       disabled={isPending}
       onClick={() =>
         startTransition(async () => {
-          const res = await setHeroSlideActive(id, !isActive);
+          const res = await action(id, !isActive);
           toast({
             variant: res.success ? 'default' : 'destructive',
             description: res.message,
@@ -37,4 +42,4 @@ const SlideActiveToggle = ({
   );
 };
 
-export default SlideActiveToggle;
+export default ActiveToggle;

@@ -271,3 +271,37 @@ model HeroSlide {
 
   @@index([isActive, position])
 }
+
+// "Recent photoshoots" gallery on the home page (/admin/banners/photoshoots)
+model GalleryPhoto {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  image     String
+  alt       String
+  link      String?
+  position  Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([isActive, position])
+}
+
+enum FeaturedBannerLayout {
+  CLOUD // title centred in a white cloud, the whole banner is the link
+  TEXT_RIGHT // title, description and a button on the right
+}
+
+// Promo banners under "Top picks" on the home page (/admin/banners/featured)
+model FeaturedBanner {
+  id          String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title       String
+  description String?
+  image       String
+  layout      FeaturedBannerLayout @default(TEXT_RIGHT)
+  buttonLabel String?
+  link        String?
+  position    Int                  @default(0)
+  isActive    Boolean              @default(true)
+  createdAt   DateTime             @default(now()) @db.Timestamp(6)
+
+  @@index([isActive, position])
+}

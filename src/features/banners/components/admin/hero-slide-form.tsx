@@ -1,11 +1,9 @@
 'use client';
 
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import {
   Form,
@@ -19,8 +17,10 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { cn } from '@/lib/utils';
 import ImageUpload from '@/features/products/components/image-upload';
+import ImagePreview, {
+  px,
+} from '@/features/banners/components/admin/image-preview';
 import { insertHeroSlideSchema } from '@/features/banners/schemas';
 import { heroSlideDefaultValues } from '@/features/banners/defaults';
 import { HeroSlideInput } from '@/features/banners/types';
@@ -33,41 +33,6 @@ import {
   updateHeroSlide,
   uploadBannerImage,
 } from '@/features/banners/actions';
-
-// Removing an image only changes the form. The stored file is deleted when
-// the slide is saved, if no other slide uses it (features/banners/service.ts).
-const ImagePreview = ({
-  src,
-  label,
-  className,
-  onRemove,
-}: {
-  src: string;
-  label: string;
-  className: string;
-  onRemove: () => void;
-}) => (
-  <div
-    className={cn(
-      'relative w-full overflow-hidden rounded-md border',
-      className
-    )}
-  >
-    <Image src={src} alt={label} fill sizes='768px' className='object-cover' />
-    <button
-      type='button'
-      aria-label={`Remove ${label}`}
-      title={`Remove ${label}`}
-      onClick={onRemove}
-      className='flex-center absolute right-2 top-2 size-7 rounded-full bg-destructive text-destructive-foreground shadow hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
-    >
-      <X className='size-4' />
-    </button>
-  </div>
-);
-
-const px = ({ width, height }: { width: number; height: number }) =>
-  `${width} × ${height} px`;
 
 const HeroSlideForm = ({
   slide,

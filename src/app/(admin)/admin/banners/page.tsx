@@ -14,12 +14,15 @@ import {
 import DeleteDialog from '@/components/shared/delete-dialog';
 import { requireAdmin } from '@/lib/auth/guards';
 import { getAllHeroSlides } from '@/features/banners/queries';
-import { deleteHeroSlide } from '@/features/banners/actions';
+import {
+  deleteHeroSlide,
+  setHeroSlideActive,
+} from '@/features/banners/actions';
 import { HERO_AUTOPLAY_MS } from '@/features/banners/constants';
-import SlideActiveToggle from '@/features/banners/components/admin/slide-active-toggle';
+import ActiveToggle from '@/features/banners/components/admin/active-toggle';
 
 export const metadata: Metadata = {
-  title: 'Banners',
+  title: 'Main banners',
 };
 
 const AdminBannersPage = async () => {
@@ -32,7 +35,7 @@ const AdminBannersPage = async () => {
     <div className='space-y-4'>
       <div className='flex-between gap-4'>
         <div>
-          <h1 className='h2-bold'>Home banners</h1>
+          <h1 className='h2-bold'>Main banners</h1>
           <p className='text-sm text-muted-foreground'>
             {liveCount === 0
               ? 'No live slides: the home page shows its default hero.'
@@ -87,9 +90,10 @@ const AdminBannersPage = async () => {
                     <Button asChild variant='outline' size='sm'>
                       <Link href={`/admin/banners/${slide.id}`}>Edit</Link>
                     </Button>
-                    <SlideActiveToggle
+                    <ActiveToggle
                       id={slide.id}
                       isActive={slide.isActive}
+                      action={setHeroSlideActive}
                     />
                     <DeleteDialog id={slide.id} action={deleteHeroSlide} />
                   </div>
