@@ -8,15 +8,7 @@ const Toolbar = async () => {
   const session = await getSession();
 
   return (
-    <div className='relative h-[51px] w-full text-[#f7f7f6]'>
-      {/* Scalloped wave background, stretched to full width */}
-      <Image
-        src='/images/home/toolbar-wave.svg'
-        alt=''
-        fill
-        priority
-        className='object-fill'
-      />
+    <div className='relative h-[51px] w-full bg-[#0F83B2] text-[#f7f7f6]'>
       {/* Phones: just the shipping offer, centred (the tab bar has sign-in) */}
       <div className='wrapper relative flex h-full items-center justify-center !py-0 text-sm font-bold md:justify-between md:text-base'>
         <div className='flex items-center gap-2.5'>
