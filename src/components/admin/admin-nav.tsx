@@ -10,6 +10,7 @@ import {
   LayoutDashboardIcon,
   LucideIcon,
   PackageIcon,
+  MessageSquareQuoteIcon,
   ShoppingBagIcon,
   UsersIcon,
 } from 'lucide-react';
@@ -27,6 +28,7 @@ const links: (NavLink | NavGroup)[] = [
   { title: 'Products', href: '/admin/products', icon: PackageIcon },
   { title: 'Orders', href: '/admin/orders', icon: ShoppingBagIcon },
   { title: 'Users', href: '/admin/users', icon: UsersIcon },
+  { title: 'Reviews', href: '/admin/reviews', icon: MessageSquareQuoteIcon },
   {
     title: 'Banners',
     icon: GalleryHorizontalIcon,

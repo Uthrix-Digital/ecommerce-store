@@ -1,9 +1,13 @@
 'use server';
 
 import { z } from 'zod';
-import { insertReviewSchema } from '@/features/reviews/schemas';
+import {
+  insertReviewSchema,
+  updateReviewSchema,
+} from '@/features/reviews/schemas';
+import { syncProductRating } from '@/features/reviews/service';
 import { formatError } from '@/lib/utils';
-import { getSession, requireUser } from '@/lib/auth/guards';
+import { getSession, requireAdmin, requireUser } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db/prisma';
 import { revalidatePath } from 'next/cache';
 
@@ -49,28 +53,13 @@ export async function createUpdateReview(
         await tx.review.create({ data: review });
       }
 
-      // Get avg rating
-      const averageRating = await tx.review.aggregate({
-        _avg: { rating: true },
-        where: { productId: review.productId },
-      });
-
-      // Get number of reviews
-      const numReviews = await tx.review.count({
-        where: { productId: review.productId },
-      });
-
-      // Update the rating and numReviews in product table
-      await tx.product.update({
-        where: { id: review.productId },
-        data: {
-          rating: averageRating._avg.rating || 0,
-          numReviews,
-        },
-      });
+      await syncProductRating(tx, review.productId);
     });
 
     revalidatePath(`/product/${product.slug}`);
+    revalidatePath('/admin/reviews');
+    // A featured review's new words show on the home page
+    if (reviewExists?.isFeatured) revalidatePath('/');
 
     return {
       success: true,
@@ -117,4 +106,80 @@ export async function getReviewByProductId({
   return await prisma.review.findFirst({
     where: { productId, userId },
   });
+}
+
+// ----- Admin -----
+
+// Refresh admin and the storefront pages that show a review
+function revalidateReviewPages(productSlug: string, id?: string) {
+  revalidatePath('/admin/reviews');
+  if (id) revalidatePath(`/admin/reviews/${id}`);
+  revalidatePath('/');
+  revalidatePath(`/product/${productSlug}`);
+}
+
+// Edit a review's text and how it shows on the home page
+export async function updateReview(data: z.input<typeof updateReviewSchema>) {
+  await requireAdmin();
+
+  try {
+    const { id, ...review } = updateReviewSchema.parse(data);
+
+    const updated = await prisma.review.update({
+      where: { id },
+      data: review,
+      select: { product: { select: { slug: true } } },
+    });
+
+    revalidateReviewPages(updated.product.slug, id);
+    return { success: true, message: 'Review updated' };
+  } catch (error) {
+    return { success: false, message: formatError(error) };
+  }
+}
+
+// Show or hide a review in the home page carousel straight from the list
+export async function setReviewFeatured(id: string, isFeatured: boolean) {
+  await requireAdmin();
+
+  try {
+    const updated = await prisma.review.update({
+      where: { id: z.string().uuid('Invalid review').parse(id) },
+      data: { isFeatured },
+      select: { product: { select: { slug: true } } },
+    });
+
+    revalidateReviewPages(updated.product.slug, id);
+    return {
+      success: true,
+      message: isFeatured
+        ? 'Review now shows on the home page'
+        : 'Review removed from the home page',
+    };
+  } catch (error) {
+    return { success: false, message: formatError(error) };
+  }
+}
+
+// Remove a review (spam, abuse). The product's rating is recalculated.
+export async function deleteReview(id: string) {
+  await requireAdmin();
+
+  try {
+    const review = await prisma.review.findFirst({
+      where: { id: z.string().uuid('Invalid review').parse(id) },
+      select: { productId: true, product: { select: { slug: true } } },
+    });
+    if (!review) throw new Error('Review not found');
+
+    await prisma.$transaction(async (tx) => {
+      await tx.review.delete({ where: { id } });
+      await syncProductRating(tx, review.productId);
+    });
+
+    revalidateReviewPages(review.product.slug);
+    return { success: true, message: 'Review deleted' };
+  } catch (error) {
+    return { success: false, message: formatError(error) };
+  }
 }

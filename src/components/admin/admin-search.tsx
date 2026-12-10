@@ -10,12 +10,17 @@ const AdminSearch = () => {
     ? '/admin/orders'
     : pathname.includes('/admin/users')
       ? '/admin/users'
-      : '/admin/products';
+      : pathname.includes('/admin/reviews')
+        ? '/admin/reviews'
+        : '/admin/products';
 
   const searchParams = useSearchParams();
   const onOrders = formActionUrl === '/admin/orders';
   // Searching keeps the open orders tab (e.g. Awaiting transfer)
   const status = onOrders ? searchParams.get('status') : null;
+  // Searching reviews keeps the "On home page" tab
+  const show =
+    formActionUrl === '/admin/reviews' ? searchParams.get('show') : null;
   const [queryValue, setQueryValue] = useState(searchParams.get('query') || '');
 
   useEffect(() => {
@@ -38,6 +43,7 @@ const AdminSearch = () => {
         className='w-full max-w-xs md:w-[300px]'
       />
       {status && <input type='hidden' name='status' value={status} />}
+      {show && <input type='hidden' name='show' value={show} />}
       <button className='sr-only' type='submit'>
         Search
       </button>

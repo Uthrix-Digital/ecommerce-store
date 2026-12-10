@@ -22,6 +22,7 @@ import PromoBanners from '@/features/home/components/promo-banners';
 import SectionHeading from '@/features/home/components/section-heading';
 import ProductGrid from '@/features/home/components/product-grid';
 import Testimonials from '@/features/home/components/testimonials';
+import { getFeaturedReviews } from '@/features/reviews/queries';
 import PhotoGallery from '@/features/home/components/photo-gallery';
 import FeatureBoxes from '@/features/home/components/feature-boxes';
 import Newsletter from '@/features/home/components/newsletter';
@@ -40,7 +41,7 @@ const Homepage = async () => {
     featured,
     newest,
     topRated,
-    bag,
+    reviews, bag,
   ] = await Promise.all([
     getActiveHeroSlides(),
     getActiveFeaturedBanners(),
@@ -54,6 +55,7 @@ const Homepage = async () => {
       sort: 'newest',
     }),
     getAllProducts({ query: 'all', page: 1, limit: 24, sort: 'rating' }),
+      getFeaturedReviews(),
     // Shared with the header (cached per request)
     getHeaderBag(),
   ]);
@@ -82,7 +84,7 @@ const Homepage = async () => {
         <SectionHeading title='Customer Loves' subtitle='Popular products' />
         <ProductGrid products={popular} bag={bag} />
       </section>
-      <Testimonials />
+      <Testimonials reviews={reviews} />
       <PhotoGallery photos={galleryPhotos} />
       <FeatureBoxes />
       <Newsletter />
