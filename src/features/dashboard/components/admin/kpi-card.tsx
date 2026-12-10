@@ -50,11 +50,13 @@ const KpiCard = ({
       <CardContent className='space-y-1 p-4 pt-0'>
         <div className='truncate text-xl font-bold tabular-nums'>{value}</div>
         <div className='flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground'>
-          {change !== undefined && (
+          {/* No previous figure to compare with: show nothing rather than a
+              misleading +100% */}
+          {text !== null && (
             <span
               className={cn(
                 'inline-flex items-center gap-0.5 font-medium',
-                direction === 'flat' || text === null
+                direction === 'flat'
                   ? 'text-muted-foreground'
                   : direction === goodWhen
                     ? 'text-green-700'
@@ -62,7 +64,7 @@ const KpiCard = ({
               )}
             >
               <Arrow className='size-3' aria-hidden='true' />
-              {text ?? 'New'}
+              {text}
               <span className='sr-only'> vs previous period</span>
             </span>
           )}
