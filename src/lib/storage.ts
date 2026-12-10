@@ -18,7 +18,11 @@ export const FILES_ROUTE = '/api/files';
 
 // Only keys under these prefixes are served publicly by the route. Anything
 // else in the bucket (e.g. future private documents) stays private.
-export const PUBLIC_PREFIXES = ['products/', 'banners/'] as const;
+export const PUBLIC_PREFIXES = [
+  'products/',
+  'banners/',
+  'categories/',
+] as const;
 
 // Bank transfer slips (features/orders/payment-slips.ts). Private: they hold
 // customers' bank details, so they are NOT in PUBLIC_PREFIXES and are only

@@ -15,10 +15,20 @@ import {
   Form,
   FormControl,
   FormField,
+  FormDescription,
   FormItem,
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import Link from 'next/link';
+import { CategoryOption } from '@/features/categories/types';
 import slugify from 'slugify';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -54,10 +64,12 @@ const ProductForm = ({
   type,
   product,
   productId,
+  categories,
 }: {
   type: 'Create' | 'Update';
   product?: Product;
   productId?: string;
+  categories: CategoryOption[];
 }) => {
   const router = useRouter();
   const { toast } = useToast();
@@ -187,20 +199,46 @@ const ProductForm = ({
           {/* Category */}
           <FormField
             control={form.control}
-            name='category'
+            name='categoryId'
             render={({
               field,
             }: {
               field: ControllerRenderProps<
                 z.infer<typeof insertProductSchema>,
-                'category'
+                'categoryId'
               >;
             }) => (
               <FormItem className='w-full'>
                 <FormLabel>Category</FormLabel>
-                <FormControl>
-                  <Input placeholder='Enter category' {...field} />
-                </FormControl>
+                <Select
+                  value={field.value || undefined}
+                  onValueChange={field.onChange}
+                >
+                  <FormControl>
+                    <SelectTrigger ref={field.ref} onBlur={field.onBlur}>
+                      <SelectValue placeholder='Choose a category' />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    {categories.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.name}
+                        {!c.isActive && ' (hidden)'}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <FormDescription>
+                  Missing one?{' '}
+                  <Link
+                    href='/admin/categories/create'
+                    target='_blank'
+                    className='underline'
+                  >
+                    Add a category
+                  </Link>
+                  , then reload this page.
+                </FormDescription>
                 <FormMessage />
               </FormItem>
             )}

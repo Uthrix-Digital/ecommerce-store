@@ -41,9 +41,12 @@ const AdminProductsPage = async (props: {
       <div className='flex-between'>
         <div className='flex items-center gap-3'>
           <h1 className='h2-bold'>Products</h1>
-          {searchText && (
+          {(searchText || category) && (
             <div>
-              Filtered by <i>&quot;{searchText}&quot;</i>{' '}
+              Filtered by{' '}
+              <i>
+                &quot;{searchText || category}&quot;
+              </i>{' '}
               <Link href='/admin/products'>
                 <Button variant='outline' size='sm'>
                   Remove Filter
@@ -77,7 +80,7 @@ const AdminProductsPage = async (props: {
               <TableCell className='text-right'>
                 {formatCurrency(product.price)}
               </TableCell>
-              <TableCell>{product.category}</TableCell>
+              <TableCell>{product.category.name}</TableCell>
               <TableCell>{product.stock}</TableCell>
               <TableCell>{product.rating}</TableCell>
               <TableCell className='flex gap-1'>

@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { siteConfig } from '@/config/site';
 import {
-  getAllCategories,
   getAllProducts,
   getFeaturedProducts,
 } from '@/features/products/queries';
+import { getStoreCategories } from '@/features/categories/queries';
 import { Product } from '@/features/products/types';
 import { HOME_NEW_ARRIVALS_LIMIT } from '@/features/products/constants';
 import { getHeaderBag } from '@/components/layout/header-bag';
@@ -46,7 +46,7 @@ const Homepage = async () => {
     getActiveHeroSlides(),
     getActiveFeaturedBanners(),
     getActiveGalleryPhotos(),
-    getAllCategories(),
+    getStoreCategories(),
     getFeaturedProducts(),
     getAllProducts({
       query: 'all',

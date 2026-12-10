@@ -14,7 +14,11 @@ model Product {
   id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name           String
   slug           String          @unique(map: "product_slug_idx")
-  category       String
+  categoryId     String          @db.Uuid
+  category       Category        @relation(fields: [categoryId], references: [id])
+  // Legacy: the category name, from before the Category table. The app no
+  // longer reads or writes it; a later migration drops it.
+  legacyCategory String?         @map("category")
   images         String[]
   brand          String
   description    String
@@ -31,6 +35,27 @@ model Product {
   Review         Review[]
   stockMovements StockMovement[]
   watchlistItems WatchlistItem[]
+
+  @@index([categoryId])
+}
+
+// Product categories, managed on /admin/categories. The store lists active
+// ones that have products, in position order. icon holds
+// /api/files/categories/<key> (shown on the home page's "Shop by category");
+// without one the home page uses a built-in illustration. A category with
+// products can't be deleted (Product.categoryId is RESTRICT).
+model Category {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String    @unique
+  slug      String    @unique
+  icon      String?
+  position  Int       @default(0)
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now()) @db.Timestamp(6)
+  updatedAt DateTime  @default(now()) @updatedAt @db.Timestamp(6)
+  products  Product[]
+
+  @@index([isActive, position])
 }
 
 // User, Account, Session and Verification follow Better Auth's core schema

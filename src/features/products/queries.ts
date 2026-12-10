@@ -27,6 +27,7 @@ export async function getLatestProducts() {
 export const getProductBySlug = cache(async (slug: string) => {
   return await prisma.product.findFirst({
     where: { slug: slug },
+    include: { category: { select: { name: true, slug: true } } },
   });
 });
 
@@ -37,7 +38,7 @@ export async function getCatalogForCrawlers() {
       id: true,
       name: true,
       slug: true,
-      category: true,
+      category: { select: { name: true, slug: true, isActive: true } },
       brand: true,
       description: true,
       images: true,
@@ -47,10 +48,17 @@ export async function getCatalogForCrawlers() {
       numReviews: true,
       updatedAt: true,
     },
-    orderBy: [{ category: 'asc' }, { name: 'asc' }],
+    orderBy: [{ category: { position: 'asc' } }, { name: 'asc' }],
   });
 
-  return convertToPlainObject(data);
+  // Hidden categories have no listing to point crawlers at
+  return convertToPlainObject(
+    data.map(({ category, ...p }) => ({
+      ...p,
+      category: category.name,
+      categorySlug: category.isActive ? category.slug : null,
+    }))
+  );
 }
 
 // Get single product by it's ID
@@ -89,7 +97,7 @@ export async function getAllProducts({
         }
       : {};
 
-  // Category filter. "New arrivals" is not a stored category: it narrows the
+  // Category filter, by slug. "New arrivals" is not a stored category: it narrows the
   // listing to the newest NEW_ARRIVALS_LIMIT products by date added.
   const categoryFilter: Prisma.ProductWhereInput =
     category === NEW_ARRIVALS_CATEGORY
@@ -105,7 +113,7 @@ export async function getAllProducts({
           },
         }
       : category && category !== 'all'
-        ? { category }
+        ? { category: { slug: category } }
         : {};
 
   // Price filter
@@ -138,6 +146,7 @@ export async function getAllProducts({
               : { createdAt: 'desc' },
       skip: (page - 1) * limit,
       take: limit,
+      include: { category: { select: { name: true, slug: true } } },
     }),
     prisma.product.count({ where }),
   ]);
@@ -146,16 +155,6 @@ export async function getAllProducts({
     data,
     totalPages: Math.ceil(dataCount / limit),
   };
-}
-
-// Get all categories
-export async function getAllCategories() {
-  const data = await prisma.product.groupBy({
-    by: ['category'],
-    _count: true,
-  });
-
-  return convertToPlainObject(data);
 }
 
 // Get featured products

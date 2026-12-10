@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { categoryPath } from '@/lib/sitemap';
 import { notFound } from 'next/navigation';
 import { Banknote } from 'lucide-react';
 import { getAllProducts, getProductBySlug } from '@/features/products/queries';
@@ -69,7 +70,7 @@ const ProductDetailsPage = async (props: {
     getMyBag(),
     getAllProducts({
       query: 'all',
-      category: product.category,
+      category: product.category.slug,
       page: 1,
       limit: 5,
     }),
@@ -120,7 +121,9 @@ const ProductDetailsPage = async (props: {
         content={inStock ? 'in stock' : 'out of stock'}
       />
       <meta property='product:retailer_item_id' content={product.id} />
-      <JsonLd data={productJsonLd(product)} />
+      <JsonLd
+        data={productJsonLd({ ...product, category: product.category.name })}
+      />
       <TrackEvent
         event={{
           name: 'view_item',
@@ -129,7 +132,7 @@ const ProductDetailsPage = async (props: {
             {
               id: product.id,
               name: product.name,
-              category: product.category,
+              category: product.category.name,
               price: Number(product.price),
               quantity: 1,
             },
@@ -226,10 +229,10 @@ const ProductDetailsPage = async (props: {
                   </dt>
                   <dd className='inline'>
                     <Link
-                      href={`/search?category=${encodeURIComponent(product.category)}`}
+                      href={categoryPath(product.category.slug)}
                       className='hover:text-brand-blue'
                     >
-                      {product.category}
+                      {product.category.name}
                     </Link>
                   </dd>
                 </div>

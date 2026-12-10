@@ -10,7 +10,12 @@ import PopularProducts from '@/features/products/components/shop/popular-product
 import ProductListItem from '@/features/products/components/shop/product-list-item';
 import Breadcrumbs, { Crumb } from '@/components/shared/breadcrumbs';
 import Pagination from '@/components/shared/pagination';
-import { getAllProducts, getAllCategories } from '@/features/products/queries';
+import { getAllProducts } from '@/features/products/queries';
+import {
+  findCategoryByParam,
+  getStoreCategories,
+} from '@/features/categories/queries';
+import { permanentRedirect } from 'next/navigation';
 import { getMyBag } from '@/features/bag/queries';
 import { Product } from '@/features/products/types';
 import { convertToPlainObject, cn, formatCurrency } from '@/lib/utils';
@@ -28,8 +33,8 @@ import JsonLd from '@/components/shared/json-ld';
 import TrackEvent from '@/features/analytics/components/track-event';
 
 // Which views of this page may rank:
-// - /search (all products) and /search?category=X (a real category, first
-//   page) are the shop's listing pages: indexable, with that clean URL as
+// - /search (all products) and /search?category=<slug> (a listed category,
+//   first page) are the shop's listing pages: indexable, with that clean URL as
 //   canonical whatever sort or view is chosen.
 // - Page 2+ of those: not indexed, but followed to reach the products.
 // - A text query or price filter: never indexed (endless near-duplicates).
@@ -77,12 +82,13 @@ export async function generateMetadata(props: {
   }
 
   if (isCategorySet) {
-    const categories = await getAllCategories();
-    const known = categories.some((c) => c.category === category);
+    const categories = await getStoreCategories();
+    const known = categories.find((c) => c.slug === category);
+    const name = known?.name ?? category;
     return {
-      title: category,
-      description: `Shop ${category} at ${siteConfig.name}. ${siteConfig.tagline} Cash on delivery and bank transfer across ${siteConfig.country.name}.`,
-      alternates: { canonical: categoryPath(category) },
+      title: name,
+      description: `Shop ${name} at ${siteConfig.name}. ${siteConfig.tagline} Cash on delivery and bank transfer across ${siteConfig.country.name}.`,
+      alternates: { canonical: categoryPath(known?.slug ?? category) },
       ...listingRobots(known ? isFirstPage : null),
     };
   }
@@ -161,6 +167,17 @@ const SearchPage = async (props: {
     return `/search?${new URLSearchParams(params).toString()}`;
   };
 
+  const hasCategory = category !== 'all' && category !== '';
+  const isNewArrivals = category === NEW_ARRIVALS_CATEGORY;
+
+  // Links from before categories had slugs used the name
+  // (?category=Felt%20Toys): send them to the slug URL for good.
+  const current =
+    hasCategory && !isNewArrivals ? await findCategoryByParam(category) : null;
+  if (current && current.slug !== category) {
+    permanentRedirect(getFilterUrl({ c: current.slug }));
+  }
+
   const [products, categories, popular, bag] = await Promise.all([
     getAllProducts({
       query: q,
@@ -169,7 +186,7 @@ const SearchPage = async (props: {
       sort,
       page: Number(page),
     }),
-    getAllCategories(),
+    getStoreCategories(),
     getAllProducts({ query: 'all', page: 1, limit: 3, sort: 'rating' }),
     getBagSafe(),
   ]);
@@ -178,9 +195,9 @@ const SearchPage = async (props: {
   const popularItems = convertToPlainObject(popular.data) as Product[];
 
   const hasQuery = q !== 'all' && q !== '';
-  const hasCategory = category !== 'all' && category !== '';
-  const isNewArrivals = category === NEW_ARRIVALS_CATEGORY;
-  const categoryLabel = isNewArrivals ? NEW_ARRIVALS_LABEL : category;
+  const categoryLabel = isNewArrivals
+    ? NEW_ARRIVALS_LABEL
+    : (current?.name ?? category);
   const title = hasQuery
     ? `Results for “${q}”`
     : hasCategory
@@ -219,8 +236,8 @@ const SearchPage = async (props: {
           ]
             .concat(
               categories.map((x) => ({
-                category: x.category,
-                label: x.category,
+                category: x.slug,
+                label: x.name,
               }))
             )
             .map((x) => {
