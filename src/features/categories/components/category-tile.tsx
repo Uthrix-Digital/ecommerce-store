@@ -16,7 +16,7 @@ const CategoryTile = ({
 }) => (
   <div
     className={cn(
-      'relative aspect-square w-full overflow-hidden rounded-2xl bg-muted shadow-sm',
+      'relative aspect-square w-full overflow-hidden rounded-xl bg-muted shadow-sm',
       className
     )}
   >

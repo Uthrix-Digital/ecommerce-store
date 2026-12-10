@@ -17,19 +17,19 @@ const CategoryCollection = ({
   return (
     <section className='wrapper flex flex-col items-center gap-8 !pb-4 !pt-10 md:gap-10 md:!pt-14'>
       <h2 className='section-title text-center'>Shop by category</h2>
-      <ul className='-mx-5 flex w-[calc(100%+2.5rem)] snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:w-full md:flex-wrap md:justify-center md:overflow-visible md:px-0'>
+      <ul className='-mx-5 flex w-[calc(100%+2.5rem)] snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:gap-5 md:w-full md:flex-wrap md:justify-center md:overflow-visible md:px-0'>
         {categories.map((x) => (
-          <li key={x.id} className='w-[150px] shrink-0 snap-start md:w-[228px]'>
+          <li key={x.id} className='w-[112px] shrink-0 snap-start md:w-[150px]'>
             <Link
               href={categoryPath(x.slug)}
-              className='group flex flex-col items-center gap-3'
+              className='group flex flex-col items-center gap-2'
             >
               <CategoryTile
                 image={x.icon ?? x.fallbackImage}
-                sizes='(min-width: 768px) 228px, 150px'
+                sizes='(min-width: 768px) 150px, 112px'
                 className='transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:shadow-md'
               />
-              <span className='text-center text-base font-bold leading-tight text-foreground group-hover:text-brand-blue md:text-lg'>
+              <span className='text-center text-sm font-bold leading-tight text-foreground group-hover:text-brand-blue md:text-base'>
                 {x.name}
               </span>
             </Link>
