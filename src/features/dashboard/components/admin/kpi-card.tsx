@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { formatChange } from '@/features/dashboard/metrics';
 
-// A headline number with its change against the previous period. `goodWhen`
+// A compact headline number with its change against the previous period. `goodWhen`
 // says which direction is good news (cancellations: down), so the colour
 // matches the meaning; the arrow and sign carry it too, not colour alone.
 const KpiCard = ({
@@ -37,16 +37,18 @@ const KpiCard = ({
 
   return (
     <Card>
-      <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-        <CardTitle className='text-sm font-medium'>{title}</CardTitle>
+      <CardHeader className='flex flex-row items-center justify-between space-y-0 p-4 pb-1'>
+        <CardTitle className='text-xs font-medium text-muted-foreground'>
+          {title}
+        </CardTitle>
         {icon && (
           <span className='text-muted-foreground' aria-hidden='true'>
             {icon}
           </span>
         )}
       </CardHeader>
-      <CardContent className='space-y-1'>
-        <div className='text-2xl font-bold tabular-nums'>{value}</div>
+      <CardContent className='space-y-1 p-4 pt-0'>
+        <div className='truncate text-xl font-bold tabular-nums'>{value}</div>
         <div className='flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground'>
           {change !== undefined && (
             <span
