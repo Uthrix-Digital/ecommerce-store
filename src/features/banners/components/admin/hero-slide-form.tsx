@@ -85,7 +85,7 @@ const HeroSlideForm = ({
                 <ImagePreview
                   src={image}
                   label='desktop image'
-                  className='aspect-[1920/520]'
+                  className='aspect-[1920/600]'
                   onRemove={() =>
                     form.setValue('image', '', { shouldValidate: true })
                   }

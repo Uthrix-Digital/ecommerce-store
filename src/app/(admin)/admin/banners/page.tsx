@@ -66,7 +66,7 @@ const AdminBannersPage = async () => {
             {slides.map((slide) => (
               <TableRow key={slide.id}>
                 <TableCell>
-                  <div className='relative aspect-[1920/520] w-[200px] overflow-hidden rounded'>
+                  <div className='relative aspect-[1920/600] w-[200px] overflow-hidden rounded'>
                     <Image
                       src={slide.image}
                       alt={slide.title}

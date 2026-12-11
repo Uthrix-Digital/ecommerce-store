@@ -27,8 +27,8 @@ const SlideImages = ({ slide, eager }: { slide: Slide; eager: boolean }) => (
   // screen shows the desktop image in its wide frame.
   <div
     className={cn(
-      'relative w-full md:aspect-[1920/520]',
-      slide.mobileImage ? 'aspect-[4/3]' : 'aspect-[1920/520]'
+      'relative w-full md:aspect-[1920/600]',
+      slide.mobileImage ? 'aspect-[4/3]' : 'aspect-[1920/600]'
     )}
   >
     <Image
