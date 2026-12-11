@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import { MapPinIcon, Trash2Icon, UserIcon } from 'lucide-react';
-import Breadcrumbs from '@/components/shared/breadcrumbs';
+import PageBanner from '@/components/shared/page-banner';
 import { isGoogleEnabled } from '@/lib/auth';
 import { canSendSms } from '@/lib/sms';
 import { getMyAccount } from '@/features/users/queries';
@@ -130,16 +130,14 @@ const AccountPage = async (props: {
 
   return (
     <>
-      <Breadcrumbs
-        items={[{ label: 'Home', href: '/' }, { label: 'My account' }]}
+      <PageBanner
+        title={`Hi, ${account.name.split(' ')[0]}!`}
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'My account' }]}
       />
-      <div className='wrapper flex flex-col gap-6 !pb-16 !pt-6 md:gap-8 md:!pb-20 md:!pt-10'>
-        <div>
-          <h1 className='section-title'>Hi, {account.name.split(' ')[0]}!</h1>
-          <p className='mt-2 text-brand-body'>
-            Manage your orders, details and account settings.
-          </p>
-        </div>
+      <div className='wrapper flex flex-col gap-6 !pb-16 !pt-8 md:gap-8 md:!pb-20 md:!pt-12'>
+        <p className='text-brand-body'>
+          Manage your orders, details and account settings.
+        </p>
 
         {/* grid-cols-1 (minmax(0,1fr)) keeps the column at screen width on
             phones; without it the column grows to its widest content. */}

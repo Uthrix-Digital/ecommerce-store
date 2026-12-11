@@ -216,7 +216,7 @@ const BankTransferPayment = ({
               type='button'
               onClick={upload}
               disabled={isPending}
-              className='flex h-12 items-center justify-center gap-2 rounded-lg bg-brand-teal font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70 md:h-[38px]'
+              className='flex h-12 items-center justify-center gap-2 rounded-full bg-brand-teal font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-70 md:h-11'
             >
               {isPending && <Loader className='size-4 animate-spin' />}
               {hasSlip ? 'Replace slip' : 'Upload slip'}
@@ -227,7 +227,7 @@ const BankTransferPayment = ({
             type='button'
             onClick={() => inputRef.current?.click()}
             disabled={isPending}
-            className='flex h-12 items-center justify-center gap-2 rounded-lg border border-dashed border-brand-teal font-semibold text-brand-teal transition-colors hover:bg-brand-teal/5 disabled:opacity-50 md:h-[38px]'
+            className='flex h-12 items-center justify-center gap-2 rounded-full border border-dashed border-brand-teal font-bold text-brand-teal transition-colors hover:bg-brand-teal/5 disabled:opacity-50 md:h-11'
           >
             <Upload className='size-4' />
             {hasSlip ? 'Upload a different slip' : 'Upload payment slip'}
@@ -253,7 +253,7 @@ const BankTransferPayment = ({
               href={whatsappHref}
               target='_blank'
               rel='noopener noreferrer'
-              className='flex h-12 items-center justify-center gap-2 rounded-lg border border-brand-green font-semibold text-brand-green transition-colors hover:bg-brand-green/10 md:h-[38px]'
+              className='flex h-12 items-center justify-center gap-2 rounded-full border border-brand-green font-bold text-brand-green transition-colors hover:bg-brand-green/10 md:h-11'
             >
               <MessageCircle className='size-4' />
               Send slip on WhatsApp

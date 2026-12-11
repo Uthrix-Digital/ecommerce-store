@@ -1,4 +1,4 @@
-import Breadcrumbs from '@/components/shared/breadcrumbs';
+import PageBanner from '@/components/shared/page-banner';
 import { getHeaderBag } from '@/components/layout/header-bag';
 import { getMyWatchlist } from '@/features/watchlist/queries';
 import WatchlistTable from '@/features/watchlist/components/watchlist-table';
@@ -22,11 +22,11 @@ const WatchlistPage = async () => {
 
   return (
     <>
-      <Breadcrumbs
-        items={[{ label: 'Home', href: '/' }, { label: 'Your watchlist' }]}
+      <PageBanner
+        title='Your watchlist'
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'Your watchlist' }]}
       />
-      <div className='wrapper flex flex-col gap-8 !pb-20 !pt-10 max-md:!pb-28 max-md:!pt-6'>
-        <h1 className='section-title'>Your Watchlist</h1>
+      <div className='wrapper flex flex-col gap-8 !pb-20 !pt-8 max-md:!pb-28 md:!pt-14'>
         <WatchlistTable products={products as Product[]} bag={bag} />
       </div>
     </>

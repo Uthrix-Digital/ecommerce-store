@@ -24,7 +24,7 @@ import {
 } from '@/components/layout/header/styles';
 
 const footerButtonClass =
-  'flex h-12 items-center justify-center rounded-lg bg-brand-teal font-semibold text-white transition-colors hover:bg-brand-teal-deep';
+  'flex h-12 items-center justify-center rounded-full bg-brand-teal font-bold text-white transition-colors hover:bg-brand-teal-deep';
 
 // Header heart: opens the saved products in a panel on the right, like the
 // bag drawer, with the full /watchlist page one click away.

@@ -138,7 +138,7 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
             <DrawerClose asChild>
               <Link
                 href='/bag'
-                className='flex h-12 items-center justify-center rounded-lg bg-brand-teal font-semibold text-white transition-colors hover:bg-brand-teal-deep'
+                className='flex h-12 items-center justify-center rounded-full bg-brand-teal font-bold text-white transition-colors hover:bg-brand-teal-deep'
               >
                 View bag
               </Link>

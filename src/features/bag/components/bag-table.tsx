@@ -21,7 +21,7 @@ function AddButton({ item }: { item: BagItem }) {
       disabled={isPending}
       type='button'
       aria-label={`Add one ${item.name}`}
-      className='flex w-9 items-center justify-center hover:bg-brand-teal/10 disabled:opacity-60'
+      className='flex w-9 items-center justify-center rounded-full text-brand-navy hover:bg-brand-teal-soft disabled:opacity-60'
       onClick={() =>
         startTransition(async () => {
           const res = await addItemToBag(item);
@@ -52,7 +52,7 @@ function RemoveButton({ item }: { item: BagItem }) {
       disabled={isPending}
       type='button'
       aria-label={`Remove one ${item.name}`}
-      className='flex w-9 items-center justify-center hover:bg-brand-teal/10 disabled:opacity-60'
+      className='flex w-9 items-center justify-center rounded-full text-brand-navy hover:bg-brand-teal-soft disabled:opacity-60'
       onClick={() =>
         startTransition(async () => {
           const res = await removeItemFromBag(item.productId);
@@ -91,7 +91,7 @@ export function DeleteButton({
       disabled={isPending}
       type='button'
       aria-label={`Remove ${item.name} from bag`}
-      className='flex size-9 items-center justify-center rounded-full text-brand-ink transition-colors hover:bg-brand-red/10 hover:text-brand-red disabled:opacity-60'
+      className='flex size-9 items-center justify-center rounded-full text-brand-gray transition-colors hover:bg-brand-rose/10 hover:text-brand-rose disabled:opacity-60'
       onClick={() =>
         startTransition(async () => {
           for (let i = 0; i < item.qty; i++) {
@@ -117,9 +117,9 @@ export function DeleteButton({
 }
 
 export const QuantityStepper = ({ item }: { item: BagItem }) => (
-  <div className='flex h-[38px] w-fit items-stretch overflow-hidden rounded-lg border-2 border-brand-teal text-brand-teal'>
+  <div className='flex h-10 w-fit items-stretch gap-0.5 rounded-full border border-brand-line bg-white p-0.5'>
     <RemoveButton item={item} />
-    <span className='flex min-w-[46px] items-center justify-center border-x-2 border-brand-teal text-sm font-semibold text-brand-ink'>
+    <span className='flex min-w-[32px] items-center justify-center text-sm font-bold text-brand-navy'>
       {item.qty}
     </span>
     <AddButton item={item} />
@@ -132,15 +132,12 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
 
   if (!bag || bag.items.length === 0) {
     return (
-      <div className='flex flex-col items-center gap-4 rounded-[20px] border border-dashed border-brand-line py-16 text-center'>
-        <p className='font-heading text-2xl font-bold'>Your bag is empty</p>
+      <div className='flex flex-col items-center gap-4 rounded-2xl border border-dashed border-brand-line bg-muted/50 px-6 py-16 text-center'>
+        <p className='text-2xl font-bold text-brand-navy'>Your bag is empty</p>
         <p className='text-brand-gray'>
           Find something fun for your little one.
         </p>
-        <Link
-          href='/search'
-          className='rounded-full bg-brand-teal px-6 py-2.5 font-bold text-white'
-        >
+        <Link href='/search' className='btn-pill'>
           Start shopping
         </Link>
       </div>
@@ -163,121 +160,121 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
   };
 
   return (
-    <div className='flex flex-col gap-10'>
+    <div className='grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px]'>
       {/* Items */}
-      <div>
-        <div className='hidden grid-cols-[minmax(0,1fr)_120px_160px_120px_80px] items-center bg-[#ececec] px-4 py-4 text-lg font-medium text-brand-ink lg:grid'>
-          <span>Product</span>
+      <div className='flex flex-col gap-4'>
+        <div className='hidden grid-cols-[48px_minmax(0,1fr)_110px_130px_110px] items-center rounded-full border border-brand-line px-5 py-3 text-sm font-bold text-brand-navy lg:grid'>
+          <span>
+            <span className='sr-only'>Remove</span>
+          </span>
+          <span className='pl-2'>Product</span>
           <span>Price</span>
           <span>Quantity</span>
-          <span>Subtotal</span>
-          <span className='text-center'>Action</span>
+          <span className='text-right'>Subtotal</span>
         </div>
-        <ul>
+        <ul className='flex flex-col gap-3 lg:gap-4'>
           {bag.items.map((item) => (
             <li
               key={item.slug}
-              className='grid grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 border-b border-brand-line py-6 lg:grid-cols-[minmax(0,1fr)_120px_160px_120px_80px] lg:gap-x-0 lg:px-2 lg:py-8'
+              className='grid grid-cols-[80px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 rounded-2xl border border-brand-line bg-white p-3 lg:grid-cols-[48px_minmax(0,1fr)_110px_130px_110px] lg:gap-x-0 lg:px-5 lg:py-4'
             >
+              <div className='col-start-3 row-start-1 flex justify-end lg:col-auto lg:row-auto lg:justify-start'>
+                <DeleteButton item={item} icon='trash' />
+              </div>
               <Link
                 href={`/product/${item.slug}`}
-                className='group row-span-3 flex items-center gap-6 lg:row-span-1 lg:pr-6'
+                className='group col-start-1 row-span-3 row-start-1 flex items-center gap-4 lg:col-auto lg:row-auto lg:pl-2 lg:pr-6'
               >
-                <div className='relative size-[88px] shrink-0 overflow-hidden rounded-[10px] border border-brand-line bg-white lg:size-[152px]'>
+                <div className='relative size-20 shrink-0 overflow-hidden rounded-xl bg-muted lg:size-[84px]'>
                   <Image
                     src={item.image}
                     alt={item.name}
                     fill
-                    sizes='152px'
+                    sizes='84px'
                     className='object-cover'
                   />
                 </div>
-                <span className='hidden text-lg leading-[1.3] text-brand-ink group-hover:text-brand-teal lg:block'>
+                <span className='hidden font-bold leading-snug text-brand-navy transition-colors group-hover:text-brand-teal lg:block'>
                   {item.name}
                 </span>
               </Link>
               {/* Mobile name */}
               <Link
                 href={`/product/${item.slug}`}
-                className='font-semibold leading-tight text-brand-ink lg:hidden'
+                className='col-start-2 row-start-1 font-bold leading-tight text-brand-navy lg:hidden'
               >
                 {item.name}
               </Link>
-              <span className='font-price text-brand-ink lg:col-auto'>
-                <span className='text-sm text-brand-gray lg:hidden'>
-                  Price:{' '}
-                </span>
+              <span className='col-start-2 text-sm text-brand-body lg:col-auto lg:text-[15px]'>
+                <span className='text-brand-gray lg:hidden'>Price: </span>
                 {formatCurrency(item.price)}
               </span>
-              <div className='col-start-2 lg:col-auto'>
-                <QuantityStepper item={item} />
-              </div>
-              <span className='col-start-2 font-price font-semibold text-brand-ink lg:col-auto lg:font-normal'>
-                <span className='text-sm font-normal text-brand-gray lg:hidden'>
-                  Subtotal:{' '}
+              <div className='col-span-2 col-start-2 flex items-center justify-between gap-3 lg:contents'>
+                <div className='lg:col-auto'>
+                  <QuantityStepper item={item} />
+                </div>
+                <span className='font-bold text-brand-teal lg:text-right'>
+                  {formatCurrency(round2(Number(item.price) * item.qty))}
                 </span>
-                {formatCurrency(round2(Number(item.price) * item.qty))}
-              </span>
-              <div className='col-start-3 row-start-1 flex justify-center lg:col-auto lg:row-auto'>
-                <DeleteButton item={item} />
               </div>
             </li>
           ))}
         </ul>
-      </div>
-
-      <div className='flex justify-end'>
         <Link
           href='/search'
-          className='flex h-10 items-center rounded-lg bg-[#ececec] px-12 text-sm font-semibold text-brand-ink transition-colors hover:bg-[#e0e0e0]'
+          className='mt-2 inline-flex h-11 w-fit items-center rounded-full border border-brand-line bg-white px-6 text-sm font-bold text-brand-navy transition-colors hover:border-brand-navy hover:bg-brand-navy hover:text-white'
         >
-          Continue Shopping
+          Continue shopping
         </Link>
       </div>
 
       {/* Totals */}
-      <div className='flex justify-end'>
-        <section className='flex w-full max-w-[490px] flex-col gap-5 rounded-[10px] border border-brand-line px-4 py-5'>
-          <h2 className='font-heading text-xl font-bold'>Bag total</h2>
-          <dl className='flex flex-col gap-4 text-brand-ink'>
-            <div className='flex justify-between'>
-              <dt>
-                Subtotal ({itemCount} {itemCount === 1 ? 'item' : 'items'})
-              </dt>
-              <dd className='font-price'>{formatCurrency(bag.itemsPrice)}</dd>
-            </div>
-            <div className='flex justify-between'>
-              <dt>Shipping</dt>
-              <dd className='font-price'>
-                {Number(bag.shippingPrice) === 0
-                  ? 'Free'
-                  : formatCurrency(bag.shippingPrice)}
-              </dd>
-            </div>
-            <div className='flex justify-between border-t border-brand-line pt-4 font-semibold'>
-              <dt>Total</dt>
-              <dd className='font-price'>{formatCurrency(bag.totalPrice)}</dd>
-            </div>
-          </dl>
-          {/* Phones use the checkout bar at the bottom instead */}
-          <button
-            type='button'
-            disabled={isPending}
-            onClick={checkout}
-            className='hidden h-16 items-center justify-center gap-2 rounded-lg bg-brand-teal text-lg font-semibold text-white transition-colors hover:bg-brand-teal-deep disabled:opacity-70 md:flex'
-          >
-            {isPending && <Loader className='size-5 animate-spin' />}
-            Proceed to checkout
-          </button>
-        </section>
-      </div>
+      <section className='flex flex-col gap-5 rounded-2xl bg-muted p-6 lg:sticky lg:top-6'>
+        <h2 className='relative pb-3 text-lg font-bold text-brand-navy after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-10 after:rounded-full after:bg-brand-teal'>
+          Bag totals
+        </h2>
+        <dl className='flex flex-col gap-4 text-[15px] text-brand-body'>
+          <div className='flex justify-between gap-4'>
+            <dt>
+              Subtotal ({itemCount} {itemCount === 1 ? 'item' : 'items'})
+            </dt>
+            <dd className='font-semibold text-brand-navy'>
+              {formatCurrency(bag.itemsPrice)}
+            </dd>
+          </div>
+          <div className='flex justify-between gap-4'>
+            <dt>Shipping</dt>
+            <dd className='font-semibold text-brand-navy'>
+              {Number(bag.shippingPrice) === 0
+                ? 'Free'
+                : formatCurrency(bag.shippingPrice)}
+            </dd>
+          </div>
+          <div className='flex justify-between gap-4 border-t border-brand-line pt-4 text-base font-bold text-brand-navy'>
+            <dt>Total</dt>
+            <dd className='text-brand-teal'>
+              {formatCurrency(bag.totalPrice)}
+            </dd>
+          </div>
+        </dl>
+        {/* Phones use the checkout bar at the bottom instead */}
+        <button
+          type='button'
+          disabled={isPending}
+          onClick={checkout}
+          className='btn-pill hidden h-12 w-full text-base md:flex'
+        >
+          {isPending && <Loader className='size-5 animate-spin' />}
+          Proceed to checkout
+        </button>
+      </section>
 
       <MobileActionBar className='flex items-center justify-between gap-4'>
         <div className='flex flex-col'>
           <span className='text-xs text-brand-gray'>
             Total ({itemCount} {itemCount === 1 ? 'item' : 'items'})
           </span>
-          <span className='font-price text-lg font-semibold text-brand-ink'>
+          <span className='text-lg font-bold text-brand-teal'>
             {formatCurrency(bag.totalPrice)}
           </span>
         </div>
@@ -285,7 +282,7 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
           type='button'
           disabled={isPending}
           onClick={checkout}
-          className='flex h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-brand-teal px-6 font-semibold text-white transition-colors hover:bg-brand-teal-deep disabled:opacity-70'
+          className='btn-pill h-12 shrink-0 text-base'
         >
           {isPending && <Loader className='size-5 animate-spin' />}
           Checkout

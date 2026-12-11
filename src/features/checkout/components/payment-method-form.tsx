@@ -166,7 +166,7 @@ const PaymentMethodForm = ({
           <button
             type='submit'
             disabled={isPending}
-            className='flex h-12 items-center justify-center gap-2 rounded-lg bg-brand-teal md:h-[38px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70'
+            className='flex h-12 items-center justify-center gap-2 rounded-full bg-brand-teal md:h-11 font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-70'
           >
             {isPending && <Loader className='size-4 animate-spin' />}
             Continue to review
