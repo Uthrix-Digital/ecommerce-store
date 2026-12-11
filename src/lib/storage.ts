@@ -22,6 +22,7 @@ export const PUBLIC_PREFIXES = [
   'products/',
   'banners/',
   'categories/',
+  'blog/',
 ] as const;
 
 // Bank transfer slips (features/orders/payment-slips.ts). Private: they hold

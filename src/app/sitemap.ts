@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { getCatalogForCrawlers } from '@/features/products/queries';
-import { getAllPostSlugs, getPostBySlug } from '@/features/blog/posts';
+import { getPublishedPostRefs } from '@/features/blog/queries';
 import { buildSitemap } from '@/lib/sitemap';
 
 // /sitemap.xml: every page worth finding in search. Rebuilt at most hourly;
@@ -8,10 +8,10 @@ import { buildSitemap } from '@/lib/sitemap';
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const products = await getCatalogForCrawlers();
-  const posts = getAllPostSlugs()
-    .map((slug) => getPostBySlug(slug))
-    .filter((post) => post !== undefined);
+  const [products, posts] = await Promise.all([
+    getCatalogForCrawlers(),
+    getPublishedPostRefs(),
+  ]);
 
   return buildSitemap({
     products: products.map((p) => ({

@@ -493,3 +493,25 @@ model Campaign {
 
   @@index([status])
 }
+
+// Blog posts (/blog), written and published at /admin/blog. `content` is
+// plain text: paragraphs separated by a blank line. `publishedAt` is the
+// calendar date shown on the post (a Postgres DATE). Drafts
+// (isPublished = false) never show in the store, sitemap or feeds.
+model BlogPost {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug        String   @unique
+  title       String
+  excerpt     String
+  content     String
+  image       String
+  category    String
+  tags        String[] @default([])
+  isPublished Boolean  @default(true)
+  publishedAt DateTime @db.Date
+  createdAt   DateTime @default(now()) @db.Timestamp(6)
+  updatedAt   DateTime @default(now()) @updatedAt @db.Timestamp(6)
+
+  @@index([isPublished, publishedAt(sort: Desc)])
+  @@index([category])
+}

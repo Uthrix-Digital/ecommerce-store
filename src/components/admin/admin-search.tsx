@@ -12,7 +12,9 @@ const AdminSearch = () => {
       ? '/admin/users'
       : pathname.includes('/admin/reviews')
         ? '/admin/reviews'
-        : '/admin/products';
+        : pathname.includes('/admin/blog')
+          ? '/admin/blog'
+          : '/admin/products';
 
   const searchParams = useSearchParams();
   const onOrders = formActionUrl === '/admin/orders';

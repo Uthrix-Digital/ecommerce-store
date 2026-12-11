@@ -1,0 +1,297 @@
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useTransition } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import slugify from 'slugify';
+import { useToast } from '@/hooks/use-toast';
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import ImageUpload from '@/features/products/components/image-upload';
+import ImagePreview, {
+  px,
+} from '@/features/banners/components/admin/image-preview';
+import { insertBlogPostSchema } from '@/features/blog/schemas';
+import { blogPostDefaultValues } from '@/features/blog/defaults';
+import { BlogPostInput } from '@/features/blog/types';
+import { BLOG_IMAGE_SIZE } from '@/features/blog/constants';
+import {
+  createBlogPost,
+  updateBlogPost,
+  uploadBlogImage,
+} from '@/features/blog/actions';
+
+const toSlug = (title: string) =>
+  slugify(title, { lower: true, strict: true, trim: true });
+
+// Removing the cover image only changes the form. The stored file is deleted
+// when the post is saved, if no other post uses it (features/blog/service.ts).
+const BlogPostForm = ({
+  post,
+  today,
+  categories,
+}: {
+  post?: BlogPostInput & { id: string };
+  // The business's calendar date, the default publish date for new posts
+  today: string;
+  // Categories to suggest in the category box
+  categories: string[];
+}) => {
+  const router = useRouter();
+  const { toast } = useToast();
+  const [isPending, startTransition] = useTransition();
+
+  const form = useForm<BlogPostInput>({
+    // raw: submit what was typed (tags as one line); the server action
+    // parses it again, and its schema turns the line into a list
+    resolver: zodResolver(insertBlogPostSchema, undefined, { raw: true }),
+    defaultValues: post ?? blogPostDefaultValues(today),
+  });
+
+  const image = form.watch('image');
+
+  const onSubmit = (values: BlogPostInput) => {
+    startTransition(async () => {
+      const res = post
+        ? await updateBlogPost({ ...values, id: post.id })
+        : await createBlogPost(values);
+
+      if (!res.success) {
+        toast({ variant: 'destructive', description: res.message });
+        return;
+      }
+      toast({ description: res.message });
+      router.push('/admin/blog');
+    });
+  };
+
+  return (
+    <Form {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-8'>
+        <FormField
+          control={form.control}
+          name='title'
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Title</FormLabel>
+              <FormControl>
+                <Input
+                  placeholder='e.g. Choosing safe toys for babies'
+                  {...field}
+                  onChange={(event) => {
+                    field.onChange(event);
+                    // New posts: keep the slug in step with the title until
+                    // it is edited by hand
+                    if (!post && !form.getFieldState('slug').isDirty) {
+                      form.setValue('slug', toSlug(event.target.value));
+                    }
+                  }}
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name='slug'
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Slug</FormLabel>
+              <FormControl>
+                <div className='flex gap-2'>
+                  <Input placeholder='choosing-safe-toys' {...field} />
+                  <Button
+                    type='button'
+                    variant='outline'
+                    onClick={() =>
+                      form.setValue('slug', toSlug(form.getValues('title')), {
+                        shouldValidate: true,
+                      })
+                    }
+                  >
+                    Generate
+                  </Button>
+                </div>
+              </FormControl>
+              <FormDescription>
+                The post&apos;s address: /blog/{field.value || 'slug'}.
+                {post && ' Changing it breaks links shared earlier.'}
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name='excerpt'
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Summary</FormLabel>
+              <FormControl>
+                <Textarea rows={3} {...field} />
+              </FormControl>
+              <FormDescription>
+                Shown on the blog list and in search engine and social share
+                previews. One or two sentences.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name='content'
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Content</FormLabel>
+              <FormControl>
+                <Textarea rows={14} className='leading-relaxed' {...field} />
+              </FormControl>
+              <FormDescription>
+                Leave a blank line between paragraphs.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <FormField
+          control={form.control}
+          name='image'
+          render={() => (
+            <FormItem>
+              <FormLabel>Cover image</FormLabel>
+              <FormDescription>
+                Shown on the blog list, at the top of the post and in share
+                previews. About {px(BLOG_IMAGE_SIZE)} (landscape) looks best.
+              </FormDescription>
+              {image ? (
+                <ImagePreview
+                  src={image}
+                  label='cover image'
+                  className='aspect-[594/320] max-w-xl'
+                  onRemove={() =>
+                    form.setValue('image', '', { shouldValidate: true })
+                  }
+                />
+              ) : (
+                <div>
+                  <ImageUpload
+                    label='Upload cover image'
+                    upload={uploadBlogImage}
+                    onUploaded={(url) =>
+                      form.setValue('image', url, { shouldValidate: true })
+                    }
+                  />
+                </div>
+              )}
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        <div className='grid gap-5 md:grid-cols-2'>
+          <FormField
+            control={form.control}
+            name='category'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Category</FormLabel>
+                <FormControl>
+                  <Input
+                    list='blog-categories'
+                    placeholder='e.g. Toy Safety'
+                    autoComplete='off'
+                    {...field}
+                  />
+                </FormControl>
+                <datalist id='blog-categories'>
+                  {categories.map((c) => (
+                    <option key={c} value={c} />
+                  ))}
+                </datalist>
+                <FormDescription>
+                  Pick one or type a new one. The blog sidebar lists the
+                  categories of published posts.
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name='tags'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Tags (optional)</FormLabel>
+                <FormControl>
+                  <Input placeholder='Tips & Tricks, Top Toy' {...field} />
+                </FormControl>
+                <FormDescription>Separate tags with commas.</FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
+        <div className='grid gap-5 md:grid-cols-2'>
+          <FormField
+            control={form.control}
+            name='publishedAt'
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Publish date</FormLabel>
+                <FormControl>
+                  <Input type='date' {...field} />
+                </FormControl>
+                <FormDescription>
+                  Shown on the post. Newer dates list first.
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name='isPublished'
+            render={({ field }) => (
+              <FormItem className='flex flex-row items-center gap-2 space-y-0 self-center'>
+                <FormControl>
+                  <Checkbox
+                    checked={field.value}
+                    onCheckedChange={(checked) =>
+                      field.onChange(checked === true)
+                    }
+                  />
+                </FormControl>
+                <FormLabel>Published (untick to keep as a draft)</FormLabel>
+              </FormItem>
+            )}
+          />
+        </div>
+
+        <Button type='submit' size='lg' disabled={isPending} className='w-full'>
+          {isPending ? 'Saving…' : post ? 'Update post' : 'Create post'}
+        </Button>
+      </form>
+    </Form>
+  );
+};
+
+export default BlogPostForm;

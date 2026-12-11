@@ -10,11 +10,11 @@ export const NAV_LINKS = [
   { title: 'Shop', href: '/search' },
   { title: 'New Arrivals', href: '/search?category=new-arrivals' },
   // The Categories drawer button (passed in as `categories`) goes here
-  { title: 'Blog', href: '/blog' },
   { title: 'Contact', href: '/contact' },
 ];
 
-// Order: Home, Shop, New Arrivals, Categories, Blog, Contact
+// Order: Home, Shop, New Arrivals, Categories, Contact. The blog is linked
+// from the footer only.
 const NavLinks = ({
   className,
   categories,
@@ -31,7 +31,7 @@ const NavLinks = ({
     <nav className={className}>
       {NAV_LINKS.map((link) => (
         <Fragment key={link.href}>
-          {link.href === '/blog' && categories}
+          {link.href === '/contact' && categories}
           <Link
             href={link.href}
             className={cn(

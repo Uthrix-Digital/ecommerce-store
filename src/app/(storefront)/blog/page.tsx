@@ -5,7 +5,7 @@ import Breadcrumbs from '@/components/shared/breadcrumbs';
 import Pagination from '@/components/shared/pagination';
 import BlogCard from '@/features/blog/components/blog-card';
 import BlogSidebar from '@/features/blog/components/blog-sidebar';
-import { BLOG_PAGE_SIZE, getPosts } from '@/features/blog/posts';
+import { getBlogPage } from '@/features/blog/queries';
 
 export const metadata: Metadata = {
   title: 'Blog',
@@ -23,21 +23,21 @@ const BlogPage = async (props: {
 }) => {
   const { q, category, tag, page = '1' } = await props.searchParams;
 
-  const posts = getPosts({ q, category, tag });
-  const totalPages = Math.max(1, Math.ceil(posts.length / BLOG_PAGE_SIZE));
-  const current = Math.min(Math.max(Number(page) || 1, 1), totalPages);
-  const pagePosts = posts.slice(
-    (current - 1) * BLOG_PAGE_SIZE,
-    current * BLOG_PAGE_SIZE
-  );
+  // Only this page's posts, list fields only (no content)
+  const {
+    posts: pagePosts,
+    total,
+    totalPages,
+    page: current,
+  } = await getBlogPage({ q, category, tag }, Number(page) || 1);
 
   const filter = q
     ? `Search: ${q}`
     : category
-    ? category
-    : tag
-    ? `Tag: ${tag}`
-    : null;
+      ? category
+      : tag
+        ? `Tag: ${tag}`
+        : null;
 
   return (
     <>
@@ -62,7 +62,7 @@ const BlogPage = async (props: {
                 <X className='size-3.5' aria-label='Clear filter' />
               </Link>
               <span className='text-sm text-brand-gray'>
-                {posts.length} {posts.length === 1 ? 'post' : 'posts'}
+                {total} {total === 1 ? 'post' : 'posts'}
               </span>
             </div>
           )}

@@ -1,9 +1,16 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { CalendarDays } from 'lucide-react';
-import { BlogPost, formatPostDate } from '@/features/blog/posts';
+import { formatPostDate } from '@/features/blog/content';
+import { BlogPostSummary } from '@/features/blog/types';
 
-const BlogCard = ({ post, priority }: { post: BlogPost; priority?: boolean }) => {
+const BlogCard = ({
+  post,
+  priority,
+}: {
+  post: BlogPostSummary;
+  priority?: boolean;
+}) => {
   return (
     <article className='group flex flex-col gap-4 rounded-[10px] border border-brand-line p-3 md:gap-5 md:p-[10px] md:pb-6'>
       <Link

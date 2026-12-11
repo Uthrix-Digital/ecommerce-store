@@ -8,21 +8,18 @@ import Breadcrumbs from '@/components/shared/breadcrumbs';
 import JsonLd from '@/components/shared/json-ld';
 import { blogPostingJsonLd } from '@/lib/structured-data';
 import BlogSidebar from '@/features/blog/components/blog-sidebar';
-import {
-  formatPostDate,
-  getAllPostSlugs,
-  getPostBySlug,
-} from '@/features/blog/posts';
+import { formatPostDate, toParagraphs } from '@/features/blog/content';
+import { getPublishedPost } from '@/features/blog/queries';
 
-export function generateStaticParams() {
-  return getAllPostSlugs().map((slug) => ({ slug }));
-}
+// The storefront layout reads cookies (session, bag), so this page renders per
+// request; the post itself comes from the cross-request blog cache
+// (features/blog/queries.ts), so a visit costs no database query.
 
 export async function generateMetadata(props: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await props.params;
-  const post = getPostBySlug(slug);
+  const post = await getPublishedPost(slug);
   if (!post) return { title: 'Post not found' };
 
   const url = `/blog/${post.slug}`;
@@ -37,6 +34,7 @@ export async function generateMetadata(props: {
       title: post.title,
       description: post.excerpt,
       publishedTime: post.date,
+      modifiedTime: post.updatedAt,
       section: post.category,
       tags: post.tags,
       images: [{ url: post.image, alt: post.title }],
@@ -46,7 +44,7 @@ export async function generateMetadata(props: {
 
 const BlogPostPage = async (props: { params: Promise<{ slug: string }> }) => {
   const { slug } = await props.params;
-  const post = getPostBySlug(slug);
+  const post = await getPublishedPost(slug);
   if (!post) notFound();
 
   return (
@@ -98,22 +96,26 @@ const BlogPostPage = async (props: { params: Promise<{ slug: string }> }) => {
             />
           </div>
           <div className='flex max-w-[680px] flex-col gap-4 text-base leading-[1.7] text-brand-ink2'>
-            {post.body.map((paragraph, i) => (
-              <p key={i}>{paragraph}</p>
+            {toParagraphs(post.content).map((paragraph, i) => (
+              <p key={i} className='whitespace-pre-line'>
+                {paragraph}
+              </p>
             ))}
           </div>
-          <ul className='flex flex-wrap gap-2 border-t border-brand-line pt-6'>
-            {post.tags.map((t) => (
-              <li key={t}>
-                <Link
-                  href={`/blog?tag=${encodeURIComponent(t)}`}
-                  className='block rounded-md border border-brand-line px-3 py-1.5 text-xs text-brand-ink2 hover:border-brand-blue hover:text-brand-blue'
-                >
-                  {t}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {post.tags.length > 0 && (
+            <ul className='flex flex-wrap gap-2 border-t border-brand-line pt-6'>
+              {post.tags.map((t) => (
+                <li key={t}>
+                  <Link
+                    href={`/blog?tag=${encodeURIComponent(t)}`}
+                    className='block rounded-md border border-brand-line px-3 py-1.5 text-xs text-brand-ink2 hover:border-brand-blue hover:text-brand-blue'
+                  >
+                    {t}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </article>
       </div>
     </>
