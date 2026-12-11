@@ -72,7 +72,7 @@ export const ADDRESS_FIELDS: {
 
 // 16px text below md: iOS zooms into any field with smaller text
 export const checkoutInputClass =
-  'h-11 w-full rounded-[10px] border border-brand-line bg-white px-3 text-base text-brand-ink md:h-[38px] md:text-sm placeholder:text-brand-gray focus:border-brand-teal focus:outline-none focus:ring-1 focus:ring-brand-teal';
+  'h-12 w-full rounded-xl border border-brand-line bg-white px-4 text-base text-brand-navy md:h-11 md:text-sm placeholder:text-brand-gray focus:border-brand-teal focus:outline-none focus:ring-2 focus:ring-brand-teal/15';
 
 // The address and phone are prefilled from the account; saving updates it
 const ShippingAddressForm = ({
@@ -188,7 +188,7 @@ const ShippingAddressForm = ({
           <button
             type='submit'
             disabled={isPending}
-            className='flex h-12 items-center justify-center gap-2 rounded-lg bg-brand-teal md:h-[38px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70'
+            className='flex h-12 items-center justify-center gap-2 rounded-full bg-brand-teal md:h-11 font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-70'
           >
             {isPending && <Loader className='size-4 animate-spin' />}
             Continue to payment

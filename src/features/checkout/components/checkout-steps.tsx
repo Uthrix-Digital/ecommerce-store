@@ -6,7 +6,7 @@ const STEPS = ['Sign in', 'Delivery info', 'Payment', 'Place order'];
 
 const CheckoutSteps = ({ current = 0 }) => {
   return (
-    <ol className='flex flex-wrap items-center gap-x-3 gap-y-3'>
+    <ol className='flex items-center gap-x-2 sm:gap-x-3'>
       {STEPS.map((step, index) => {
         const done = index < current;
         const active = index === current;
@@ -15,15 +15,15 @@ const CheckoutSteps = ({ current = 0 }) => {
             <li
               aria-current={active ? 'step' : undefined}
               className={cn(
-                'flex items-center gap-2 text-sm font-semibold',
-                active ? 'text-brand-teal' : done ? 'text-brand-ink' : 'text-brand-gray'
+                'flex shrink-0 items-center gap-2 text-sm font-bold',
+                active ? 'text-brand-teal' : done ? 'text-brand-navy' : 'text-brand-gray'
               )}
             >
               <span
                 className={cn(
                   'flex size-7 items-center justify-center rounded-full border-2 text-xs',
                   active && 'border-brand-teal bg-brand-teal text-white',
-                  done && 'border-brand-teal text-brand-teal',
+                  done && 'border-brand-teal bg-brand-teal-soft text-brand-teal',
                   !active && !done && 'border-brand-line'
                 )}
               >
@@ -37,7 +37,7 @@ const CheckoutSteps = ({ current = 0 }) => {
             {index < STEPS.length - 1 && (
               <li
                 aria-hidden
-                className='h-0.5 w-4 bg-brand-line max-sm:shrink-0 sm:w-10'
+                className='h-0.5 min-w-2 flex-1 rounded-full bg-brand-line'
               />
             )}
           </React.Fragment>

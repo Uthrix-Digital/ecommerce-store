@@ -30,7 +30,7 @@ const OrderSummary = ({
   children?: React.ReactNode;
 }) => {
   return (
-    <CheckoutCard title={title} className='gap-2'>
+    <CheckoutCard title={title} className='gap-2 border-transparent bg-muted lg:sticky lg:top-6'>
       <ul>
         {items.map((item, index) => (
           <li
@@ -40,7 +40,7 @@ const OrderSummary = ({
           >
             <Link
               href={`/product/${item.slug}`}
-              className='relative size-[70px] shrink-0 overflow-hidden rounded-[10px] border border-brand-line bg-white'
+              className='relative size-[70px] shrink-0 overflow-hidden rounded-xl bg-white'
             >
               <Image
                 src={item.image}
@@ -53,19 +53,19 @@ const OrderSummary = ({
             <div className='flex min-w-0 flex-1 flex-col gap-2 text-sm'>
               <Link
                 href={`/product/${item.slug}`}
-                className='leading-tight text-brand-ink hover:text-brand-teal'
+                className='font-bold leading-tight text-brand-navy hover:text-brand-teal'
               >
                 {item.name}
               </Link>
-              <span className='text-brand-ink2'>Amount : {item.qty}</span>
+              <span className='text-brand-body'>Qty: {item.qty}</span>
             </div>
-            <span className='font-price text-sm font-semibold text-brand-ink'>
+            <span className='text-sm font-bold text-brand-navy'>
               {formatCurrency(round2(Number(item.price) * item.qty))}
             </span>
           </li>
         ))}
       </ul>
-      <dl className='flex flex-col gap-4 border-b border-brand-line px-2 py-5 text-sm text-brand-ink'>
+      <dl className='flex flex-col gap-4 border-b border-brand-line px-2 py-5 text-sm text-brand-body'>
         <div className='flex justify-between'>
           <dt>Subtotal</dt>
           <dd className='font-price font-semibold'>
@@ -90,9 +90,9 @@ const OrderSummary = ({
           </div>
         )}
       </dl>
-      <div className='flex justify-between px-2 py-3 text-sm font-semibold text-brand-ink'>
+      <div className='flex justify-between px-2 py-3 text-base font-bold text-brand-navy'>
         <span>Total</span>
-        <span className='font-price'>{formatCurrency(totalPrice)}</span>
+        <span className='text-brand-teal'>{formatCurrency(totalPrice)}</span>
       </div>
       {children && <div className='flex flex-col gap-3 pt-2'>{children}</div>}
     </CheckoutCard>
