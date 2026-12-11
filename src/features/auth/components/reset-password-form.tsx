@@ -11,7 +11,7 @@ const SubmitButton = () => {
   const { pending } = useFormStatus();
 
   return (
-    <Button disabled={pending} className='w-full'>
+    <Button type='submit' disabled={pending} className='w-full'>
       {pending ? 'Saving...' : 'Set new password'}
     </Button>
   );

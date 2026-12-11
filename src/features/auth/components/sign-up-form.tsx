@@ -15,7 +15,12 @@ const SignUpButton = () => {
   const { pending } = useFormStatus();
 
   return (
-    <Button disabled={pending} className='w-full' variant='default'>
+    <Button
+      type='submit'
+      disabled={pending}
+      className='w-full'
+      variant='default'
+    >
       {pending ? 'Submitting...' : 'Sign Up'}
     </Button>
   );
