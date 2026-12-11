@@ -1,8 +1,14 @@
 import { z } from 'zod';
 import { currency } from '@/lib/validation';
+import {
+  productColorsSchema,
+  productSizesSchema,
+} from '@/features/products/options';
 
-// Schema for inserting products
-export const insertProductSchema = z.object({
+// Schema for inserting products. The colour, size and size chart lists are
+// kept while their switch is off (so it can go back on); a switch that is on
+// needs something to show.
+const productFields = z.object({
   name: z.string().min(3, 'Name must be at least 3 characters'),
   slug: z.string().min(3, 'Slug must be at least 3 characters'),
   categoryId: z
@@ -15,9 +21,46 @@ export const insertProductSchema = z.object({
   isFeatured: z.boolean(),
   banner: z.string().nullable(),
   price: currency,
+  hasColors: z.boolean().default(false),
+  colors: productColorsSchema.default([]),
+  hasSizes: z.boolean().default(false),
+  sizes: productSizesSchema.default([]),
+  hasSizeChart: z.boolean().default(false),
+  sizeChart: z.string().min(1).nullable().default(null),
 });
 
+export const insertProductSchema = productFields.superRefine(
+  requireSwitchedOnOptions
+);
+
+function requireSwitchedOnOptions(
+  product: z.infer<typeof productFields>,
+  ctx: z.RefinementCtx
+) {
+  if (product.hasColors && product.colors.length === 0) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['colors'],
+      message: 'Add at least one colour, or switch colours off',
+    });
+  }
+  if (product.hasSizes && product.sizes.length === 0) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['sizes'],
+      message: 'Add at least one size, or switch sizes off',
+    });
+  }
+  if (product.hasSizeChart && !product.sizeChart) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['sizeChart'],
+      message: 'Upload the size chart, or switch it off',
+    });
+  }
+}
+
 // Schema for updating products
-export const updateProductSchema = insertProductSchema.extend({
-  id: z.string().min(1, 'Id is required'),
-});
+export const updateProductSchema = productFields
+  .extend({ id: z.string().min(1, 'Id is required') })
+  .superRefine(requireSwitchedOnOptions);

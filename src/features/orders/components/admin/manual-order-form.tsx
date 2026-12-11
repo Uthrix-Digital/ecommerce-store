@@ -109,6 +109,7 @@ const TextField = ({
   type = 'text',
   placeholder,
   description,
+  suggestions,
 }: {
   control: Control<ManualOrderInput>;
   name: FieldPath<ManualOrderInput>;
@@ -116,6 +117,8 @@ const TextField = ({
   type?: string;
   placeholder?: string;
   description?: string;
+  // Offered in a dropdown while typing; anything else can still be typed
+  suggestions?: string[];
 }) => (
   <FormField
     control={control}
@@ -127,10 +130,19 @@ const TextField = ({
           <Input
             type={type}
             placeholder={placeholder}
+            list={suggestions?.length ? `${name}-suggestions` : undefined}
+            autoComplete={suggestions?.length ? 'off' : undefined}
             {...field}
             value={String(field.value ?? '')}
           />
         </FormControl>
+        {suggestions && suggestions.length > 0 && (
+          <datalist id={`${name}-suggestions`}>
+            {suggestions.map((option) => (
+              <option key={option} value={option} />
+            ))}
+          </datalist>
+        )}
         {description && <FormDescription>{description}</FormDescription>}
         <FormMessage />
       </FormItem>
@@ -264,95 +276,110 @@ const ManualOrderForm = ({
             </Button>
           </CardHeader>
           <CardContent className='space-y-4'>
-            {fields.map((line, index) => (
-              <fieldset
-                key={line.id}
-                className='grid gap-3 rounded-lg border p-3 md:grid-cols-[2fr_1fr_1fr_5rem_8rem_auto]'
-              >
-                <legend className='sr-only'>Item {index + 1}</legend>
-                <FormField
-                  control={form.control}
-                  name={`items.${index}.productId`}
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Product</FormLabel>
-                      <Select
-                        value={field.value || null}
-                        items={products.map((product) => ({
-                          value: product.id,
-                          label: product.name,
-                        }))}
-                        onValueChange={(id) => {
-                          if (!id) return;
-                          field.onChange(id);
-                          // Start from the list price; the agreed price can differ
-                          const product = productById.get(id);
-                          if (product) {
-                            form.setValue(
-                              `items.${index}.price`,
-                              product.price,
-                              {
-                                shouldValidate: true,
-                              }
-                            );
-                          }
-                        }}
-                      >
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder='Choose a product' />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {products.map((product) => (
-                            <SelectItem key={product.id} value={product.id}>
-                              {product.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <TextField
-                  control={form.control}
-                  name={`items.${index}.size`}
-                  label='Size'
-                  placeholder='8 inch'
-                />
-                <TextField
-                  control={form.control}
-                  name={`items.${index}.color`}
-                  label='Colour'
-                  placeholder='Pink and grey'
-                />
-                <TextField
-                  control={form.control}
-                  name={`items.${index}.qty`}
-                  label='Qty'
-                  type='number'
-                />
-                <TextField
-                  control={form.control}
-                  name={`items.${index}.price`}
-                  label='Unit price'
-                  type='number'
-                />
-                <div className='flex items-end'>
-                  <Button
-                    type='button'
-                    variant='ghost'
-                    size='icon'
-                    disabled={fields.length === 1}
-                    onClick={() => remove(index)}
-                    aria-label={`Remove item ${index + 1}`}
-                  >
-                    <Trash2Icon className='size-4' aria-hidden='true' />
-                  </Button>
-                </div>
-              </fieldset>
-            ))}
+            {fields.map((line, index) => {
+              // The sizes and colours the product offers in the store, as
+              // suggestions (a social order may still note something custom)
+              const chosen = productById.get(items?.[index]?.productId ?? '');
+              return (
+                <fieldset
+                  key={line.id}
+                  className='grid gap-3 rounded-lg border p-3 md:grid-cols-[2fr_1fr_1fr_5rem_8rem_auto]'
+                >
+                  <legend className='sr-only'>Item {index + 1}</legend>
+                  <FormField
+                    control={form.control}
+                    name={`items.${index}.productId`}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Product</FormLabel>
+                        <Select
+                          value={field.value || null}
+                          items={products.map((product) => ({
+                            value: product.id,
+                            label: product.name,
+                          }))}
+                          onValueChange={(id) => {
+                            if (!id) return;
+                            field.onChange(id);
+                            // Start from the list price; the agreed price can differ
+                            const product = productById.get(id);
+                            if (product) {
+                              form.setValue(
+                                `items.${index}.price`,
+                                product.price,
+                                {
+                                  shouldValidate: true,
+                                }
+                              );
+                            }
+                          }}
+                        >
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder='Choose a product' />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {products.map((product) => (
+                              <SelectItem key={product.id} value={product.id}>
+                                {product.name}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <TextField
+                    control={form.control}
+                    name={`items.${index}.size`}
+                    label='Size'
+                    placeholder={
+                      chosen?.sizes.length
+                        ? chosen.sizes.slice(0, 3).join(', ')
+                        : '8 inch'
+                    }
+                    suggestions={chosen?.sizes}
+                  />
+                  <TextField
+                    control={form.control}
+                    name={`items.${index}.color`}
+                    label='Colour'
+                    placeholder={
+                      chosen?.colors.length
+                        ? chosen.colors.slice(0, 3).join(', ')
+                        : 'Pink and grey'
+                    }
+                    suggestions={chosen?.colors}
+                  />
+                  <TextField
+                    control={form.control}
+                    name={`items.${index}.qty`}
+                    label='Qty'
+                    type='number'
+                  />
+                  <TextField
+                    control={form.control}
+                    name={`items.${index}.price`}
+                    label='Unit price'
+                    type='number'
+                  />
+                  <div className='flex items-end'>
+                    <Button
+                      type='button'
+                      variant='ghost'
+                      size='icon'
+                      disabled={fields.length === 1}
+                      onClick={() => remove(index)}
+                      aria-label={`Remove item ${index + 1}`}
+                    >
+                      <Trash2Icon className='size-4' aria-hidden='true' />
+                    </Button>
+                  </div>
+                </fieldset>
+              );
+            })}
             {form.formState.errors.items?.root && (
               <p className='text-sm text-destructive'>
                 {form.formState.errors.items.root.message}

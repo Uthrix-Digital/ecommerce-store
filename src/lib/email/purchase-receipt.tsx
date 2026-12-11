@@ -20,6 +20,7 @@ import { ReceiptOrder } from '@/features/orders/types';
 import { formatOrderRef } from '@/features/orders/reference';
 import { paymentMethodLabel } from '@/features/checkout/payment-methods';
 import { siteConfig, emailHref } from '@/config/site';
+import { describeSelection } from '@/features/products/options';
 import { formatCurrency } from '@/lib/utils';
 
 // Sample order for `npm run email` previews only.
@@ -243,6 +244,11 @@ export default function PurchaseReceiptEmail({
                         >
                           {item.name}
                         </Link>
+                        {describeSelection(item) && (
+                          <Text className='m-0 mt-1 text-[13px] text-gray-500'>
+                            {describeSelection(item)}
+                          </Text>
+                        )}
                         <Text className='m-0 mt-1 text-[13px] text-gray-500'>
                           Qty {item.qty} × {formatCurrency(item.price)}
                         </Text>

@@ -9,6 +9,8 @@ export type StoreItem = {
   name?: string;
   category?: string;
   price?: number;
+  // The size / colour picked, e.g. "M / Pink"
+  variant?: string;
   quantity: number;
 };
 
@@ -93,6 +95,7 @@ function gaItems(items: StoreItem[]) {
     item_id: item.id,
     ...(item.name && { item_name: item.name }),
     ...(item.category && { item_category: item.category }),
+    ...(item.variant && { item_variant: item.variant }),
     ...(item.price !== undefined && { price: item.price }),
     quantity: item.quantity,
   }));

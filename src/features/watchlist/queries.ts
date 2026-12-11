@@ -5,6 +5,7 @@ import { prisma } from '@/lib/db/prisma';
 import { getSession } from '@/lib/auth/guards';
 import { convertToPlainObject } from '@/lib/utils';
 import { WatchlistEntry } from '@/features/watchlist/types';
+import { requiresOptions } from '@/features/products/options';
 
 // The signed-in user's saved products, last saved first, for the heart
 // buttons, the header count and the header drawer. Empty for guests. Cached
@@ -26,15 +27,26 @@ export const getMyWatchlistEntries = cache(
             images: true,
             price: true,
             stock: true,
+            hasColors: true,
+            colors: true,
+            hasSizes: true,
+            sizes: true,
+            hasSizeChart: true,
+            sizeChart: true,
           },
         },
       },
     });
 
     return convertToPlainObject(
-      rows.map(({ product: { images, ...product } }) => ({
-        ...product,
-        image: images[0],
+      rows.map(({ product }) => ({
+        id: product.id,
+        name: product.name,
+        slug: product.slug,
+        price: product.price,
+        stock: product.stock,
+        image: product.images[0],
+        needsOptions: requiresOptions(product),
       }))
     );
   }

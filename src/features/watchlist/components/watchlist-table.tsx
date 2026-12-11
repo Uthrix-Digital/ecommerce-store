@@ -8,6 +8,7 @@ import { Bag } from '@/features/bag/types';
 import AddToBag from '@/features/bag/components/add-to-bag';
 import { useWatchlist } from '@/features/watchlist/components/watchlist-provider';
 import { cn, formatCurrency } from '@/lib/utils';
+import { requiresOptions } from '@/features/products/options';
 
 // The /watchlist list, laid out like the bag: each saved product with its
 // price, stock and an Add to bag button. A removed row disappears at once.
@@ -109,6 +110,11 @@ const WatchlistTable = ({
                 {inStock && (
                   <AddToBag
                     bag={bag}
+                    optionsHref={
+                      requiresOptions(product)
+                        ? `/product/${product.slug}`
+                        : undefined
+                    }
                     item={{
                       productId: product.id,
                       name: product.name,

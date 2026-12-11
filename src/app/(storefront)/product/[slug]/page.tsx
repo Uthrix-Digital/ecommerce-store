@@ -4,12 +4,17 @@ import { categoryPath } from '@/lib/sitemap';
 import { notFound } from 'next/navigation';
 import { Banknote } from 'lucide-react';
 import { getAllProducts, getProductBySlug } from '@/features/products/queries';
-import ProductImages from '@/features/products/components/product-images';
 import WatchlistButton from '@/features/watchlist/components/watchlist-button';
 import ProductTabs from '@/features/products/components/product-tabs';
 import ProductCard from '@/features/products/components/product-card';
 import Rating from '@/features/products/components/rating';
-import AddToBag from '@/features/bag/components/add-to-bag';
+import {
+  ProductAddToBag,
+  ProductGallery,
+  ProductOptionPicker,
+  ProductSelection,
+} from '@/features/products/components/product-purchase';
+import { productOptions } from '@/features/products/options';
 import { getMyBag } from '@/features/bag/queries';
 import ReviewList from '@/features/reviews/components/review-list';
 import PageBanner from '@/components/shared/page-banner';
@@ -82,6 +87,8 @@ const ProductDetailsPage = async (props: {
     .slice(0, 4);
 
   const inStock = product.stock > 0;
+  // Colours, sizes and size chart, as far as the admin switched them on
+  const options = productOptions(product);
   const bagItem = {
     productId: product.id,
     name: product.name,
@@ -151,181 +158,187 @@ const ProductDetailsPage = async (props: {
         ]}
       />
 
-      <div className='wrapper flex flex-col gap-16 !pb-20 !pt-8 max-md:!pb-28 md:gap-20 md:!pt-14'>
-        <section className='grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-14'>
-          {/* Gallery */}
-          <ProductImages
-            images={product.images}
-            name={product.name}
-            action={
-              <WatchlistButton
+      <ProductSelection options={options}>
+        <div className='wrapper flex flex-col gap-16 !pb-20 !pt-8 max-md:!pb-28 md:gap-20 md:!pt-14'>
+          <section className='grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-14'>
+            {/* Gallery */}
+            <ProductGallery
+              images={product.images}
+              name={product.name}
+              action={
+                <WatchlistButton
+                  productId={product.id}
+                  productName={product.name}
+                />
+              }
+            />
+
+            {/* Details */}
+            <div className='flex flex-col gap-7'>
+              <div className='flex flex-col gap-4'>
+                <h1 className='text-[28px] font-bold leading-tight tracking-tight text-brand-navy md:text-[34px]'>
+                  {product.name}
+                </h1>
+                <a href='#reviews' className='flex w-fit items-center gap-2'>
+                  <Rating value={Number(product.rating)} />
+                  <span className='text-sm font-medium text-brand-body hover:text-brand-teal'>
+                    ({product.numReviews}{' '}
+                    {product.numReviews === 1 ? 'Review' : 'Reviews'})
+                  </span>
+                </a>
+                <p className='text-[28px] font-bold text-brand-teal md:text-[32px]'>
+                  {formatCurrency(product.price)}
+                </p>
+                <p className='line-clamp-6 text-[15px] leading-relaxed text-brand-body'>
+                  {product.description}
+                </p>
+              </div>
+
+              <ProductOptionPicker />
+
+              <div className='flex items-center gap-3'>
+                <span className='text-sm font-bold text-brand-navy'>
+                  Share this:
+                </span>
+                {shareLinks.map((s) => {
+                  const Icon = socialIcons[s.name];
+                  return (
+                    <a
+                      key={s.name}
+                      href={s.href}
+                      target='_blank'
+                      rel='noopener noreferrer'
+                      aria-label={`Share on ${s.name}`}
+                      className='flex-center size-9 rounded-full border border-brand-line text-brand-navy transition-colors hover:border-brand-teal hover:bg-brand-teal hover:text-white'
+                    >
+                      <Icon className='size-4' aria-hidden='true' />
+                    </a>
+                  );
+                })}
+              </div>
+
+              <div className='flex flex-col gap-2'>
+                {inStock ? (
+                  // Phones use the buy bar at the bottom instead
+                  <div className='hidden w-full max-w-[260px] md:block'>
+                    <ProductAddToBag bag={bag} item={bagItem} />
+                  </div>
+                ) : (
+                  <span className='w-fit rounded-full bg-brand-rose px-4 py-1.5 text-sm font-bold text-white'>
+                    Out of stock
+                  </span>
+                )}
+              </div>
+
+              <div className='flex flex-col gap-4 border-t border-brand-line pt-6'>
+                <h2 className='sr-only'>Product details</h2>
+                <dl className='grid grid-cols-1 gap-x-6 gap-y-3 text-sm text-brand-body sm:grid-cols-2'>
+                  <div>
+                    <dt className='inline font-bold text-brand-navy'>
+                      Brand:{' '}
+                    </dt>
+                    <dd className='inline'>{product.brand}</dd>
+                  </div>
+                  <div>
+                    <dt className='inline font-bold text-brand-navy'>
+                      Category:{' '}
+                    </dt>
+                    <dd className='inline'>
+                      <Link
+                        href={categoryPath(product.category.slug)}
+                        className='hover:text-brand-teal'
+                      >
+                        {product.category.name}
+                      </Link>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className='inline font-bold text-brand-navy'>
+                      Availability:{' '}
+                    </dt>
+                    <dd
+                      className={
+                        inStock
+                          ? 'inline text-brand-green'
+                          : 'inline text-brand-red'
+                      }
+                    >
+                      {inStock ? 'In stock' : 'Out of stock'}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className='inline font-bold text-brand-navy'>
+                      Product code:{' '}
+                    </dt>
+                    <dd className='inline uppercase'>{formatId(product.id)}</dd>
+                  </div>
+                </dl>
+              </div>
+
+              <div className='relative rounded-2xl border border-brand-line px-5 pb-5 pt-6'>
+                <h2 className='absolute -top-2.5 left-4 bg-white px-2 text-sm font-bold leading-5 text-brand-navy'>
+                  Safe checkout: pay your way
+                </h2>
+                <ul className='flex flex-wrap gap-2'>
+                  {paymentMethods.map((m) => (
+                    <li
+                      key={m}
+                      className='flex items-center gap-1.5 rounded-full bg-brand-teal-soft px-3 py-1.5 text-xs font-bold text-brand-navy'
+                    >
+                      <Banknote className='size-4 text-brand-teal' />
+                      {paymentMethodLabel(m)}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <ProductTabs
+            description={product.description}
+            reviewCount={product.numReviews}
+            reviews={
+              <ReviewList
+                userId={userId || ''}
                 productId={product.id}
-                productName={product.name}
+                productSlug={product.slug}
               />
             }
           />
 
-          {/* Details */}
-          <div className='flex flex-col gap-7'>
-            <div className='flex flex-col gap-4'>
-              <h1 className='text-[28px] font-bold leading-tight tracking-tight text-brand-navy md:text-[34px]'>
-                {product.name}
-              </h1>
-              <a href='#reviews' className='flex w-fit items-center gap-2'>
-                <Rating value={Number(product.rating)} />
-                <span className='text-sm font-medium text-brand-body hover:text-brand-teal'>
-                  ({product.numReviews}{' '}
-                  {product.numReviews === 1 ? 'Review' : 'Reviews'})
-                </span>
-              </a>
-              <p className='text-[28px] font-bold text-brand-teal md:text-[32px]'>
-                {formatCurrency(product.price)}
-              </p>
-              <p className='line-clamp-6 text-[15px] leading-relaxed text-brand-body'>
-                {product.description}
-              </p>
-            </div>
-
-            <div className='flex items-center gap-3'>
-              <span className='text-sm font-bold text-brand-navy'>Share this:</span>
-              {shareLinks.map((s) => {
-                const Icon = socialIcons[s.name];
-                return (
-                  <a
-                    key={s.name}
-                    href={s.href}
-                    target='_blank'
-                    rel='noopener noreferrer'
-                    aria-label={`Share on ${s.name}`}
-                    className='flex-center size-9 rounded-full border border-brand-line text-brand-navy transition-colors hover:border-brand-teal hover:bg-brand-teal hover:text-white'
-                  >
-                    <Icon className='size-4' aria-hidden='true' />
-                  </a>
-                );
-              })}
-            </div>
-
-            <div className='flex flex-col gap-2'>
-              {inStock ? (
-                // Phones use the buy bar at the bottom instead
-                <div className='hidden w-full max-w-[260px] md:block'>
-                  <AddToBag bag={bag} item={bagItem} />
-                </div>
-              ) : (
-                <span className='w-fit rounded-full bg-brand-rose px-4 py-1.5 text-sm font-bold text-white'>
-                  Out of stock
-                </span>
-              )}
-            </div>
-
-            <div className='flex flex-col gap-4 border-t border-brand-line pt-6'>
-              <h2 className='sr-only'>Product details</h2>
-              <dl className='grid grid-cols-1 gap-x-6 gap-y-3 text-sm text-brand-body sm:grid-cols-2'>
-                <div>
-                  <dt className='inline font-bold text-brand-navy'>
-                    Brand:{' '}
-                  </dt>
-                  <dd className='inline'>{product.brand}</dd>
-                </div>
-                <div>
-                  <dt className='inline font-bold text-brand-navy'>
-                    Category:{' '}
-                  </dt>
-                  <dd className='inline'>
-                    <Link
-                      href={categoryPath(product.category.slug)}
-                      className='hover:text-brand-teal'
-                    >
-                      {product.category.name}
-                    </Link>
-                  </dd>
-                </div>
-                <div>
-                  <dt className='inline font-bold text-brand-navy'>
-                    Availability:{' '}
-                  </dt>
-                  <dd
-                    className={
-                      inStock
-                        ? 'inline text-brand-green'
-                        : 'inline text-brand-red'
-                    }
-                  >
-                    {inStock ? 'In stock' : 'Out of stock'}
-                  </dd>
-                </div>
-                <div>
-                  <dt className='inline font-bold text-brand-navy'>
-                    Product code:{' '}
-                  </dt>
-                  <dd className='inline uppercase'>{formatId(product.id)}</dd>
-                </div>
-              </dl>
-            </div>
-
-            <div className='relative rounded-2xl border border-brand-line px-5 pb-5 pt-6'>
-              <h2 className='absolute -top-2.5 left-4 bg-white px-2 text-sm font-bold leading-5 text-brand-navy'>
-                Safe checkout: pay your way
-              </h2>
-              <ul className='flex flex-wrap gap-2'>
-                {paymentMethods.map((m) => (
-                  <li
-                    key={m}
-                    className='flex items-center gap-1.5 rounded-full bg-brand-teal-soft px-3 py-1.5 text-xs font-bold text-brand-navy'
-                  >
-                    <Banknote className='size-4 text-brand-teal' />
-                    {paymentMethodLabel(m)}
-                  </li>
+          {relatedProducts.length > 0 && (
+            <section className='flex flex-col gap-8 md:gap-10'>
+              <h2 className='section-title text-center'>Related products</h2>
+              <div className='grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4'>
+                {relatedProducts.map((p) => (
+                  <ProductCard key={p.id} product={p} />
                 ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-
-        <ProductTabs
-          description={product.description}
-          reviewCount={product.numReviews}
-          reviews={
-            <ReviewList
-              userId={userId || ''}
-              productId={product.id}
-              productSlug={product.slug}
-            />
-          }
-        />
-
-        {relatedProducts.length > 0 && (
-          <section className='flex flex-col gap-8 md:gap-10'>
-            <h2 className='section-title text-center'>Related products</h2>
-            <div className='grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4'>
-              {relatedProducts.map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
-          </section>
-        )}
-      </div>
-
-      {/* Phones: price and Add to bag always in reach */}
-      <MobileActionBar className='flex items-center justify-between gap-4'>
-        <div className='flex min-w-0 flex-col'>
-          <span className='truncate text-xs text-brand-gray'>
-            {product.name}
-          </span>
-          <span className='text-lg font-bold text-brand-teal'>
-            {formatCurrency(product.price)}
-          </span>
+              </div>
+            </section>
+          )}
         </div>
-        {inStock ? (
-          <div className='shrink-0'>
-            <AddToBag bag={bag} item={bagItem} size='lg' />
+
+        {/* Phones: price and Add to bag always in reach */}
+        <MobileActionBar className='flex items-center justify-between gap-4'>
+          <div className='flex min-w-0 flex-col'>
+            <span className='truncate text-xs text-brand-gray'>
+              {product.name}
+            </span>
+            <span className='text-lg font-bold text-brand-teal'>
+              {formatCurrency(product.price)}
+            </span>
           </div>
-        ) : (
-          <span className='shrink-0 rounded-full bg-brand-rose px-4 py-1.5 text-sm font-bold text-white'>
-            Out of stock
-          </span>
-        )}
-      </MobileActionBar>
+          {inStock ? (
+            <div className='shrink-0'>
+              <ProductAddToBag bag={bag} item={bagItem} size='lg' />
+            </div>
+          ) : (
+            <span className='shrink-0 rounded-full bg-brand-rose px-4 py-1.5 text-sm font-bold text-white'>
+              Out of stock
+            </span>
+          )}
+        </MobileActionBar>
+      </ProductSelection>
     </>
   );
 };

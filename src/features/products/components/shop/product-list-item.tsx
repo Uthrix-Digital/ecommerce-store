@@ -5,6 +5,7 @@ import { Bag } from '@/features/bag/types';
 import AddToBag from '@/features/bag/components/add-to-bag';
 import WatchlistButton from '@/features/watchlist/components/watchlist-button';
 import { formatCurrency } from '@/lib/utils';
+import { requiresOptions } from '@/features/products/options';
 
 // Row used by the shop's list view
 const ProductListItem = ({ product, bag }: { product: Product; bag?: Bag }) => {
@@ -54,6 +55,11 @@ const ProductListItem = ({ product, bag }: { product: Product; bag?: Bag }) => {
             <div className='w-[170px]'>
               <AddToBag
                 bag={bag}
+                optionsHref={
+                  requiresOptions(product)
+                    ? `/product/${product.slug}`
+                    : undefined
+                }
                 item={{
                   productId: product.id,
                   name: product.name,

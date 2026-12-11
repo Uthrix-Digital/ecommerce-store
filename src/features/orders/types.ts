@@ -65,4 +65,7 @@ export type ProductOption = {
   name: string;
   price: string;
   stock: number;
+  // What the store offers for it (empty when switched off)
+  sizes: string[];
+  colors: string[];
 };

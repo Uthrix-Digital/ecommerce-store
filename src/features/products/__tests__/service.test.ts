@@ -18,12 +18,18 @@ jest.mock(
 jest.mock('files-sdk/neon', () => ({ neon: () => ({}) }), { virtual: true });
 
 const mockProducts =
-  jest.fn<() => Promise<{ images: string[]; banner: string | null }[]>>();
+  jest.fn<
+    () => Promise<
+      { images: string[]; banner: string | null; sizeChart?: string | null }[]
+    >
+  >();
+const mockColorImages = jest.fn<() => Promise<{ url: string }[]>>();
 const mockOrderItems = jest.fn<() => Promise<{ image: string }[]>>();
 jest.mock('@/lib/db/prisma', () => ({
   prisma: {
     product: { findMany: () => mockProducts() },
     orderItem: { findMany: () => mockOrderItems() },
+    $queryRaw: () => mockColorImages(),
   },
 }));
 
@@ -39,6 +45,7 @@ const c = '/api/files/products/c.png';
 describe('deleteUnusedProductImages', () => {
   beforeEach(() => {
     mockProducts.mockResolvedValue([]);
+    mockColorImages.mockResolvedValue([]);
     mockOrderItems.mockResolvedValue([]);
     mockDelete.mockResolvedValue(undefined);
   });
@@ -54,6 +61,15 @@ describe('deleteUnusedProductImages', () => {
   it('keeps files another product or an order still uses', async () => {
     mockProducts.mockResolvedValue([{ images: [a], banner: null }]);
     mockOrderItems.mockResolvedValue([{ image: b }]);
+    await deleteUnusedProductImages([a, b, c]);
+    expect(mockDelete).toHaveBeenCalledWith(['products/c.png']);
+  });
+
+  it('keeps colour photos and size charts still in use', async () => {
+    mockProducts.mockResolvedValue([
+      { images: [], banner: null, sizeChart: a },
+    ]);
+    mockColorImages.mockResolvedValue([{ url: b }]);
     await deleteUnusedProductImages([a, b, c]);
     expect(mockDelete).toHaveBeenCalledWith(['products/c.png']);
   });
@@ -79,5 +95,15 @@ describe('productImageUrls', () => {
   it('includes the banner when set', () => {
     expect(productImageUrls({ images: [a], banner: b })).toEqual([a, b]);
     expect(productImageUrls({ images: [a], banner: null })).toEqual([a]);
+  });
+  it('includes colour photos and the size chart', () => {
+    expect(
+      productImageUrls({
+        images: [a],
+        banner: null,
+        colors: [{ name: 'Pink', hex: '#ff00aa', images: [b] }],
+        sizeChart: c,
+      })
+    ).toEqual([a, b, c]);
   });
 });

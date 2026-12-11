@@ -6,4 +6,6 @@ export type WatchlistEntry = {
   image: string;
   price: string;
   stock: number;
+  // A size or colour must be picked on the product page first
+  needsOptions: boolean;
 };

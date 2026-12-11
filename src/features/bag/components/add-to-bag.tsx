@@ -1,7 +1,13 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Plus, Minus, Loader, ShoppingBag } from 'lucide-react';
+import {
+  Plus,
+  Minus,
+  Loader,
+  ShoppingBag,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { Bag, BagItem } from '@/features/bag/types';
 import { useToast } from '@/hooks/use-toast';
 import { ToastAction } from '@/components/ui/toast';
@@ -10,16 +16,28 @@ import { useTransition } from 'react';
 import { cn } from '@/lib/utils';
 import { markInstallEngagement } from '@/features/pwa/install-store';
 import { track } from '@/features/analytics/track';
+import { sameLine, toLine } from '@/features/bag/lines';
 
-// size 'lg' is the bigger touch target used in the mobile buy bar
+// size 'lg' is the bigger touch target used in the mobile buy bar.
+// `item` carries the size and colour picked, if the product has options.
+// `missing` ("Choose a size") means a pick is still needed: the button then
+// asks for it (and calls `onMissing`) instead of adding. `optionsHref` is for
+// listing cards of products with options: the button goes to the product
+// page to choose them.
 const AddToBag = ({
   bag,
   item,
   size = 'default',
+  missing,
+  onMissing,
+  optionsHref,
 }: {
   bag?: Bag;
   item: BagItem;
   size?: 'default' | 'lg';
+  missing?: string | null;
+  onMissing?: () => void;
+  optionsHref?: string;
 }) => {
   const lg = size === 'lg';
   const stepButtonClass = cn(
@@ -32,6 +50,11 @@ const AddToBag = ({
   const [isPending, startTransition] = useTransition();
 
   const handleAddToBag = async () => {
+    if (missing) {
+      toast({ variant: 'destructive', description: missing });
+      onMissing?.();
+      return;
+    }
     startTransition(async () => {
       const res = await addItemToBag(item);
 
@@ -54,6 +77,7 @@ const AddToBag = ({
             name: item.name,
             price: Number(item.price),
             quantity: 1,
+            ...(variantName(item) && { variant: variantName(item) }),
           },
         ],
       });
@@ -75,7 +99,7 @@ const AddToBag = ({
   // Handle remove from bag
   const handleRemoveFromBag = async () => {
     startTransition(async () => {
-      const res = await removeItemFromBag(item.productId);
+      const res = await removeItemFromBag(toLine(item));
 
       toast({
         variant: res.success ? 'default' : 'destructive',
@@ -87,8 +111,21 @@ const AddToBag = ({
   };
 
   // Check if item is in bag
-  const existItem =
-    bag && bag.items.find((x) => x.productId === item.productId);
+  const existItem = bag && bag.items.find((x) => sameLine(x, item));
+
+  const buttonClass = cn(
+    'inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-teal px-4 font-bold text-white transition-colors hover:bg-brand-teal-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-70',
+    lg ? 'h-12 text-base' : 'h-10 text-sm'
+  );
+
+  if (optionsHref) {
+    return (
+      <Link href={optionsHref} className={buttonClass}>
+        <SlidersHorizontal className='size-4' />
+        Choose options
+      </Link>
+    );
+  }
 
   // In the bag: quantity stepper (− qty +) from the design
   return existItem ? (
@@ -137,10 +174,7 @@ const AddToBag = ({
       type='button'
       onClick={handleAddToBag}
       disabled={isPending}
-      className={cn(
-        'inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-teal px-4 font-bold text-white transition-colors hover:bg-brand-teal-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-70',
-        lg ? 'h-12 text-base' : 'h-10 text-sm'
-      )}
+      className={buttonClass}
     >
       {isPending ? (
         <Loader className='size-4 animate-spin' />
@@ -151,5 +185,10 @@ const AddToBag = ({
     </button>
   );
 };
+
+// "M / Pink" for analytics (no personal data)
+function variantName(item: BagItem) {
+  return [item.size, item.color].filter(Boolean).join(' / ');
+}
 
 export default AddToBag;

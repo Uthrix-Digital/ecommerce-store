@@ -20,6 +20,7 @@ import {
   type OrderStatus,
 } from '@/features/orders/status';
 import { cn, formatCurrency, formatDateTime } from '@/lib/utils';
+import { describeSelection } from '@/features/products/options';
 import { formatOrderRef } from '@/features/orders/reference';
 
 type AccountOrder = {
@@ -143,7 +144,12 @@ const OrderCard = ({ order }: { order: AccountOrder }) => {
                 {item.name}
               </Link>
               <p className='text-sm text-brand-gray'>
-                {item.qty} × {formatCurrency(item.price)}
+                {[
+                  describeSelection(item),
+                  `${item.qty} × ${formatCurrency(item.price)}`,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
               </p>
             </div>
             <p className='font-semibold text-brand-ink'>

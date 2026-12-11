@@ -6,7 +6,7 @@ import {
   insertProductSchema,
   updateProductSchema,
 } from '@/features/products/schemas';
-import { Product } from '@/features/products/types';
+import { ProductWithColors } from '@/features/products/types';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { ControllerRenderProps, SubmitHandler, useForm } from 'react-hook-form';
@@ -39,6 +39,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import Image from 'next/image';
 import { Checkbox } from '@/components/ui/checkbox';
 import { X } from 'lucide-react';
+import ProductOptionsFields from '@/features/products/components/admin/product-options-fields';
 
 // Removes an image from the form only. The stored file is deleted when the
 // product is saved, if nothing else still uses it (features/products/service.ts).
@@ -67,7 +68,7 @@ const ProductForm = ({
   categories,
 }: {
   type: 'Create' | 'Update';
-  product?: Product;
+  product?: ProductWithColors;
   productId?: string;
   categories: CategoryOption[];
 }) => {
@@ -365,6 +366,7 @@ const ProductForm = ({
             )}
           />
         </div>
+        <ProductOptionsFields form={form} />
         <div>
           {/* isFeatured */}
           Featured Product

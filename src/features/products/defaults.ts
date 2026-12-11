@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { insertProductSchema } from '@/features/products/schemas';
 
-export const productDefaultValues: z.input<typeof insertProductSchema> = {
+// Every option starts switched off: the product sells as a single item
+export const productDefaultValues = {
   name: '',
   slug: '',
   categoryId: '',
@@ -12,4 +13,10 @@ export const productDefaultValues: z.input<typeof insertProductSchema> = {
   stock: 0,
   isFeatured: false,
   banner: null,
-};
+  hasColors: false,
+  colors: [],
+  hasSizes: false,
+  sizes: [],
+  hasSizeChart: false,
+  sizeChart: null,
+} satisfies z.input<typeof insertProductSchema>;

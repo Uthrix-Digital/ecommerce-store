@@ -2,12 +2,18 @@
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { useTransition } from 'react';
-import { addItemToBag, removeItemFromBag } from '@/features/bag/actions';
+import {
+  addItemToBag,
+  deleteBagLine,
+  removeItemFromBag,
+} from '@/features/bag/actions';
+import { lineKey, toLine } from '@/features/bag/lines';
 import { Loader, Minus, Plus, Trash2, X } from 'lucide-react';
 import { Bag, BagItem } from '@/features/bag/types';
 import Link from 'next/link';
 import Image from 'next/image';
-import { formatCurrency, round2 } from '@/lib/utils';
+import { cn, formatCurrency, round2 } from '@/lib/utils';
+import { describeSelection } from '@/features/products/options';
 import MobileActionBar from '@/components/mobile/mobile-action-bar';
 import { track } from '@/features/analytics/track';
 
@@ -55,7 +61,7 @@ function RemoveButton({ item }: { item: BagItem }) {
       className='flex w-9 items-center justify-center rounded-full text-brand-navy hover:bg-brand-teal-soft disabled:opacity-60'
       onClick={() =>
         startTransition(async () => {
-          const res = await removeItemFromBag(item.productId);
+          const res = await removeItemFromBag(toLine(item));
 
           if (!res.success) {
             toast({
@@ -75,7 +81,7 @@ function RemoveButton({ item }: { item: BagItem }) {
   );
 }
 
-// Removes the whole line by calling the existing remove action once per unit.
+// Removes the whole line (every unit, in this size and colour) at once.
 // The bag drawer shows a trash icon so it isn't confused with its close X.
 export function DeleteButton({
   item,
@@ -94,14 +100,11 @@ export function DeleteButton({
       className='flex size-9 items-center justify-center rounded-full text-brand-gray transition-colors hover:bg-brand-rose/10 hover:text-brand-rose disabled:opacity-60'
       onClick={() =>
         startTransition(async () => {
-          for (let i = 0; i < item.qty; i++) {
-            const res = await removeItemFromBag(item.productId);
-            if (!res.success) {
-              toast({ variant: 'destructive', description: res.message });
-              return;
-            }
-          }
-          toast({ description: `${item.name} removed from bag` });
+          const res = await deleteBagLine(toLine(item));
+          toast({
+            variant: res.success ? 'default' : 'destructive',
+            description: res.message,
+          });
         })
       }
     >
@@ -115,6 +118,22 @@ export function DeleteButton({
     </button>
   );
 }
+
+// "Size: M · Colour: Pink" under the product name, when options were picked
+export const BagItemOptions = ({
+  item,
+  className,
+}: {
+  item: BagItem;
+  className?: string;
+}) => {
+  const text = describeSelection(item);
+  return text ? (
+    <span className={cn('block text-sm text-brand-gray', className)}>
+      {text}
+    </span>
+  ) : null;
+};
 
 export const QuantityStepper = ({ item }: { item: BagItem }) => (
   <div className='flex h-10 w-fit items-stretch gap-0.5 rounded-full border border-brand-line bg-white p-0.5'>
@@ -154,6 +173,9 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
         name: x.name,
         price: Number(x.price),
         quantity: x.qty,
+        ...((x.size || x.color) && {
+          variant: [x.size, x.color].filter(Boolean).join(' / '),
+        }),
       })),
     });
     startTransition(() => router.push('/shipping-address'));
@@ -175,7 +197,7 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
         <ul className='flex flex-col gap-3 lg:gap-4'>
           {bag.items.map((item) => (
             <li
-              key={item.slug}
+              key={lineKey(item)}
               className='grid grid-cols-[80px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 rounded-2xl border border-brand-line bg-white p-3 lg:grid-cols-[48px_minmax(0,1fr)_110px_130px_110px] lg:gap-x-0 lg:px-5 lg:py-4'
             >
               <div className='col-start-3 row-start-1 flex justify-end lg:col-auto lg:row-auto lg:justify-start'>
@@ -194,17 +216,23 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
                     className='object-cover'
                   />
                 </div>
-                <span className='hidden font-bold leading-snug text-brand-navy transition-colors group-hover:text-brand-teal lg:block'>
-                  {item.name}
+                <span className='hidden leading-snug lg:block'>
+                  <span className='block font-bold text-brand-navy transition-colors group-hover:text-brand-teal'>
+                    {item.name}
+                  </span>
+                  <BagItemOptions item={item} className='mt-1' />
                 </span>
               </Link>
               {/* Mobile name */}
-              <Link
-                href={`/product/${item.slug}`}
-                className='col-start-2 row-start-1 font-bold leading-tight text-brand-navy lg:hidden'
-              >
-                {item.name}
-              </Link>
+              <div className='col-start-2 row-start-1 lg:hidden'>
+                <Link
+                  href={`/product/${item.slug}`}
+                  className='font-bold leading-tight text-brand-navy'
+                >
+                  {item.name}
+                </Link>
+                <BagItemOptions item={item} className='mt-0.5 text-xs' />
+              </div>
               <span className='col-start-2 text-sm text-brand-body lg:col-auto lg:text-[15px]'>
                 <span className='text-brand-gray lg:hidden'>Price: </span>
                 {formatCurrency(item.price)}

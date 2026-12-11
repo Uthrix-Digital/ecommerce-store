@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import CheckoutCard from '@/features/checkout/components/checkout-card';
 import { formatCurrency, round2 } from '@/lib/utils';
+import { describeSelection } from '@/features/products/options';
 
 type SummaryItem = {
   name: string;
@@ -9,6 +10,8 @@ type SummaryItem = {
   image: string;
   price: string;
   qty: number;
+  size?: string | null;
+  color?: string | null;
 };
 
 // "Your order" panel: works for both a bag and a placed order
@@ -30,7 +33,10 @@ const OrderSummary = ({
   children?: React.ReactNode;
 }) => {
   return (
-    <CheckoutCard title={title} className='gap-2 border-transparent bg-muted lg:sticky lg:top-6'>
+    <CheckoutCard
+      title={title}
+      className='gap-2 border-transparent bg-muted lg:sticky lg:top-6'
+    >
       <ul>
         {items.map((item, index) => (
           <li
@@ -57,6 +63,11 @@ const OrderSummary = ({
               >
                 {item.name}
               </Link>
+              {describeSelection(item) && (
+                <span className='text-brand-gray'>
+                  {describeSelection(item)}
+                </span>
+              )}
               <span className='text-brand-body'>Qty: {item.qty}</span>
             </div>
             <span className='text-sm font-bold text-brand-navy'>

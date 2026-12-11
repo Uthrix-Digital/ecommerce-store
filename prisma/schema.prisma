@@ -28,6 +28,18 @@ model Product {
   numReviews     Int             @default(0)
   isFeatured     Boolean         @default(false)
   banner         String?
+  // Options the customer picks on the product page. Each list has an on/off
+  // switch so an admin can hide it without losing what was entered. Off (the
+  // default) means the product sells as one item, as before.
+  // colors: [{ name, hex, images[] }]; a colour's images replace the gallery
+  // when it is picked (features/products/options.ts).
+  hasColors      Boolean         @default(false)
+  colors         Json            @default("[]")
+  hasSizes       Boolean         @default(false)
+  sizes          String[]        @default([])
+  // Size chart image (/api/files/products/<key>), shown in a dialog
+  hasSizeChart   Boolean         @default(false)
+  sizeChart      String?
   createdAt      DateTime        @default(now()) @db.Timestamp(6)
   // Last edit (sitemap lastmod, IndexNow). Existing rows start at createdAt.
   updatedAt      DateTime        @default(now()) @updatedAt @db.Timestamp(6)

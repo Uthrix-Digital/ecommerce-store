@@ -15,6 +15,7 @@ import type {
 } from '@/features/orders/types';
 import { prisma } from '@/lib/db/prisma';
 import { BagItem } from '@/features/bag/types';
+import { productOptions } from '@/features/products/options';
 import { z } from 'zod';
 import {
   BANK_TRANSFER,
@@ -120,6 +121,18 @@ export async function createOrder(formData: FormData = new FormData()) {
       }
     }
 
+    // Every line needs the options its product asks for now. A line added
+    // before the admin switched sizes or colours on has none: send the
+    // customer back to pick them rather than place an order we can't fill.
+    const missing = await linesMissingOptions(bag.items as BagItem[]);
+    if (missing) {
+      return {
+        success: false,
+        message: `Please choose a ${missing.need} for ${missing.name}: remove it from your bag and add it again from its page.`,
+        redirectTo: '/bag',
+      };
+    }
+
     // Create order object
     const order = insertOrderSchema.parse({
       userId: user.id,
@@ -144,8 +157,15 @@ export async function createOrder(formData: FormData = new FormData()) {
       for (const item of bag.items as BagItem[]) {
         await tx.orderItem.create({
           data: {
-            ...item,
+            productId: item.productId,
+            name: item.name,
+            slug: item.slug,
+            image: item.image,
+            qty: item.qty,
             price: item.price,
+            // The options picked on the product page (none on older lines)
+            size: item.size || null,
+            color: item.color || null,
             orderId: insertedOrder.id,
           },
         });
@@ -176,6 +196,38 @@ export async function createOrder(formData: FormData = new FormData()) {
     if (isRedirectError(error)) throw error;
     return { success: false, message: formatError(error) };
   }
+}
+
+// The first bag line whose product now asks for a size or colour the line
+// doesn't have (null when every line is complete)
+async function linesMissingOptions(items: BagItem[]) {
+  const products = await prisma.product.findMany({
+    where: { id: { in: [...new Set(items.map((item) => item.productId))] } },
+    select: {
+      id: true,
+      images: true,
+      hasColors: true,
+      colors: true,
+      hasSizes: true,
+      sizes: true,
+      hasSizeChart: true,
+      sizeChart: true,
+    },
+  });
+  const byId = new Map(products.map((p) => [p.id, p]));
+
+  for (const item of items) {
+    const product = byId.get(item.productId);
+    if (!product) continue;
+    const options = productOptions(product);
+    if (options.sizes.length > 0 && !item.size) {
+      return { name: item.name, need: 'size' };
+    }
+    if (options.colors.length > 0 && !item.color) {
+      return { name: item.name, need: 'colour' };
+    }
+  }
+  return null;
 }
 
 // The signed-in customer's own bank transfer order, while it still waits for

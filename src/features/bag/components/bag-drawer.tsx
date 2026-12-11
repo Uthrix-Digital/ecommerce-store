@@ -14,9 +14,11 @@ import {
   DrawerTrigger,
 } from '@/components/ui/drawer';
 import {
+  BagItemOptions,
   DeleteButton,
   QuantityStepper,
 } from '@/features/bag/components/bag-table';
+import { lineKey } from '@/features/bag/lines';
 import { Bag } from '@/features/bag/types';
 import { formatCurrency, round2 } from '@/lib/utils';
 import {
@@ -84,7 +86,7 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
           <ul className='flex-1 overflow-y-auto border-t border-brand-line px-6'>
             {items.map((item) => (
               <li
-                key={item.slug}
+                key={lineKey(item)}
                 className='flex gap-4 border-b border-brand-line py-4'
               >
                 <DrawerClose
@@ -106,17 +108,20 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
                 </DrawerClose>
                 <div className='flex min-w-0 flex-1 flex-col gap-2'>
                   <div className='flex items-start justify-between gap-2'>
-                    <DrawerClose
-                      render={
-                        <Link
-                          href={`/product/${item.slug}`}
-                          className='line-clamp-2 font-semibold leading-tight text-brand-ink hover:text-brand-teal'
-                        />
-                      }
-                      nativeButton={false}
-                    >
-                      {item.name}
-                    </DrawerClose>
+                    <div className='min-w-0'>
+                      <DrawerClose
+                        render={
+                          <Link
+                            href={`/product/${item.slug}`}
+                            className='line-clamp-2 font-semibold leading-tight text-brand-ink hover:text-brand-teal'
+                          />
+                        }
+                        nativeButton={false}
+                      >
+                        {item.name}
+                      </DrawerClose>
+                      <BagItemOptions item={item} className='mt-1 text-xs' />
+                    </div>
                     <div className='-mr-2 -mt-2 shrink-0'>
                       <DeleteButton item={item} icon='trash' />
                     </div>

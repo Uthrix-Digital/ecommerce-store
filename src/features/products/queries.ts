@@ -11,6 +11,10 @@ import {
 import { PAGE_SIZE } from '@/config/pagination';
 import { Prisma } from '@prisma/client';
 import { requireAdmin } from '@/lib/auth/guards';
+import {
+  parseProductColors,
+  productOptions,
+} from '@/features/products/options';
 
 // Get latest products
 export async function getLatestProducts() {
@@ -24,11 +28,15 @@ export async function getLatestProducts() {
 
 // Get single product by it's slug. Cached per request: the product page's
 // generateMetadata and the page itself both ask for it.
+// `colors` comes back parsed (the JSON column is checked here).
 export const getProductBySlug = cache(async (slug: string) => {
-  return await prisma.product.findFirst({
+  const product = await prisma.product.findFirst({
     where: { slug: slug },
     include: { category: { select: { name: true, slug: true } } },
   });
+  return product
+    ? { ...product, colors: parseProductColors(product.colors) }
+    : null;
 });
 
 // Every product, lightest fields first: for the sitemap and llms.txt
@@ -67,7 +75,12 @@ export async function getProductById(productId: string) {
     where: { id: productId },
   });
 
-  return convertToPlainObject(data);
+  return data
+    ? convertToPlainObject({
+        ...data,
+        colors: parseProductColors(data.colors),
+      })
+    : null;
 }
 
 // Get all products
@@ -186,7 +199,33 @@ export async function getProductOptions() {
 
   const products = await prisma.product.findMany({
     orderBy: { name: 'asc' },
-    select: { id: true, name: true, price: true, stock: true },
+    select: {
+      id: true,
+      name: true,
+      price: true,
+      stock: true,
+      images: true,
+      hasColors: true,
+      colors: true,
+      hasSizes: true,
+      sizes: true,
+      hasSizeChart: true,
+      sizeChart: true,
+    },
   });
-  return convertToPlainObject(products);
+  // The sizes and colours the store offers, as suggestions for the order
+  // form (an entered order may still note something custom)
+  return convertToPlainObject(
+    products.map(({ id, name, price, stock, ...rest }) => {
+      const options = productOptions(rest);
+      return {
+        id,
+        name,
+        price,
+        stock,
+        sizes: options.sizes,
+        colors: options.colors.map((c) => c.name),
+      };
+    })
+  );
 }

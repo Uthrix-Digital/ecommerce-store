@@ -5,6 +5,7 @@ import { Bag } from '@/features/bag/types';
 import AddToBag from '@/features/bag/components/add-to-bag';
 import WatchlistButton from '@/features/watchlist/components/watchlist-button';
 import { cn, formatCurrency } from '@/lib/utils';
+import { requiresOptions } from '@/features/products/options';
 
 // Ratings only show on the product page, not on cards.
 // Pass `withAddToBag` (and the visitor's bag) to show the Add to bag button.
@@ -75,6 +76,7 @@ const ProductCard = ({
           <div className='mt-auto'>
             <AddToBag
               bag={bag}
+              optionsHref={requiresOptions(product) ? href : undefined}
               item={{
                 productId: product.id,
                 name: product.name,

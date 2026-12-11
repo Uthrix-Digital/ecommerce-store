@@ -161,7 +161,21 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
                         </span>
                       )}
                     </div>
-                    {inStock && (
+                    {inStock && item.needsOptions && (
+                      // Size or colour to pick first: go to the product
+                      <DrawerClose
+                        render={
+                          <Link
+                            href={`/product/${item.slug}`}
+                            className='inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-brand-teal px-4 text-sm font-bold text-white transition-colors hover:bg-brand-teal-deep'
+                          />
+                        }
+                        nativeButton={false}
+                      >
+                        Choose options
+                      </DrawerClose>
+                    )}
+                    {inStock && !item.needsOptions && (
                       <AddToBag
                         bag={bag}
                         item={{

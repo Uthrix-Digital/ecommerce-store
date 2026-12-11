@@ -23,6 +23,7 @@ import { formatOrderRef } from '@/features/orders/reference';
 import { formatPhone, phoneHref } from '@/lib/phone';
 import type { CampaignOption } from '@/features/campaigns/types';
 import OrderDetailsForm from '@/features/orders/components/admin/order-details-form';
+import { describeSelection } from '@/features/products/options';
 import {
   balanceDue,
   ORDER_SOURCE_LABELS,
@@ -129,11 +130,9 @@ const AdminOrderDetail = ({
                         />
                         <span>
                           {item.name}
-                          {(item.size || item.color) && (
+                          {describeSelection(item) && (
                             <span className='block text-xs text-muted-foreground'>
-                              {[item.size, item.color]
-                                .filter(Boolean)
-                                .join(' · ')}
+                              {describeSelection(item)}
                             </span>
                           )}
                         </span>

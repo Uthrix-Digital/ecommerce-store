@@ -9,6 +9,17 @@ export const bagItemSchema = z.object({
   qty: z.number().int().nonnegative('Quantity must be a positive number'),
   image: z.string().min(1, 'Image is required'),
   price: currency,
+  // The options picked on the product page. A bag line is one product in one
+  // size and colour; lines saved before options existed have neither.
+  size: z.string().trim().max(60).nullish(),
+  color: z.string().trim().max(60).nullish(),
+});
+
+// What identifies a bag line: the product and the options picked
+export const bagLineSchema = z.object({
+  productId: z.string().min(1, 'Product is required'),
+  size: z.string().trim().max(60).nullish(),
+  color: z.string().trim().max(60).nullish(),
 });
 
 export const insertBagSchema = z.object({
