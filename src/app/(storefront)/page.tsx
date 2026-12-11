@@ -27,6 +27,8 @@ import PhotoGallery from '@/features/home/components/photo-gallery';
 import FeatureBoxes from '@/features/home/components/feature-boxes';
 import Newsletter from '@/features/home/components/newsletter';
 import OfferBanner from '@/features/home/components/offer-banner';
+import LatestArticles from '@/features/blog/components/latest-articles';
+import { getLatestPosts } from '@/features/blog/queries';
 
 export const metadata: Metadata = {
   title: { absolute: `${siteConfig.name}: ${siteConfig.tagline}` },
@@ -43,6 +45,7 @@ const Homepage = async () => {
     newest,
     topRated,
     reviews,
+    posts,
     bag,
   ] = await Promise.all([
     getActiveHeroSlides(),
@@ -58,6 +61,7 @@ const Homepage = async () => {
     }),
     getAllProducts({ query: 'all', page: 1, limit: 24, sort: 'rating' }),
     getFeaturedReviews(),
+    getLatestPosts(),
     // Shared with the header (cached per request)
     getHeaderBag(),
   ]);
@@ -96,6 +100,7 @@ const Homepage = async () => {
       <Testimonials reviews={reviews} />
       <PhotoGallery photos={galleryPhotos} />
       <Newsletter />
+      <LatestArticles posts={posts} />
     </>
   );
 };
