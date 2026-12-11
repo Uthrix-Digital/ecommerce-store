@@ -20,7 +20,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import ImageUpload from '@/features/products/components/image-upload';
-import CategoryCloud from '@/features/categories/components/category-cloud';
+import CategoryIcon from '@/features/categories/components/category-icon';
 import { insertCategorySchema } from '@/features/categories/schemas';
 import { categoryDefaultValues } from '@/features/categories/defaults';
 import { CategoryInput } from '@/features/categories/types';
@@ -136,15 +136,20 @@ const CategoryForm = ({
             <FormItem>
               <FormLabel>Icon (optional)</FormLabel>
               <FormDescription>
-                Shown on a cloud in the home page&apos;s &quot;Shop by
-                category&quot;. Upload a square PNG or WebP with a transparent
+                Shown exactly as uploaded in the home page&apos;s &quot;Shop by
+                category&quot;, so include the background shape with the
+                illustration. Upload a square PNG or WebP with a transparent
                 background, about {CATEGORY_ICON_SIZE.width} ×{' '}
-                {CATEGORY_ICON_SIZE.height} px. Without one, a built-in
-                illustration is used.
+                {CATEGORY_ICON_SIZE.height} px. Without one, a coloured circle
+                with the first letter is shown.
               </FormDescription>
               {icon ? (
                 <div className='flex items-end gap-4'>
-                  <CategoryCloud icon={icon} />
+                  <CategoryIcon
+                    icon={icon}
+                    name={form.getValues('name')}
+                    className='w-[140px]'
+                  />
                   <Button
                     type='button'
                     variant='outline'
