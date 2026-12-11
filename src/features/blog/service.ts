@@ -1,0 +1,32 @@
+import 'server-only';
+
+import { prisma } from '@/lib/db/prisma';
+import { files, keyFromFileUrl } from '@/lib/storage';
+
+// Deletes stored blog cover images that no post uses any more. Cleanup
+// never fails the caller: a leftover file only costs storage. Images outside
+// blog/ (e.g. the built-in /images/... ones) are never touched.
+export async function deleteUnusedBlogImages(urls: (string | null)[]) {
+  const candidates = [
+    ...new Set(urls.filter((url): url is string => Boolean(url))),
+  ].filter((url) => keyFromFileUrl(url)?.startsWith('blog/'));
+  if (candidates.length === 0) return;
+
+  try {
+    const inUse = new Set(
+      (
+        await prisma.blogPost.findMany({
+          where: { image: { in: candidates } },
+          select: { image: true },
+        })
+      ).map((post) => post.image)
+    );
+    const keys = candidates
+      .filter((url) => !inUse.has(url))
+      .map((url) => keyFromFileUrl(url)!);
+
+    if (keys.length > 0) await files.delete(keys);
+  } catch (error) {
+    console.error('Failed to delete unused blog images', error);
+  }
+}

@@ -9,6 +9,7 @@ const accountLinks = [
   { title: 'Shopping bag', href: '/bag' },
   { title: 'Shop all products', href: '/search' },
   { title: "FAQ's", href: '/faq' },
+  { title: 'Blog', href: '/blog' },
 ];
 
 const socials = [
@@ -72,7 +73,13 @@ const Footer = () => {
           <ul className='flex flex-col gap-4 leading-[1.4]'>
             {accountLinks.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} className='hover:text-brand-blue'>
+                <Link
+                  href={link.href}
+                  // The blog loads only when its link is clicked, not when
+                  // the footer scrolls into view
+                  prefetch={link.href === '/blog' ? false : undefined}
+                  className='hover:text-brand-blue'
+                >
                   {link.title}
                 </Link>
               </li>
