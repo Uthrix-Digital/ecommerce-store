@@ -198,9 +198,22 @@ const Footer = () => {
       {/* Bottom bar */}
       <div className='bg-brand-teal text-white'>
         <div className='wrapper flex flex-col items-center gap-3 !py-4 text-center text-sm sm:flex-row sm:justify-between sm:text-left'>
-          <span>
-            &copy; {currentYear} {siteConfig.name}. All rights reserved.
-          </span>
+          <div className='flex flex-col gap-1'>
+            <span>
+              &copy; {currentYear} {siteConfig.name}. All rights reserved.
+            </span>
+            <span className='text-xs text-white/80'>
+              Designed and developed by{' '}
+              <a
+                href='https://uthrix.com/'
+                target='_blank'
+                rel='noopener noreferrer'
+                className='font-bold text-white underline-offset-2 hover:underline'
+              >
+                Uthrix Digital
+              </a>
+            </span>
+          </div>
           <ul
             aria-label='Ways to pay'
             className='flex flex-wrap justify-center gap-2 text-xs font-bold'
