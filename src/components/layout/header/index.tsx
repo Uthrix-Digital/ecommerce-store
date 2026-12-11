@@ -1,7 +1,6 @@
 import { Suspense } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronDownIcon } from 'lucide-react';
 import { siteConfig } from '@/config/site';
 import Toolbar from '@/components/layout/header/toolbar';
 import Menu from '@/components/layout/header/menu';
@@ -36,10 +35,6 @@ const Header = () => {
                     trigger={
                       <button className={`${navLinkClass} flex items-center gap-1`}>
                         Categories
-                        <ChevronDownIcon
-                          className='size-4'
-                          aria-hidden='true'
-                        />
                       </button>
                     }
                   />
