@@ -36,8 +36,13 @@ const KpiCard = ({
         : MinusIcon;
 
   return (
-    <Card>
-      <CardHeader className='flex flex-row items-center justify-between space-y-0 p-4 pb-1'>
+    // Tighter than the Card default (24px padding and gap): these sit in a
+    // dense grid beside the charts.
+    <Card
+      className='gap-1'
+      style={{ '--card-spacing': '0.875rem' } as React.CSSProperties}
+    >
+      <CardHeader className='flex flex-row items-center justify-between space-y-0'>
         <CardTitle className='text-xs font-medium text-muted-foreground'>
           {title}
         </CardTitle>
@@ -47,7 +52,7 @@ const KpiCard = ({
           </span>
         )}
       </CardHeader>
-      <CardContent className='space-y-1 p-4 pt-0'>
+      <CardContent className='space-y-0.5'>
         <div className='truncate text-xl font-bold tabular-nums'>{value}</div>
         <div className='flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground'>
           {/* No previous figure to compare with: show nothing rather than a

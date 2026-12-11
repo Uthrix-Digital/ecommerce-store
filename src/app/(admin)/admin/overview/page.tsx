@@ -214,7 +214,7 @@ const AdminOverviewPage = async (props: {
       <div className='grid items-start gap-4 xl:grid-cols-12'>
         <section
           aria-label='Key figures'
-          className='grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:col-span-5 xl:grid-cols-2'
+          className='grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:col-span-4 xl:grid-cols-2'
         >
           <KpiCard
             title='Revenue'
@@ -294,7 +294,7 @@ const AdminOverviewPage = async (props: {
             hint={`${formatNumber(kpis.cancelled.current)} of ${formatNumber(kpis.placed.current)} placed`}
           />
         </section>
-        <div className='grid gap-4 xl:col-span-7'>
+        <div className='grid gap-4 xl:col-span-8'>
           <Card>
             <CardHeader>
               <CardTitle>Revenue by {period.bucket}</CardTitle>
