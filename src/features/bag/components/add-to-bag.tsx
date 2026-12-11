@@ -24,7 +24,7 @@ const AddToBag = ({
   const lg = size === 'lg';
   const stepButtonClass = cn(
     'flex items-center justify-center hover:bg-brand-teal/10 disabled:opacity-60',
-    lg ? 'w-12' : 'w-[34px]'
+    lg ? 'w-12' : 'w-10'
   );
   const router = useRouter();
   const { toast } = useToast();
@@ -95,8 +95,8 @@ const AddToBag = ({
     <div className='flex flex-wrap items-center gap-3'>
       <div
         className={cn(
-          'flex items-stretch overflow-hidden rounded-lg border-2 border-brand-teal text-brand-teal',
-          lg ? 'h-12' : 'h-[34px]'
+          'flex items-stretch overflow-hidden rounded-full border-2 border-brand-teal text-brand-teal',
+          lg ? 'h-12' : 'h-10'
         )}
       >
         <button
@@ -138,8 +138,8 @@ const AddToBag = ({
       onClick={handleAddToBag}
       disabled={isPending}
       className={cn(
-        'inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-teal px-4 font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70',
-        lg ? 'h-12 text-base' : 'h-[34px] text-sm'
+        'inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-teal px-4 font-bold text-white transition-colors hover:bg-brand-teal-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-70',
+        lg ? 'h-12 text-base' : 'h-10 text-sm'
       )}
     >
       {isPending ? (

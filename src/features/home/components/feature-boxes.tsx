@@ -1,53 +1,80 @@
-import Image from 'next/image';
+import {
+  BanknoteIcon,
+  HeadsetIcon,
+  RotateCcwIcon,
+  TruckIcon,
+  type LucideIcon,
+} from 'lucide-react';
 import { FREE_SHIPPING_THRESHOLD } from '@/features/bag/pricing';
+import { RETURN_WINDOW_DAYS } from '@/lib/structured-data';
 import { formatCurrency } from '@/lib/utils';
 
-const FEATURES = [
+const FEATURES: {
+  icon: LucideIcon;
+  title: string;
+  text: string;
+  tile: string;
+  badge: string;
+}[] = [
   {
-    icon: '/images/home/feature-care.svg',
-    width: 75,
+    icon: TruckIcon,
+    title: 'Free shipping',
+    text: `On orders over ${formatCurrency(FREE_SHIPPING_THRESHOLD, { cents: false })}`,
+    tile: 'bg-brand-sky',
+    badge: 'bg-brand-teal-bright',
+  },
+  {
+    icon: BanknoteIcon,
+    title: 'Pay your way',
+    text: 'Cash on delivery or bank transfer',
+    tile: 'bg-brand-lilac',
+    badge: 'bg-[#B661D2]',
+  },
+  {
+    icon: HeadsetIcon,
     title: 'Customer care',
     text: '24 hour follow up',
-    bg: 'bg-[#f4faff]',
-    color: 'text-[#12aee0]',
+    tile: 'bg-brand-mint',
+    badge: 'bg-[#4CB944]',
   },
   {
-    icon: '/images/home/feature-shipping.svg',
-    width: 88,
-    title: 'Free ship',
-    text: `Free shipping for ${formatCurrency(FREE_SHIPPING_THRESHOLD, { cents: false })} and up`,
-    bg: 'bg-[#fffaf4]',
-    color: 'text-[#e87b16]',
-  },
-  {
-    icon: '/images/home/feature-return.svg',
-    width: 75,
-    title: 'Return',
-    text: 'Within 7 days',
-    bg: 'bg-[#f4fff5]',
-    color: 'text-[#06c825]',
+    icon: RotateCcwIcon,
+    title: 'Easy returns',
+    text: `Within ${RETURN_WINDOW_DAYS} days`,
+    tile: 'bg-brand-peach',
+    badge: 'bg-brand-orange',
   },
 ];
 
+// Store promises, in pastel tiles under the hero
 const FeatureBoxes = () => {
   return (
-    <section className='wrapper grid grid-cols-1 gap-5 !py-5 md:grid-cols-3'>
-      {FEATURES.map((f) => (
-        <div
-          key={f.title}
-          className={`flex h-[188px] flex-col items-center justify-center gap-1 rounded-[20px] px-6 text-center ${f.bg}`}
-        >
-          <div className='flex flex-col items-center gap-4'>
-            <Image src={f.icon} alt='' width={f.width} height={75} />
-            <h3 className={`text-xl font-bold leading-[1.2] ${f.color}`}>
-              {f.title}
-            </h3>
-          </div>
-          <p className='font-medium leading-[1.2] text-[rgba(16,16,16,0.8)]'>
-            {f.text}
-          </p>
-        </div>
-      ))}
+    <section className='wrapper !pb-0 !pt-6 md:!pt-10'>
+      <ul className='grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4'>
+        {FEATURES.map((f) => {
+          const Icon = f.icon;
+          return (
+            <li
+              key={f.title}
+              className={`flex flex-col items-start gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:gap-4 md:p-5 ${f.tile}`}
+            >
+              <span
+                className={`flex size-12 shrink-0 items-center justify-center rounded-xl text-white shadow-sm md:size-14 ${f.badge}`}
+              >
+                <Icon className='size-6 md:size-7' aria-hidden='true' />
+              </span>
+              <div className='min-w-0'>
+                <h3 className='text-base font-bold leading-tight text-brand-navy md:text-lg'>
+                  {f.title}
+                </h3>
+                <p className='mt-1 text-[13px] font-medium leading-snug text-brand-body md:text-sm'>
+                  {f.text}
+                </p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 };

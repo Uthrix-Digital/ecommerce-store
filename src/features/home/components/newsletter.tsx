@@ -1,8 +1,9 @@
 'use client';
 
 import { useState } from 'react';
+import { SendIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import SectionHeading from '@/features/home/components/section-heading';
+import { Sparkle } from '@/features/home/components/decorations';
 
 // UI only: there is no newsletter backend yet
 const Newsletter = () => {
@@ -18,33 +19,46 @@ const Newsletter = () => {
   };
 
   return (
-    <section className='wrapper flex flex-col items-center gap-6 !py-[50px]'>
-      <div className='flex max-w-[724px] flex-col items-center gap-2.5 text-center'>
-        <SectionHeading
-          title='Newsletter'
-          subtitle='Get 15% off your first purchase! Plus, be the first to know about sales, new product launches, and exclusive offers!'
+    <section className='wrapper !pb-16 !pt-16 md:!pb-24 md:!pt-24'>
+      <div className='relative isolate overflow-hidden rounded-[24px] bg-brand-teal-soft px-6 py-10 md:rounded-[32px] md:px-14 md:py-14'>
+        <div
+          aria-hidden='true'
+          className='absolute -right-16 -top-20 -z-10 size-64 rounded-full bg-brand-teal-bright/15'
         />
+        <div
+          aria-hidden='true'
+          className='absolute -bottom-28 right-1/3 -z-10 size-56 rounded-full bg-brand-yellow/15'
+        />
+        <Sparkle className='right-[12%] top-8 size-5 text-brand-orange' />
+        <Sparkle className='bottom-8 left-[46%] size-3.5 text-brand-teal-bright' />
+        <div className='flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between lg:gap-12'>
+          <div className='flex max-w-xl flex-col gap-2'>
+            <h2 className='section-title'>Join our newsletter</h2>
+            <p className='section-subtitle'>
+              Get 15% off your first purchase! Plus, be the first to know about
+              sales, new product launches, and exclusive offers.
+            </p>
+          </div>
+          <form
+            onSubmit={handleSubmit}
+            className='relative flex w-full max-w-md items-center'
+          >
+            <input
+              type='email'
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder='Enter your email address'
+              aria-label='Email address'
+              className='h-14 w-full min-w-0 rounded-full border border-white bg-white pl-6 pr-32 text-base font-medium text-brand-navy shadow-soft placeholder:text-brand-gray focus:border-brand-teal focus:outline-none focus:ring-2 focus:ring-brand-teal/20'
+            />
+            <button type='submit' className='btn-pill absolute right-1.5 h-11'>
+              Join
+              <SendIcon className='size-4' aria-hidden='true' />
+            </button>
+          </form>
+        </div>
       </div>
-      <form
-        onSubmit={handleSubmit}
-        className='flex w-full max-w-[471px] items-center gap-3'
-      >
-        <input
-          type='email'
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder='Enter your email'
-          aria-label='Email address'
-          className='h-[50px] min-w-0 flex-1 rounded-[10px] border-2 border-brand-line bg-white px-5 text-base font-semibold text-brand-ink placeholder:text-brand-gray focus:border-brand-teal focus:outline-none'
-        />
-        <button
-          type='submit'
-          className='h-[50px] w-[82px] shrink-0 rounded-[15px] bg-brand-teal text-base font-semibold text-[#f8f8f8] transition-opacity hover:opacity-90'
-        >
-          Join
-        </button>
-      </form>
     </section>
   );
 };

@@ -28,7 +28,7 @@ const PromoBanners = ({ banners }: { banners: FeaturedBannerView[] }) => {
   const shown = banners.length > 0 ? banners : DEFAULT_BANNERS;
 
   return (
-    <section className='wrapper grid grid-cols-1 gap-5 !py-0 lg:grid-cols-2'>
+    <section className='wrapper grid grid-cols-1 gap-5 !pb-0 !pt-14 md:!pt-20 lg:grid-cols-2'>
       {shown.map((banner) => (
         <FeaturedBannerCard key={banner.id} banner={banner} />
       ))}

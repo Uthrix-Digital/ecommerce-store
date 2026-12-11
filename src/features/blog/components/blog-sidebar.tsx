@@ -140,7 +140,7 @@ const BlogSidebar = async ({
         <p className='mt-3 text-sm font-medium text-brand-navy'>
           New arrivals every week for little explorers
         </p>
-        <PillButton href='/search' className='mt-6 h-10 w-[150px] text-sm'>
+        <PillButton href='/search' className='mt-6 w-fit'>
           Shop now
         </PillButton>
         <Image
