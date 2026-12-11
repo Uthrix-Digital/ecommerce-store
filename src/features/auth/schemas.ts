@@ -4,24 +4,24 @@ import { z } from 'zod';
 // live checklist on the forms (client-safe).
 export const PASSWORD_RULES = [
   {
-    label: 'At least 8 characters',
+    label: 'Use at least 8 characters',
     message: 'Password must be at least 8 characters',
     test: (value: string) => value.length >= 8,
   },
   {
-    label: 'A number',
+    label: 'Include at least one number',
     message: 'Password must contain a number',
     test: (value: string) => /\d/.test(value),
   },
   {
-    label: 'A special character',
+    label: 'Include at least one special character',
     message: 'Password must contain a special character (e.g. ! @ # $)',
     test: (value: string) => /[^A-Za-z0-9\s]/.test(value),
   },
 ] as const;
 
 export const PASSWORD_HINT =
-  'At least 8 characters, with a number and a special character.';
+  'Use at least 8 characters, with a number and a special character.';
 
 export const meetsPasswordRules = (value: string) =>
   PASSWORD_RULES.every((rule) => rule.test(value));
