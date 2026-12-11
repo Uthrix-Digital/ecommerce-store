@@ -71,7 +71,7 @@ const Homepage = async () => {
   // "Customer Loves": the most-reviewed of the top-rated products
   const popular = structuredClone(ratedProducts)
     .sort((a, b) => b.numReviews - a.numReviews)
-    .slice(0, 4);
+    .slice(0, 5);
 
   return (
     <>
@@ -82,7 +82,7 @@ const Homepage = async () => {
         bag={bag}
         tabs={[
           { label: 'Featured', products: featured as Product[] },
-          { label: 'Best rated', products: ratedProducts.slice(0, 8) },
+          { label: 'Best rated', products: ratedProducts.slice(0, 10) },
           { label: 'New arrivals', products: newArrivals },
         ]}
       />

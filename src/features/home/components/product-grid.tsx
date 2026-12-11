@@ -2,7 +2,8 @@ import ProductCard from '@/features/products/components/product-card';
 import { Product } from '@/features/products/types';
 import { Bag } from '@/features/bag/types';
 
-// Home page cards carry an Add to bag button (in-stock products only)
+// Home page cards carry an Add to bag button (in-stock products only).
+// Up to 5 per row; only whole rows show (see product-showcase).
 const ProductGrid = ({ products, bag }: { products: Product[]; bag?: Bag }) => {
   if (products.length === 0) {
     return (
@@ -13,7 +14,7 @@ const ProductGrid = ({ products, bag }: { products: Product[]; bag?: Bag }) => {
   }
 
   return (
-    <div className='grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4'>
+    <div className='product-showcase'>
       {products.map((product) => (
         <ProductCard
           key={product.id}

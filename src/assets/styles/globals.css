@@ -6,10 +6,60 @@
    brand colours, font aliases, shadows and the `standalone:` variant. */
 @config "../../../tailwind.config.ts";
 
+/* Devices with a real hover (mouse, trackpad). Touch screens skip it, so
+   hover-only UI (the product card's Add to bag panel) stays visible there. */
+@custom-variant can-hover (@media (hover: hover) and (pointer: fine));
+
 /* Custom utilities. Declared with @utility (not @layer utilities) so
    Tailwind sorts them with its own: variants such as md:pb-0 still win. */
 @utility wrapper {
   @apply max-w-7xl lg:mx-auto p-5 md:px-10 w-full;
+}
+
+/* Product rows on the home and product pages: 2 / 3 / 4 / 5 columns, and
+   only whole rows. An unfinished last row is hidden (a row start that is
+   among the last few items hides itself and everything after it), so the
+   band always ends square. Not for search results, which show everything. */
+@utility product-showcase {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: 0.75rem;
+  --cols: 2;
+  @media (width >= 40rem) {
+    gap: 1rem;
+    --cols: 3;
+  }
+  @media (width >= 64rem) {
+    gap: 1.25rem;
+    --cols: 4;
+  }
+  @media (width >= 80rem) {
+    --cols: 5;
+  }
+  @media (width < 40rem) {
+    & > :nth-child(2n + 1):not(:first-child):nth-last-child(-n + 1),
+    & > :nth-child(2n + 1):not(:first-child):nth-last-child(-n + 1) ~ * {
+      display: none;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    & > :nth-child(3n + 1):not(:first-child):nth-last-child(-n + 2),
+    & > :nth-child(3n + 1):not(:first-child):nth-last-child(-n + 2) ~ * {
+      display: none;
+    }
+  }
+  @media (64rem <= width < 80rem) {
+    & > :nth-child(4n + 1):not(:first-child):nth-last-child(-n + 3),
+    & > :nth-child(4n + 1):not(:first-child):nth-last-child(-n + 3) ~ * {
+      display: none;
+    }
+  }
+  @media (width >= 80rem) {
+    & > :nth-child(5n + 1):not(:first-child):nth-last-child(-n + 4),
+    & > :nth-child(5n + 1):not(:first-child):nth-last-child(-n + 4) ~ * {
+      display: none;
+    }
+  }
 }
 
 /* Scalloped "cloud" edge between a white and a tinted section. Put it on

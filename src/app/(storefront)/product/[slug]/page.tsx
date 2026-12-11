@@ -77,14 +77,14 @@ const ProductDetailsPage = async (props: {
       query: 'all',
       category: product.category.slug,
       page: 1,
-      limit: 5,
+      limit: 6,
     }),
     getAvailablePaymentMethods(),
   ]);
 
   const relatedProducts = (convertToPlainObject(related.data) as Product[])
     .filter((p) => p.id !== product.id)
-    .slice(0, 4);
+    .slice(0, 5);
 
   const inStock = product.stock > 0;
   // Colours, sizes and size chart, as far as the admin switched them on
@@ -309,9 +309,9 @@ const ProductDetailsPage = async (props: {
           {relatedProducts.length > 0 && (
             <section className='flex flex-col gap-8 md:gap-10'>
               <h2 className='section-title text-center'>Related products</h2>
-              <div className='grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4'>
+              <div className='product-showcase'>
                 {relatedProducts.map((p) => (
-                  <ProductCard key={p.id} product={p} />
+                  <ProductCard key={p.id} product={p} bag={bag} withAddToBag />
                 ))}
               </div>
             </section>

@@ -18,7 +18,10 @@ import { markInstallEngagement } from '@/features/pwa/install-store';
 import { track } from '@/features/analytics/track';
 import { sameLine, toLine } from '@/features/bag/lines';
 
-// size 'lg' is the bigger touch target used in the mobile buy bar.
+// size 'lg' is the bigger touch target used in the mobile buy bar; 'sm' is
+// the compact button on product cards (its stepper fills the width and skips
+// the View bag link, which the toast already offers). variant 'outline' is
+// the lighter button of the shop's list view.
 // `item` carries the size and colour picked, if the product has options.
 // `missing` ("Choose a size") means a pick is still needed: the button then
 // asks for it (and calls `onMissing`) instead of adding. `optionsHref` is for
@@ -28,21 +31,24 @@ const AddToBag = ({
   bag,
   item,
   size = 'default',
+  variant = 'solid',
   missing,
   onMissing,
   optionsHref,
 }: {
   bag?: Bag;
   item: BagItem;
-  size?: 'default' | 'lg';
+  size?: 'sm' | 'default' | 'lg';
+  variant?: 'solid' | 'outline';
   missing?: string | null;
   onMissing?: () => void;
   optionsHref?: string;
 }) => {
   const lg = size === 'lg';
+  const sm = size === 'sm';
   const stepButtonClass = cn(
     'flex items-center justify-center hover:bg-brand-teal/10 disabled:opacity-60',
-    lg ? 'w-12' : 'w-10'
+    lg ? 'w-12' : sm ? 'flex-1' : 'w-10'
   );
   const router = useRouter();
   const { toast } = useToast();
@@ -114,8 +120,11 @@ const AddToBag = ({
   const existItem = bag && bag.items.find((x) => sameLine(x, item));
 
   const buttonClass = cn(
-    'inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand-teal px-4 font-bold text-white transition-colors hover:bg-brand-teal-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-70',
-    lg ? 'h-12 text-base' : 'h-10 text-sm'
+    'inline-flex w-full items-center justify-center gap-2 rounded-full px-4 font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-70',
+    variant === 'outline'
+      ? 'border border-brand-line bg-white text-brand-navy hover:border-brand-teal hover:bg-brand-teal hover:text-white'
+      : 'bg-brand-teal text-white hover:bg-brand-teal-deep',
+    lg ? 'h-12 text-base' : sm ? 'h-9 px-3 text-[13px]' : 'h-10 text-sm'
   );
 
   if (optionsHref) {
@@ -129,11 +138,11 @@ const AddToBag = ({
 
   // In the bag: quantity stepper (− qty +) from the design
   return existItem ? (
-    <div className='flex flex-wrap items-center gap-3'>
+    <div className={cn('flex flex-wrap items-center gap-3', sm && 'w-full')}>
       <div
         className={cn(
-          'flex items-stretch overflow-hidden rounded-full border-2 border-brand-teal text-brand-teal',
-          lg ? 'h-12' : 'h-10'
+          'flex items-stretch overflow-hidden rounded-full border-2 border-brand-teal bg-white text-brand-teal',
+          lg ? 'h-12' : sm ? 'h-9 w-full' : 'h-10'
         )}
       >
         <button
@@ -145,7 +154,12 @@ const AddToBag = ({
         >
           <Minus className='size-4' />
         </button>
-        <span className='flex min-w-[54px] items-center justify-center border-x-2 border-brand-teal font-semibold text-brand-ink'>
+        <span
+          className={cn(
+            'flex items-center justify-center border-x-2 border-brand-teal font-semibold text-brand-ink',
+            sm ? 'min-w-[44px] text-sm' : 'min-w-[54px]'
+          )}
+        >
           {isPending ? (
             <Loader className='size-4 animate-spin text-brand-teal' />
           ) : (
@@ -162,12 +176,14 @@ const AddToBag = ({
           <Plus className='size-4' />
         </button>
       </div>
-      <Link
-        href='/bag'
-        className='text-sm font-semibold text-brand-teal hover:underline'
-      >
-        View bag
-      </Link>
+      {!sm && (
+        <Link
+          href='/bag'
+          className='text-sm font-semibold text-brand-teal hover:underline'
+        >
+          View bag
+        </Link>
+      )}
     </div>
   ) : (
     <button

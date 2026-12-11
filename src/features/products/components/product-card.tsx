@@ -4,11 +4,18 @@ import { Product } from '@/features/products/types';
 import { Bag } from '@/features/bag/types';
 import AddToBag from '@/features/bag/components/add-to-bag';
 import WatchlistButton from '@/features/watchlist/components/watchlist-button';
+import Rating from '@/features/products/components/rating';
 import { cn, formatCurrency } from '@/lib/utils';
 import { requiresOptions } from '@/features/products/options';
 
-// Ratings only show on the product page, not on cards.
-// Pass `withAddToBag` (and the visitor's bag) to show the Add to bag button.
+// Compact listing card. At rest: photo, heart, name, price and stars (only
+// once the product has reviews). Pass `withAddToBag` (and the visitor's bag)
+// for the Add to bag button:
+// - with a mouse it stays hidden and slides out under the card on hover or
+//   keyboard focus, over a tinted panel, so the card itself stays short and
+//   the grid fits more products;
+// - on touch screens (no hover) it sits in the card, always in reach.
+// Products that need a size or colour get "Choose options" (product page).
 const ProductCard = ({
   product,
   withAddToBag = false,
@@ -20,62 +27,100 @@ const ProductCard = ({
 }) => {
   const inStock = product.stock > 0;
   const href = `/product/${product.slug}`;
+  const rating = Number(product.rating);
+  const hasAction = withAddToBag && inStock;
 
   return (
-    // Phones show cards two per row, so they are tighter below sm
-    <div className='group flex w-full flex-col gap-3 rounded-2xl border border-brand-line bg-white p-2.5 transition duration-300 hover:-translate-y-1 hover:border-transparent hover:shadow-card sm:gap-4 sm:p-3.5'>
-      <div className='relative'>
+    <div className='group relative isolate flex w-full flex-col hover:z-20 has-[:focus-visible]:z-20'>
+      {/* The card's surface. With a mouse it grows down on hover to hold the
+          Add to bag panel, over the row below, without moving the grid. */}
+      <div
+        aria-hidden='true'
+        className={cn(
+          'absolute inset-0 -z-10 rounded-2xl border border-brand-line bg-white transition-all duration-300 group-hover:border-brand-teal/25 group-hover:shadow-[0_18px_40px_-14px_rgba(17,55,66,0.28)]',
+          hasAction &&
+            'can-hover:group-hover:-bottom-12 can-hover:group-has-[:focus-visible]:-bottom-12 can-hover:group-has-[:focus-visible]:border-brand-teal/25 can-hover:group-has-[:focus-visible]:shadow-[0_18px_40px_-14px_rgba(17,55,66,0.28)]'
+        )}
+      />
+
+      <div className='relative p-1.5 sm:p-2'>
         <Link
           href={href}
+          tabIndex={-1}
+          aria-hidden='true'
           className='relative block aspect-square overflow-hidden rounded-xl bg-muted'
         >
           <Image
             src={product.images[0]}
             alt={product.name}
             fill
-            sizes='(min-width: 1024px) 280px, 45vw'
-            className='object-cover transition-transform duration-500 group-hover:scale-105'
+            sizes='(min-width: 1280px) 230px, (min-width: 640px) 30vw, 45vw'
+            className='object-cover transition-transform duration-500 motion-safe:group-hover:scale-105'
           />
         </Link>
-        <div className='pointer-events-none absolute left-2 top-2 flex flex-col items-start gap-1.5'>
-          {!inStock ? (
-            <span className='rounded-full bg-brand-rose px-2.5 py-1 text-[11px] font-bold uppercase leading-none tracking-wide text-white'>
-              Sold out
-            </span>
-          ) : (
-            product.isFeatured && (
-              <span className='rounded-full bg-brand-orange px-2.5 py-1 text-[11px] font-bold uppercase leading-none tracking-wide text-white'>
-                Top pick
-              </span>
-            )
-          )}
-        </div>
+        {(!inStock || product.isFeatured) && (
+          <span
+            className={cn(
+              'pointer-events-none absolute left-3 top-3 rounded-full px-2 py-1 text-[10px] font-bold uppercase leading-none tracking-wide text-white sm:left-4 sm:top-4 sm:text-[11px]',
+              inStock ? 'bg-brand-orange' : 'bg-brand-rose'
+            )}
+          >
+            {inStock ? 'Top pick' : 'Sold out'}
+          </span>
+        )}
         <WatchlistButton
           productId={product.id}
           productName={product.name}
-          className='absolute right-2 top-2'
+          className='absolute right-3 top-3 size-8 shadow-soft sm:right-4 sm:top-4'
         />
       </div>
-      <div className='flex flex-1 flex-col gap-3 px-0.5 pb-0.5'>
-        <div className='flex flex-col gap-1'>
-          <Link href={href}>
-            <h3 className='line-clamp-1 text-[15px] font-bold leading-snug text-brand-navy transition-colors group-hover:text-brand-teal sm:text-base'>
-              {product.name}
-            </h3>
-          </Link>
-          <p
+
+      {/* Tinted with the Add to bag panel while it is open */}
+      <div
+        className={cn(
+          'flex flex-1 flex-col gap-1 px-2.5 pb-2.5 pt-1 transition-colors duration-300 sm:px-3 sm:pb-3',
+          hasAction &&
+            'can-hover:group-hover:bg-brand-teal-soft/70 can-hover:group-has-[:focus-visible]:bg-brand-teal-soft/70'
+        )}
+      >
+        <Link
+          href={href}
+          className='rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+        >
+          <h3 className='line-clamp-1 text-sm font-bold leading-snug text-brand-navy transition-colors group-hover:text-brand-teal sm:text-[15px]'>
+            {product.name}
+          </h3>
+        </Link>
+        <p
+          className={cn(
+            'text-sm font-bold leading-snug sm:text-[15px]',
+            inStock ? 'text-brand-teal' : 'text-brand-gray'
+          )}
+        >
+          {formatCurrency(product.price)}
+        </p>
+        {product.numReviews > 0 && rating > 0 && (
+          <Rating
+            value={rating}
+            size={13}
+            caption={`(${product.numReviews})`}
+          />
+        )}
+
+        {hasAction && (
+          <div
             className={cn(
-              'text-[15px] font-bold leading-snug sm:text-base',
-              inStock ? 'text-brand-teal' : 'text-brand-gray'
+              // Touch: in the card, under the details
+              'mt-auto pt-1.5',
+              // Mouse: hidden; slides out below the card on hover or focus
+              'can-hover:invisible can-hover:absolute can-hover:inset-x-0 can-hover:top-full can-hover:mt-0 can-hover:h-12 can-hover:-translate-y-1 can-hover:rounded-b-2xl can-hover:bg-brand-teal-soft/70 can-hover:px-3 can-hover:pt-0 can-hover:opacity-0 can-hover:transition-all can-hover:duration-300',
+              'can-hover:group-hover:visible can-hover:group-hover:translate-y-0 can-hover:group-hover:opacity-100',
+              'can-hover:group-has-[:focus-visible]:visible can-hover:group-has-[:focus-visible]:translate-y-0 can-hover:group-has-[:focus-visible]:opacity-100'
             )}
           >
-            {formatCurrency(product.price)}
-          </p>
-        </div>
-        {withAddToBag && inStock && (
-          <div className='mt-auto'>
             <AddToBag
               bag={bag}
+              size='sm'
               optionsHref={requiresOptions(product) ? href : undefined}
               item={{
                 productId: product.id,
