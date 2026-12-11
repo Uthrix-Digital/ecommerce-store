@@ -15,7 +15,7 @@ import { requiresOptions } from '@/features/products/options';
 //   keyboard focus, over a tinted panel, so the card itself stays short and
 //   the grid fits more products;
 // - on touch screens (no hover) it sits in the card, always in reach.
-// Products that need a size or colour get "Choose options" (product page).
+// Products that need a size or colour get "Select options" (product page).
 const ProductCard = ({
   product,
   withAddToBag = false,

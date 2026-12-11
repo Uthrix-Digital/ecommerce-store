@@ -172,7 +172,7 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
                         }
                         nativeButton={false}
                       >
-                        Choose options
+                        Select options
                       </DrawerClose>
                     )}
                     {inStock && !item.needsOptions && (

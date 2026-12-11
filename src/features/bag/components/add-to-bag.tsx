@@ -131,7 +131,7 @@ const AddToBag = ({
     return (
       <Link href={optionsHref} className={buttonClass}>
         <SlidersHorizontal className='size-4' />
-        Choose options
+        Select options
       </Link>
     );
   }
