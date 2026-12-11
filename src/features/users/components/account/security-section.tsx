@@ -1,5 +1,6 @@
 'use client';
 
+import PasswordInput from '@/components/shared/password-input';
 import { useActionState, useEffect, useRef, useTransition } from 'react';
 import { useFormStatus } from 'react-dom';
 import {
@@ -55,10 +56,10 @@ const PasswordForm = ({ hasPassword }: { hasPassword: boolean }) => {
             htmlFor='currentPassword'
             className='sm:col-span-2'
           >
-            <input
+            <PasswordInput
+              plain
               id='currentPassword'
               name='currentPassword'
-              type='password'
               required
               autoComplete='current-password'
               className={checkoutInputClass}
@@ -66,10 +67,10 @@ const PasswordForm = ({ hasPassword }: { hasPassword: boolean }) => {
           </Field>
         )}
         <Field label='New password' htmlFor='password' hint={PASSWORD_HINT}>
-          <input
+          <PasswordInput
+            plain
             id='password'
             name='password'
-            type='password'
             required
             minLength={8}
             maxLength={128}
@@ -78,10 +79,10 @@ const PasswordForm = ({ hasPassword }: { hasPassword: boolean }) => {
           />
         </Field>
         <Field label='Confirm new password' htmlFor='confirmPassword'>
-          <input
+          <PasswordInput
+            plain
             id='confirmPassword'
             name='confirmPassword'
-            type='password'
             required
             autoComplete='new-password'
             className={checkoutInputClass}

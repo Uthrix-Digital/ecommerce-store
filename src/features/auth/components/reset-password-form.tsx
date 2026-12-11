@@ -1,9 +1,9 @@
 'use client';
 
+import PasswordInput from '@/components/shared/password-input';
 import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { resetPassword } from '@/features/auth/actions';
 import { PASSWORD_HINT } from '@/features/auth/schemas';
@@ -30,10 +30,9 @@ const ResetPasswordForm = ({ token }: { token: string }) => {
       <input type='hidden' name='token' value={token} />
       <div>
         <Label htmlFor='password'>New password</Label>
-        <Input
+        <PasswordInput
           id='password'
           name='password'
-          type='password'
           required
           minLength={8}
           maxLength={128}
@@ -43,10 +42,9 @@ const ResetPasswordForm = ({ token }: { token: string }) => {
       </div>
       <div>
         <Label htmlFor='confirmPassword'>Confirm new password</Label>
-        <Input
+        <PasswordInput
           id='confirmPassword'
           name='confirmPassword'
-          type='password'
           required
           autoComplete='new-password'
         />

@@ -1,5 +1,6 @@
 'use client';
 
+import PasswordInput from '@/components/shared/password-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -175,10 +176,9 @@ const SignUpForm = () => {
         </div>
         <div>
           <Label htmlFor='password'>Password</Label>
-          <Input
+          <PasswordInput
             id='password'
             name='password'
-            type='password'
             required
             minLength={8}
             maxLength={128}
@@ -191,11 +191,10 @@ const SignUpForm = () => {
         </div>
         <div>
           <Label htmlFor='confirmPassword'>Confirm Password</Label>
-          <Input
+          <PasswordInput
             ref={confirmRef}
             id='confirmPassword'
             name='confirmPassword'
-            type='password'
             required
             autoComplete='new-password'
             value={confirmPassword}

@@ -1,5 +1,6 @@
 'use client';
 
+import PasswordInput from '@/components/shared/password-input';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -56,10 +57,9 @@ const CredentialsSignInForm = () => {
               Forgot password?
             </Link>
           </div>
-          <Input
+          <PasswordInput
             id='password'
             name='password'
-            type='password'
             required
             autoComplete='current-password'
             defaultValue={signInDefaultValues.password}
