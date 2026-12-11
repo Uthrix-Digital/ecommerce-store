@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
 import { Minus, Plus } from 'lucide-react';
-import Breadcrumbs from '@/components/shared/breadcrumbs';
+import PageBanner from '@/components/shared/page-banner';
 import JsonLd from '@/components/shared/json-ld';
 import { faqJsonLd } from '@/lib/structured-data';
 import { emailHref, siteConfig } from '@/config/site';
@@ -111,34 +111,43 @@ const FaqPage = () => {
   return (
     <>
       <JsonLd data={faqJsonLd(FAQS)} />
-      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: "FAQ's" }]} />
-      <div className='wrapper flex flex-col gap-10 !pb-24 !pt-10'>
-        <h1 className='section-title'>FAQ&apos;s</h1>
-
-        <div className='flex flex-col rounded-[10px] border-2 border-brand-line px-5 py-4 md:px-[30px] md:py-6'>
+      <PageBanner
+        title='Frequently asked questions'
+        crumbs={[{ label: 'Home', href: '/' }, { label: "FAQ's" }]}
+      />
+      <div className='wrapper flex flex-col gap-8 !pb-24 !pt-10 md:!pt-16'>
+        <div className='mx-auto flex w-full max-w-3xl flex-col gap-3 rounded-[24px] border border-brand-line bg-white p-4 md:gap-4 md:rounded-[32px] md:p-8'>
           {FAQS.map((item, i) => (
-            <details key={item.q} open={i === 0} className='group py-3'>
-              <summary className='flex cursor-pointer list-none items-center gap-4 text-lg text-brand-ink transition-colors hover:text-brand-teal md:text-[22px] [&::-webkit-details-marker]:hidden'>
-                <Plus
-                  className='size-6 shrink-0 group-open:hidden'
-                  strokeWidth={1.5}
-                  aria-hidden
-                />
-                <Minus
-                  className='hidden size-6 shrink-0 group-open:block'
-                  strokeWidth={1.5}
-                  aria-hidden
-                />
-                {item.q}
+            <details
+              key={item.q}
+              open={i === 0}
+              className='group rounded-2xl border border-brand-line bg-white transition-colors open:border-brand-teal/40 open:bg-brand-teal-soft/40'
+            >
+              <summary className='flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-base font-bold text-brand-navy transition-colors hover:text-brand-teal md:text-lg [&::-webkit-details-marker]:hidden'>
+                <span>
+                  {i + 1}. {item.q}
+                </span>
+                <span className='flex size-8 shrink-0 items-center justify-center rounded-full border border-brand-line bg-white text-brand-navy group-open:border-brand-teal group-open:bg-brand-teal group-open:text-white'>
+                  <Plus
+                    className='size-4 group-open:hidden'
+                    strokeWidth={2.25}
+                    aria-hidden
+                  />
+                  <Minus
+                    className='hidden size-4 group-open:block'
+                    strokeWidth={2.25}
+                    aria-hidden
+                  />
+                </span>
               </summary>
-              <p className='pb-2 pt-5 text-base leading-[1.4] text-brand-ink md:text-lg'>
+              <p className='px-5 pb-5 text-[15px] leading-relaxed text-brand-body'>
                 {item.a}
               </p>
             </details>
           ))}
         </div>
 
-        <p className='text-center text-brand-ink2'>
+        <p className='text-center text-brand-body'>
           Still have a question?{' '}
           <Link href='/contact' className={linkClass}>
             Get in touch
