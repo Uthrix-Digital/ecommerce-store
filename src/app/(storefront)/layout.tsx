@@ -1,6 +1,7 @@
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
 import MobileTabBar from '@/components/mobile/mobile-tab-bar';
+import BackToTop from '@/components/shared/back-to-top';
 import WatchlistRoot from '@/features/watchlist/components/watchlist-root';
 import InstallPrompt from '@/features/pwa/components/install-prompt';
 
@@ -16,6 +17,7 @@ export default function StorefrontLayout({
         <main className='flex-1'>{children}</main>
         <Footer />
         <MobileTabBar />
+        <BackToTop />
         <InstallPrompt />
       </div>
     </WatchlistRoot>

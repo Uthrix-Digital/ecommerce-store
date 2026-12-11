@@ -15,9 +15,12 @@ const MobileActionBar = ({
 }) => {
   return (
     <div
+      data-mobile-action-bar
       className={cn(
         'fixed inset-x-0 z-30 border-t border-brand-line bg-white/95 px-4 py-3 backdrop-blur md:hidden',
-        withTabBar ? 'bottom-tabbar' : 'bottom-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]',
+        withTabBar
+          ? 'bottom-tabbar'
+          : 'bottom-0 pb-[max(0.75rem,env(safe-area-inset-bottom))]',
         className
       )}
     >

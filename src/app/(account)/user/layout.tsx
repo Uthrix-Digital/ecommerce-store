@@ -3,6 +3,7 @@ import { noIndex } from '@/lib/metadata';
 import Header from '@/components/layout/header';
 import Footer from '@/components/layout/footer';
 import MobileTabBar from '@/components/mobile/mobile-tab-bar';
+import BackToTop from '@/components/shared/back-to-top';
 import WatchlistRoot from '@/features/watchlist/components/watchlist-root';
 
 // Account pages are personal: keep them out of search results.
@@ -20,6 +21,7 @@ export default function UserLayout({
         <main className='flex-1'>{children}</main>
         <Footer />
         <MobileTabBar />
+        <BackToTop />
       </div>
     </WatchlistRoot>
   );
