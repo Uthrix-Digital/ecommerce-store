@@ -1,10 +1,11 @@
 'use client';
 
 import { useState } from 'react';
+import { SendIcon } from 'lucide-react';
 import { siteConfig } from '@/config/site';
 
 const inputClass =
-  'w-full rounded-[10px] border-2 border-brand-line bg-white px-3.5 text-base text-brand-ink placeholder:text-brand-gray focus:border-brand-teal focus:outline-none';
+  'w-full rounded-[22px] border border-brand-line bg-white px-5 text-base text-brand-navy placeholder:text-brand-gray focus:border-brand-teal focus:outline-none focus:ring-2 focus:ring-brand-teal/15';
 
 // No contact backend yet: "Send" opens the visitor's email app with the
 // message pre-filled and addressed to the store's support email.
@@ -39,7 +40,7 @@ const ContactForm = () => {
   };
 
   return (
-    <form onSubmit={handleSubmit} className='flex flex-col gap-6'>
+    <form onSubmit={handleSubmit} className='flex flex-col gap-4'>
       <input
         name='name'
         required
@@ -47,7 +48,7 @@ const ContactForm = () => {
         placeholder='Your name'
         aria-label='Your name'
         autoComplete='name'
-        className={`${inputClass} h-[50px]`}
+        className={`${inputClass} h-12`}
       />
       <input
         name='phone'
@@ -55,7 +56,7 @@ const ContactForm = () => {
         placeholder='Phone number'
         aria-label='Phone number (optional)'
         autoComplete='tel'
-        className={`${inputClass} h-[50px]`}
+        className={`${inputClass} h-12`}
       />
       <input
         name='email'
@@ -64,7 +65,7 @@ const ContactForm = () => {
         placeholder='Email address'
         aria-label='Email address'
         autoComplete='email'
-        className={`${inputClass} h-[50px]`}
+        className={`${inputClass} h-12`}
       />
       <textarea
         name='comment'
@@ -75,15 +76,13 @@ const ContactForm = () => {
         aria-label='Your message'
         className={`${inputClass} resize-y py-3`}
       />
-      <div className='flex flex-wrap items-center gap-4 pt-4'>
-        <button
-          type='submit'
-          className='h-[50px] w-[100px] rounded-[10px] bg-brand-teal text-lg text-white transition-opacity hover:opacity-90'
-        >
-          Send
+      <div className='flex flex-wrap items-center gap-4 pt-2'>
+        <button type='submit' className='btn-pill h-12 px-7'>
+          Send message
+          <SendIcon className='size-4' aria-hidden='true' />
         </button>
         {sent && (
-          <p role='status' className='text-sm text-brand-ink2'>
+          <p role='status' className='text-sm text-brand-body'>
             Your email app should open with your message. If it doesn&apos;t,
             write to{' '}
             <a

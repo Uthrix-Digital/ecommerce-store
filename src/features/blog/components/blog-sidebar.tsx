@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Search as SearchIcon } from 'lucide-react';
+import { CheckIcon, Search as SearchIcon } from 'lucide-react';
 import SidebarCard from '@/features/products/components/shop/sidebar-card';
 import PillButton from '@/features/home/components/pill-button';
 import { getBlogSidebar } from '@/features/blog/queries';
@@ -22,18 +22,18 @@ const BlogSidebar = async ({
     <aside className='flex w-full shrink-0 flex-col gap-8 lg:w-[245px] lg:gap-6'>
       {/* Search */}
       <form action='/blog' method='GET'>
-        <div className='relative flex h-10 items-center rounded-[26px] border-2 border-brand-line bg-white'>
+        <div className='relative flex h-11 items-center rounded-full border border-brand-line bg-white transition-colors focus-within:border-brand-teal'>
           <input
             name='q'
             defaultValue={q}
             placeholder='Search'
             aria-label='Search the blog'
-            className='h-full w-full rounded-[26px] bg-transparent pl-4 pr-11 text-sm font-semibold text-brand-ink placeholder:text-brand-gray focus:outline-none'
+            className='h-full w-full rounded-full bg-transparent pl-5 pr-12 text-base font-medium text-brand-navy placeholder:text-brand-gray focus:outline-none md:text-sm'
           />
           <button
             type='submit'
             aria-label='Search'
-            className='absolute right-1 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-brand-teal text-white transition-opacity hover:opacity-90'
+            className='absolute right-1 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-brand-teal text-white transition-colors hover:bg-brand-teal-deep'
           >
             <SearchIcon className='size-3.5' strokeWidth={2.5} />
           </button>
@@ -42,7 +42,7 @@ const BlogSidebar = async ({
 
       {categories.length > 0 && (
         <SidebarCard title='Categories'>
-          <ul className='flex flex-col gap-5'>
+          <ul className='flex flex-col gap-3.5'>
             {categories.map((c) => {
               const active = category === c;
               return (
@@ -53,21 +53,23 @@ const BlogSidebar = async ({
                         ? '/blog'
                         : `/blog?category=${encodeURIComponent(c)}`
                     }
+                    aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'flex items-center gap-2 text-sm font-semibold hover:text-brand-teal',
-                      active ? 'text-brand-teal' : 'text-[#171717]'
+                      'group flex items-center gap-2.5 text-[15px] font-semibold transition-colors hover:text-brand-teal',
+                      active ? 'text-brand-teal' : 'text-brand-body'
                     )}
                   >
-                    <Image
-                      src={
+                    <span
+                      aria-hidden='true'
+                      className={cn(
+                        'flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors',
                         active
-                          ? '/images/icons/plus-active.svg'
-                          : '/images/icons/plus.svg'
-                      }
-                      alt=''
-                      width={16}
-                      height={16}
-                    />
+                          ? 'border-brand-teal bg-brand-teal text-white'
+                          : 'border-brand-line bg-white group-hover:border-brand-teal'
+                      )}
+                    >
+                      {active && <CheckIcon className='size-3' strokeWidth={3} />}
+                    </span>
                     {c}
                   </Link>
                 </li>
@@ -86,7 +88,7 @@ const BlogSidebar = async ({
                   href={`/blog/${p.slug}`}
                   className='group flex items-center gap-3'
                 >
-                  <div className='relative size-[66px] shrink-0 overflow-hidden rounded-md'>
+                  <div className='relative size-[66px] shrink-0 overflow-hidden rounded-xl bg-muted'>
                     <Image
                       src={p.image}
                       alt=''
@@ -95,7 +97,7 @@ const BlogSidebar = async ({
                       className='object-cover'
                     />
                   </div>
-                  <span className='line-clamp-3 font-semibold leading-tight text-brand-ink group-hover:text-brand-teal'>
+                  <span className='line-clamp-3 text-[15px] font-bold leading-snug text-brand-navy transition-colors group-hover:text-brand-teal'>
                     {p.title}
                   </span>
                 </Link>
@@ -117,10 +119,10 @@ const BlogSidebar = async ({
                       active ? '/blog' : `/blog?tag=${encodeURIComponent(t)}`
                     }
                     className={cn(
-                      'block rounded-md border px-3 py-1.5 text-xs transition-colors',
+                      'block rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors',
                       active
                         ? 'border-brand-teal bg-brand-teal text-white'
-                        : 'border-brand-line text-brand-ink2 hover:border-brand-teal hover:text-brand-teal'
+                        : 'border-brand-line text-brand-body hover:border-brand-teal hover:text-brand-teal'
                     )}
                   >
                     {t}
@@ -133,8 +135,8 @@ const BlogSidebar = async ({
       )}
 
       {/* Promo banner */}
-      <div className='relative flex min-h-[420px] flex-col items-center overflow-hidden rounded-[10px] bg-gradient-to-b from-[#f6a6c1] to-[#f9c6d6] px-5 pt-14 text-center'>
-        <p className='font-heading text-2xl font-bold leading-[1.3] text-brand-navy'>
+      <div className='relative flex min-h-[420px] flex-col items-center overflow-hidden rounded-2xl bg-gradient-to-b from-[#f6a6c1] to-[#f9c6d6] px-5 pt-14 text-center'>
+        <p className='text-2xl font-bold leading-tight text-brand-navy'>
           Dream Toys at Delightful Prices!
         </p>
         <p className='mt-3 text-sm font-medium text-brand-navy'>
