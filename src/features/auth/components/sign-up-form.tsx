@@ -12,6 +12,29 @@ import { CheckIcon, MailCheckIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import PasswordRules from '@/features/auth/components/password-rules';
 import { meetsPasswordRules } from '@/features/auth/schemas';
+import { z } from 'zod';
+
+// Same rules as signUpFormSchema, worded for the field they sit under
+const emailFormat = z.string().email();
+const fieldError = {
+  name: (value: string) => {
+    if (!value.trim()) return 'Enter your name';
+    if (value.length < 3) return 'Name must be at least 3 characters';
+  },
+  email: (value: string) => {
+    if (!value.trim()) return 'Enter your email address';
+    if (!emailFormat.safeParse(value).success) {
+      return 'Enter a valid email address';
+    }
+  },
+};
+
+const FieldError = ({ id, message }: { id: string; message?: string }) =>
+  message ? (
+    <p id={id} className='mt-1 text-xs text-destructive'>
+      {message}
+    </p>
+  ) : null;
 
 const SignUpForm = () => {
   const [data, action, pending] = useActionState(signUpUser, {
@@ -21,6 +44,16 @@ const SignUpForm = () => {
 
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get('callbackUrl') || '/';
+
+  const [name, setName] = useState(signUpDefaultValues.name);
+  const [email, setEmail] = useState(signUpDefaultValues.email);
+  // A field shows its error once the user has left it or tried to submit,
+  // then updates as they type
+  const [touched, setTouched] = useState({ name: false, email: false });
+  const nameError = touched.name ? fieldError.name(name) : undefined;
+  const emailError = touched.email ? fieldError.email(email) : undefined;
+  const nameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
 
   const [password, setPassword] = useState(signUpDefaultValues.password);
   const [confirmPassword, setConfirmPassword] = useState(
@@ -45,6 +78,9 @@ const SignUpForm = () => {
   // server returns an error.
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setTouched({ name: true, email: true });
+    if (fieldError.name(name)) return nameRef.current?.focus();
+    if (fieldError.email(email)) return emailRef.current?.focus();
     if (!passwordsMatch) {
       setShowMismatch(true);
       confirmRef.current?.focus();
@@ -72,8 +108,10 @@ const SignUpForm = () => {
     );
   }
 
+  // noValidate: errors show in red under each field instead of the browser's
+  // popups
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit} noValidate>
       <input type='hidden' name='callbackUrl' value={callbackUrl} />
       <div className='space-y-6'>
         <div>
@@ -82,11 +120,15 @@ const SignUpForm = () => {
             id='name'
             name='name'
             type='text'
-            required
-            minLength={3}
+            ref={nameRef}
             autoComplete='name'
-            defaultValue={signUpDefaultValues.name}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onBlur={() => setTouched((t) => ({ ...t, name: true }))}
+            aria-invalid={!!nameError || undefined}
+            aria-describedby={nameError ? 'name-error' : undefined}
           />
+          <FieldError id='name-error' message={nameError} />
         </div>
         <div>
           <Label htmlFor='email'>Email</Label>
@@ -94,10 +136,15 @@ const SignUpForm = () => {
             id='email'
             name='email'
             type='email'
-            required
+            ref={emailRef}
             autoComplete='email'
-            defaultValue={signUpDefaultValues.email}
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            onBlur={() => setTouched((t) => ({ ...t, email: true }))}
+            aria-invalid={!!emailError || undefined}
+            aria-describedby={emailError ? 'email-error' : undefined}
           />
+          <FieldError id='email-error' message={emailError} />
         </div>
         <div>
           <Label htmlFor='password'>Password</Label>
