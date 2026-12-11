@@ -4,7 +4,7 @@ import {
   DashedSwirl,
   Ring,
   Sparkle,
-} from '@/features/home/components/decorations';
+} from '@/components/shared/decorations';
 import { FREE_SHIPPING_THRESHOLD } from '@/features/bag/pricing';
 import { formatCurrency } from '@/lib/utils';
 

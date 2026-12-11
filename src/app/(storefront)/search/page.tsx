@@ -1,6 +1,5 @@
-import Image from 'next/image';
 import Link from 'next/link';
-import { X } from 'lucide-react';
+import { CheckIcon, LayoutGridIcon, ListIcon, X } from 'lucide-react';
 import ProductCard from '@/features/products/components/product-card';
 import SidebarCard from '@/features/products/components/shop/sidebar-card';
 import MobileFilters from '@/features/products/components/shop/mobile-filters';
@@ -8,7 +7,8 @@ import PriceFilter from '@/features/products/components/shop/price-filter';
 import SortSelect from '@/features/products/components/shop/sort-select';
 import PopularProducts from '@/features/products/components/shop/popular-products';
 import ProductListItem from '@/features/products/components/shop/product-list-item';
-import Breadcrumbs, { Crumb } from '@/components/shared/breadcrumbs';
+import { Crumb } from '@/components/shared/breadcrumbs';
+import PageBanner from '@/components/shared/page-banner';
 import Pagination from '@/components/shared/pagination';
 import { getAllProducts } from '@/features/products/queries';
 import {
@@ -229,7 +229,7 @@ const SearchPage = async (props: {
   const filters = (
     <>
       <SidebarCard title='Product categories'>
-        <ul className='flex flex-col gap-6 md:gap-8'>
+        <ul className='flex flex-col gap-3.5'>
           {[
             { category: NEW_ARRIVALS_CATEGORY, label: NEW_ARRIVALS_LABEL },
             { category: 'all', label: 'All products' },
@@ -247,21 +247,24 @@ const SearchPage = async (props: {
                 <li key={x.category}>
                   <Link
                     href={getFilterUrl({ c: x.category })}
+                    aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'flex items-center gap-2 font-bold leading-[1.2] hover:text-brand-teal',
-                      active ? 'text-brand-teal' : 'text-[#171717]'
+                      'group flex items-center gap-2.5 text-[15px] font-semibold leading-tight transition-colors hover:text-brand-teal',
+                      active ? 'text-brand-teal' : 'text-brand-body'
                     )}
                   >
-                    <Image
-                      src={
+                    {/* Looks like a checkbox; it is a link to the filter */}
+                    <span
+                      aria-hidden='true'
+                      className={cn(
+                        'flex size-[18px] shrink-0 items-center justify-center rounded-[5px] border transition-colors',
                         active
-                          ? '/images/icons/plus-active.svg'
-                          : '/images/icons/plus.svg'
-                      }
-                      alt=''
-                      width={18}
-                      height={18}
-                    />
+                          ? 'border-brand-teal bg-brand-teal text-white'
+                          : 'border-brand-line bg-white group-hover:border-brand-teal'
+                      )}
+                    >
+                      {active && <CheckIcon className='size-3' strokeWidth={3} />}
+                    </span>
                     {x.label}
                   </Link>
                 </li>
@@ -288,10 +291,10 @@ const SearchPage = async (props: {
       {!hasQuery && !isNewArrivals && price === 'all' && Number(page) <= 1 && (
         <JsonLd data={itemListJsonLd(title, items)} />
       )}
-      <Breadcrumbs items={crumbs} />
-      <div className='wrapper flex flex-col gap-10 !pb-20 !pt-5 max-md:gap-6 lg:flex-row lg:gap-[60px]'>
+      <PageBanner title={title} crumbs={crumbs} />
+      <div className='wrapper flex flex-col gap-10 !pb-20 !pt-8 max-md:gap-6 md:!pt-14 lg:flex-row lg:gap-8'>
         {/* Sidebar */}
-        <aside className='hidden w-full shrink-0 flex-col gap-8 md:flex lg:w-[290px] lg:gap-[50px]'>
+        <aside className='hidden w-full shrink-0 flex-col gap-6 md:flex lg:w-[280px]'>
           {filters}
 
           {popularItems.length > 0 && (
@@ -304,55 +307,46 @@ const SearchPage = async (props: {
         </aside>
 
         {/* Products */}
-        <section className='flex min-w-0 flex-1 flex-col gap-8 max-md:gap-5 lg:gap-10'>
-          <div className='flex items-center justify-between gap-4'>
-            <h1 className='section-title'>{title}</h1>
-            <MobileFilters activeCount={chips.length}>{filters}</MobileFilters>
-          </div>
-
-          <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
-            <div className='flex items-center gap-8 max-md:justify-between'>
-              <div className='flex items-center gap-3'>
+        <section className='flex min-w-0 flex-1 flex-col gap-6 max-md:gap-5'>
+          {/* Toolbar: result count, filters (phones), sort and view */}
+          <div className='flex items-center justify-between gap-3 rounded-full border border-brand-line bg-white py-1.5 pl-1.5 pr-2 sm:pl-5'>
+            <p className='hidden truncate text-sm font-semibold text-brand-body sm:block'>
+              {items.length > 0
+                ? `Showing ${firstIndex}–${firstIndex + items.length - 1} results`
+                : 'No results'}
+            </p>
+            <div className='flex shrink-0 items-center gap-1.5 max-sm:w-full max-sm:justify-between sm:gap-3'>
+              <MobileFilters activeCount={chips.length}>{filters}</MobileFilters>
+              <SortSelect sort={sort} />
+              <div className='hidden items-center gap-1 sm:flex'>
                 <Link
                   href={getFilterUrl({ v: 'grid' })}
                   aria-label='Grid view'
                   aria-current={!isList ? 'true' : undefined}
+                  className={cn(
+                    'flex size-9 items-center justify-center rounded-full transition-colors',
+                    !isList
+                      ? 'bg-brand-teal text-white'
+                      : 'text-brand-navy hover:bg-brand-teal-soft'
+                  )}
                 >
-                  <Image
-                    src={
-                      isList
-                        ? '/images/icons/view-grid-off.svg'
-                        : '/images/icons/view-grid-on.svg'
-                    }
-                    alt=''
-                    width={30}
-                    height={30}
-                  />
+                  <LayoutGridIcon className='size-4' />
                 </Link>
                 <Link
                   href={getFilterUrl({ v: 'list' })}
                   aria-label='List view'
                   aria-current={isList ? 'true' : undefined}
+                  className={cn(
+                    'flex size-9 items-center justify-center rounded-full transition-colors',
+                    isList
+                      ? 'bg-brand-teal text-white'
+                      : 'text-brand-navy hover:bg-brand-teal-soft'
+                  )}
                 >
-                  <Image
-                    src={
-                      isList
-                        ? '/images/icons/view-list-on.svg'
-                        : '/images/icons/view-list-off.svg'
-                    }
-                    alt=''
-                    width={30}
-                    height={30}
-                  />
+                  <ListIcon className='size-4' />
                 </Link>
               </div>
-              <SortSelect sort={sort} />
             </div>
-            {items.length > 0 && (
-              <p className='font-semibold leading-[1.4] text-[#171717]'>
-                Showing {firstIndex}–{firstIndex + items.length - 1} results
-              </p>
-            )}
           </div>
 
           {chips.length > 0 && (
@@ -361,7 +355,7 @@ const SearchPage = async (props: {
                 <Link
                   key={chip.label}
                   href={chip.href}
-                  className='flex items-center gap-1 rounded-full bg-brand-teal-soft px-3 py-1.5 text-sm font-semibold text-brand-ink2 hover:bg-brand-teal-soft/70'
+                  className='flex items-center gap-1 rounded-full bg-brand-teal-soft px-3 py-1.5 text-sm font-semibold text-brand-navy transition-colors hover:bg-brand-teal hover:text-white'
                 >
                   {chip.label}
                   <X className='size-3.5' aria-label='Remove filter' />
@@ -377,26 +371,26 @@ const SearchPage = async (props: {
           )}
 
           {items.length === 0 ? (
-            <div className='flex flex-col items-center gap-4 rounded-[20px] border border-dashed border-brand-line py-16 text-center'>
-              <p className='font-heading text-2xl'>No toys found</p>
+            <div className='flex flex-col items-center gap-4 rounded-2xl border border-dashed border-brand-line bg-muted/50 px-6 py-16 text-center'>
+              <p className='text-2xl font-bold text-brand-navy'>No toys found</p>
               <p className='text-brand-gray'>
                 Try another category or widen the price range.
               </p>
               <Link
                 href='/search'
-                className='rounded-full bg-brand-teal px-6 py-2.5 font-bold text-white'
+                className='btn-pill'
               >
                 Show all toys
               </Link>
             </div>
           ) : isList ? (
-            <div className='flex flex-col gap-6'>
+            <div className='flex flex-col gap-4'>
               {items.map((product) => (
                 <ProductListItem key={product.id} product={product} bag={bag} />
               ))}
             </div>
           ) : (
-            <div className='grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-[19px] xl:grid-cols-3'>
+            <div className='grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3'>
               {items.map((product) => (
                 <ProductCard
                   key={product.id}

@@ -4,7 +4,7 @@ import {
   DashedSwirl,
   Ring,
   Sparkle,
-} from '@/features/home/components/decorations';
+} from '@/components/shared/decorations';
 
 // Static hero, shown until an admin makes a slide live (/admin/banners)
 const Hero = () => {

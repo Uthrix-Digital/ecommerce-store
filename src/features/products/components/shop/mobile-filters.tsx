@@ -30,7 +30,7 @@ const MobileFilters = ({
 
   return (
     <Drawer open={open} onOpenChange={setOpen}>
-      <DrawerTrigger className='flex h-10 items-center gap-2 rounded-full border-2 border-brand-line px-4 text-sm font-bold text-brand-ink md:hidden'>
+      <DrawerTrigger className='flex h-9 items-center gap-2 rounded-full border border-brand-line bg-white px-3.5 text-sm font-bold text-brand-navy md:hidden'>
         <SlidersHorizontal className='size-4' />
         Filters
         {activeCount > 0 && (
