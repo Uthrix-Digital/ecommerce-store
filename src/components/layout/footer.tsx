@@ -93,7 +93,7 @@ const Footer = () => {
   return (
     <footer className='relative overflow-hidden bg-brand-navy text-white/75'>
       {/* Contact strip */}
-      <div className='wrapper grid grid-cols-1 gap-6 border-b border-white/10 !py-10 sm:grid-cols-2 lg:grid-cols-4'>
+      <div className='wrapper grid grid-cols-1 gap-6 !py-10 sm:grid-cols-2 lg:grid-cols-4'>
         {contacts.map((c) => {
           const Icon = c.icon;
           const value = (
@@ -123,6 +123,10 @@ const Footer = () => {
             </div>
           );
         })}
+      </div>
+
+      <div className='wrapper !py-0'>
+        <hr className='border-white/10' />
       </div>
 
       {/* Brand + link columns */}

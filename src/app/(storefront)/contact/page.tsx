@@ -99,7 +99,7 @@ const ContactPage = () => {
                 <p className='font-heading text-[26px] font-bold leading-[1.2] text-brand-navy md:text-[32px]'>
                   We&apos;re here to help
                 </p>
-                <p className='text-sm font-medium text-brand-slate'>
+                <p className='text-sm font-medium text-brand-body'>
                   We&apos;re an online-only store. Send us a message and
                   we&apos;ll get back to you soon.
                 </p>
