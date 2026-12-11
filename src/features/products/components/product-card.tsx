@@ -11,9 +11,9 @@ import { requiresOptions } from '@/features/products/options';
 // Compact listing card. At rest: photo, heart, name, price and stars (only
 // once the product has reviews). Pass `withAddToBag` (and the visitor's bag)
 // for the Add to bag button:
-// - with a mouse it stays hidden and slides out under the card on hover or
-//   keyboard focus, over a tinted panel, so the card itself stays short and
-//   the grid fits more products;
+// - with a mouse it stays hidden; on hover or keyboard focus the details
+//   slide up over the photo as a tinted panel with the button under them,
+//   all inside the card, which keeps its size (nothing overlaps the grid);
 // - on touch screens (no hover) it sits in the card, always in reach.
 // Products that need a size or colour get "Select options" (product page).
 const ProductCard = ({
@@ -31,18 +31,8 @@ const ProductCard = ({
   const hasAction = withAddToBag && inStock;
 
   return (
-    <div className='group relative isolate flex w-full flex-col hover:z-20 has-[:focus-visible]:z-20'>
-      {/* The card's surface. With a mouse it grows down on hover to hold the
-          Add to bag panel, over the row below, without moving the grid. */}
-      <div
-        aria-hidden='true'
-        className={cn(
-          'absolute inset-0 -z-10 rounded-2xl border border-brand-line bg-white transition-all duration-300 group-hover:border-brand-teal/25 group-hover:shadow-[0_18px_40px_-14px_rgba(17,55,66,0.28)]',
-          hasAction &&
-            'can-hover:group-hover:-bottom-12 can-hover:group-has-[:focus-visible]:-bottom-12 can-hover:group-has-[:focus-visible]:border-brand-teal/25 can-hover:group-has-[:focus-visible]:shadow-[0_18px_40px_-14px_rgba(17,55,66,0.28)]'
-        )}
-      />
-
+    // overflow-hidden keeps the hover panel inside the card's border
+    <div className='group relative flex w-full flex-col overflow-hidden rounded-2xl border border-brand-line bg-white transition-[border-color,box-shadow] duration-300 hover:border-brand-teal/25 hover:shadow-[0_18px_40px_-14px_rgba(17,55,66,0.28)] has-[:focus-visible]:border-brand-teal/25'>
       <div className='relative p-1.5 sm:p-2'>
         <Link
           href={href}
@@ -75,12 +65,14 @@ const ProductCard = ({
         />
       </div>
 
-      {/* Tinted with the Add to bag panel while it is open */}
+      {/* With a mouse, on hover or keyboard focus, the details slide up
+          over the bottom of the photo as a tinted panel, making room for
+          Add to bag underneath. The card keeps its size. */}
       <div
         className={cn(
-          'flex flex-1 flex-col gap-1 px-2.5 pb-2.5 pt-1 transition-colors duration-300 sm:px-3 sm:pb-3',
+          'relative z-10 flex flex-1 flex-col gap-1 bg-white px-2.5 pb-2.5 pt-1 sm:px-3 sm:pb-3',
           hasAction &&
-            'can-hover:group-hover:bg-brand-teal-soft/70 can-hover:group-has-[:focus-visible]:bg-brand-teal-soft/70'
+            'can-hover:transition-[transform,background-color,border-radius,padding] can-hover:duration-300 can-hover:ease-out can-hover:group-hover:-translate-y-12 can-hover:group-hover:rounded-t-2xl can-hover:group-hover:bg-brand-teal-soft can-hover:group-hover:pt-2.5 can-hover:group-has-[:focus-visible]:-translate-y-12 can-hover:group-has-[:focus-visible]:rounded-t-2xl can-hover:group-has-[:focus-visible]:bg-brand-teal-soft can-hover:group-has-[:focus-visible]:pt-2.5'
         )}
       >
         <Link
@@ -112,10 +104,11 @@ const ProductCard = ({
             className={cn(
               // Touch: in the card, under the details
               'mt-auto pt-1.5',
-              // Mouse: hidden; slides out below the card on hover or focus
-              'can-hover:invisible can-hover:absolute can-hover:inset-x-0 can-hover:top-full can-hover:mt-0 can-hover:h-12 can-hover:-translate-y-1 can-hover:rounded-b-2xl can-hover:bg-brand-teal-soft/70 can-hover:px-3 can-hover:pt-0 can-hover:opacity-0 can-hover:transition-all can-hover:duration-300',
-              'can-hover:group-hover:visible can-hover:group-hover:translate-y-0 can-hover:group-hover:opacity-100',
-              'can-hover:group-has-[:focus-visible]:visible can-hover:group-has-[:focus-visible]:translate-y-0 can-hover:group-has-[:focus-visible]:opacity-100'
+              // Mouse: hidden under the details; shows in the room they
+              // leave at the bottom of the card when they slide up
+              'can-hover:invisible can-hover:absolute can-hover:inset-x-0 can-hover:top-full can-hover:mt-0 can-hover:h-12 can-hover:bg-brand-teal-soft can-hover:px-2.5 can-hover:pt-0 can-hover:opacity-0 can-hover:transition-opacity can-hover:duration-300 sm:can-hover:px-3',
+              'can-hover:group-hover:visible can-hover:group-hover:opacity-100',
+              'can-hover:group-has-[:focus-visible]:visible can-hover:group-has-[:focus-visible]:opacity-100'
             )}
           >
             <AddToBag
