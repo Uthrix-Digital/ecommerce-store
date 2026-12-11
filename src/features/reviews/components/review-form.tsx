@@ -146,6 +146,15 @@ const ReviewForm = ({
                       <Select
                         onValueChange={field.onChange}
                         value={field.value.toString()}
+                        items={Array.from({ length: 5 }, (_, index) => ({
+                          value: (index + 1).toString(),
+                          label: (
+                            <>
+                              {index + 1}{' '}
+                              <StarIcon className='inline h-4 w-4' />
+                            </>
+                          ),
+                        }))}
                       >
                         <FormControl>
                           <SelectTrigger>

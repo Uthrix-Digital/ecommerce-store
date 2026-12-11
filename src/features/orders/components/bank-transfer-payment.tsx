@@ -264,7 +264,7 @@ const BankTransferPayment = ({
                 checked={sentOnWhatsApp}
                 onCheckedChange={(checked) => markWhatsApp(checked === true)}
                 disabled={isPending}
-                className='mt-0.5 size-5 border-brand-teal data-[state=checked]:bg-brand-teal data-[state=checked]:text-white'
+                className='mt-0.5 size-5 border-brand-teal data-checked:bg-brand-teal data-checked:text-white'
               />
               <label
                 htmlFor={checkboxId}

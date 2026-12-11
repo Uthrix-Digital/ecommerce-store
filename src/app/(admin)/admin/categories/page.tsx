@@ -37,8 +37,11 @@ const AdminCategoriesPage = async () => {
             category&quot;.
           </p>
         </div>
-        <Button asChild>
-          <Link href='/admin/categories/create'>Add category</Link>
+        <Button
+          render={<Link href='/admin/categories/create' />}
+          nativeButton={false}
+        >
+          Add category
         </Button>
       </div>
 
@@ -89,10 +92,15 @@ const AdminCategoriesPage = async () => {
                 </TableCell>
                 <TableCell>
                   <div className='flex gap-1'>
-                    <Button asChild variant='outline' size='sm'>
-                      <Link href={`/admin/categories/${category.id}`}>
-                        Edit
-                      </Link>
+                    <Button
+                      render={
+                        <Link href={`/admin/categories/${category.id}`} />
+                      }
+                      nativeButton={false}
+                      variant='outline'
+                      size='sm'
+                    >
+                      Edit
                     </Button>
                     <CategoryActiveToggle
                       id={category.id}

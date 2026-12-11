@@ -28,7 +28,7 @@ const MobileSearch = () => {
       </SheetTrigger>
       <SheetContent
         side='top'
-        className='pt-safe'
+        className='p-6 pt-safe'
         onSubmit={() => setOpen(false)}
       >
         <div className='flex flex-col gap-4 pt-4'>

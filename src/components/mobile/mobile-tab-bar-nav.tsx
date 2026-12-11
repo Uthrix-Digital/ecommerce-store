@@ -42,7 +42,7 @@ const TabLabel = ({
 
 // The Categories tab opens the category drawer (a server component), which
 // passes this in as its trigger. forwardRef + spread props let the drawer's
-// DrawerTrigger asChild attach its handlers.
+// DrawerTrigger (render prop) attach its handlers.
 export const CategoriesTabButton = forwardRef<
   HTMLButtonElement,
   React.ButtonHTMLAttributes<HTMLButtonElement>

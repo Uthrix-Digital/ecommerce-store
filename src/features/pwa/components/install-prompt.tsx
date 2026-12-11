@@ -173,9 +173,9 @@ const InstallPrompt = () => {
       )}
 
       {/* iOS has no install API: show the Share > Add to Home Screen steps */}
-      <Drawer open={iosHelpOpen} onOpenChange={setIosHelpOpen}>
+      <Drawer open={iosHelpOpen} onOpenChange={setIosHelpOpen} showSwipeHandle>
         <DrawerContent>
-          <DrawerHeader className='text-left'>
+          <DrawerHeader className='text-left!'>
             <DrawerTitle className='font-heading text-2xl'>
               Add {siteConfig.name} to your home screen
             </DrawerTitle>

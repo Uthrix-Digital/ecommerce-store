@@ -37,8 +37,11 @@ const AdminBankAccountsPage = async () => {
               : `${activeCount} ${activeCount === 1 ? 'account is' : 'accounts are'} shown to customers who pay by bank transfer.`}
           </p>
         </div>
-        <Button asChild>
-          <Link href='/admin/bank-accounts/create'>Add account</Link>
+        <Button
+          render={<Link href='/admin/bank-accounts/create' />}
+          nativeButton={false}
+        >
+          Add account
         </Button>
       </div>
 
@@ -78,10 +81,15 @@ const AdminBankAccountsPage = async () => {
                 </TableCell>
                 <TableCell>
                   <div className='flex gap-1'>
-                    <Button asChild variant='outline' size='sm'>
-                      <Link href={`/admin/bank-accounts/${account.id}`}>
-                        Edit
-                      </Link>
+                    <Button
+                      render={
+                        <Link href={`/admin/bank-accounts/${account.id}`} />
+                      }
+                      nativeButton={false}
+                      variant='outline'
+                      size='sm'
+                    >
+                      Edit
                     </Button>
                     <BankAccountActiveToggle
                       id={account.id}

@@ -30,10 +30,14 @@ const VerifyEmailPage = async (props: {
           Sign in with your email and password and we&apos;ll send you a new
           link.
         </p>
-        <Button asChild className='w-full'>
-          <Link href={`/sign-in?callbackUrl=${encodeURIComponent(target)}`}>
-            Go to sign in
-          </Link>
+        <Button
+          render={
+            <Link href={`/sign-in?callbackUrl=${encodeURIComponent(target)}`} />
+          }
+          nativeButton={false}
+          className='w-full'
+        >
+          Go to sign in
         </Button>
       </AuthCard>
     );
@@ -48,16 +52,20 @@ const VerifyEmailPage = async (props: {
           ? `You're signed in as ${session.user.email}.`
           : 'Your email is verified. You can sign in now.'}
       </AuthNotice>
-      <Button asChild className='w-full'>
-        <Link
-          href={
-            session
-              ? target
-              : `/sign-in?callbackUrl=${encodeURIComponent(target)}`
-          }
-        >
-          {session ? 'Continue' : 'Sign in'}
-        </Link>
+      <Button
+        render={
+          <Link
+            href={
+              session
+                ? target
+                : `/sign-in?callbackUrl=${encodeURIComponent(target)}`
+            }
+          />
+        }
+        nativeButton={false}
+        className='w-full'
+      >
+        {session ? 'Continue' : 'Sign in'}
       </Button>
     </AuthCard>
   );

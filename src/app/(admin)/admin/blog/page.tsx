@@ -43,8 +43,11 @@ const AdminBlogPage = async (props: {
             Published posts show on /blog, newest first. Drafts stay hidden.
           </p>
         </div>
-        <Button asChild>
-          <Link href='/admin/blog/create'>Add post</Link>
+        <Button
+          render={<Link href='/admin/blog/create' />}
+          nativeButton={false}
+        >
+          Add post
         </Button>
       </div>
 
@@ -108,14 +111,24 @@ const AdminBlogPage = async (props: {
                 </TableCell>
                 <TableCell>
                   <div className='flex flex-wrap gap-1'>
-                    <Button asChild variant='outline' size='sm'>
-                      <Link href={`/admin/blog/${post.id}`}>Edit</Link>
+                    <Button
+                      render={<Link href={`/admin/blog/${post.id}`} />}
+                      nativeButton={false}
+                      variant='outline'
+                      size='sm'
+                    >
+                      Edit
                     </Button>
                     {post.isPublished && (
-                      <Button asChild variant='ghost' size='sm'>
-                        <Link href={`/blog/${post.slug}`} target='_blank'>
-                          View
-                        </Link>
+                      <Button
+                        render={
+                          <Link href={`/blog/${post.slug}`} target='_blank' />
+                        }
+                        nativeButton={false}
+                        variant='ghost'
+                        size='sm'
+                      >
+                        View
                       </Button>
                     )}
                     <PublishToggle

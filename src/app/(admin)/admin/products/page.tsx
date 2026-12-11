@@ -43,10 +43,7 @@ const AdminProductsPage = async (props: {
           <h1 className='h2-bold'>Products</h1>
           {(searchText || category) && (
             <div>
-              Filtered by{' '}
-              <i>
-                &quot;{searchText || category}&quot;
-              </i>{' '}
+              Filtered by <i>&quot;{searchText || category}&quot;</i>{' '}
               <Link href='/admin/products'>
                 <Button variant='outline' size='sm'>
                   Remove Filter
@@ -55,8 +52,12 @@ const AdminProductsPage = async (props: {
             </div>
           )}
         </div>
-        <Button asChild variant='default'>
-          <Link href='/admin/products/create'>Create Product</Link>
+        <Button
+          render={<Link href='/admin/products/create' />}
+          nativeButton={false}
+          variant='default'
+        >
+          Create Product
         </Button>
       </div>
 
@@ -84,8 +85,13 @@ const AdminProductsPage = async (props: {
               <TableCell>{product.stock}</TableCell>
               <TableCell>{product.rating}</TableCell>
               <TableCell className='flex gap-1'>
-                <Button asChild variant='outline' size='sm'>
-                  <Link href={`/admin/products/${product.id}`}>Edit</Link>
+                <Button
+                  render={<Link href={`/admin/products/${product.id}`} />}
+                  nativeButton={false}
+                  variant='outline'
+                  size='sm'
+                >
+                  Edit
                 </Button>
                 <DeleteDialog id={product.id} action={deleteProduct} />
               </TableCell>

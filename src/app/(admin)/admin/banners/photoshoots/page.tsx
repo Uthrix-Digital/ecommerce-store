@@ -41,8 +41,11 @@ const AdminPhotoshootsPage = async () => {
               : `${liveCount} live ${liveCount === 1 ? 'photo' : 'photos'} in "Recent photoshoots", 4 per row on desktop.`}
           </p>
         </div>
-        <Button asChild>
-          <Link href='/admin/banners/photoshoots/create'>Add photo</Link>
+        <Button
+          render={<Link href='/admin/banners/photoshoots/create' />}
+          nativeButton={false}
+        >
+          Add photo
         </Button>
       </div>
 
@@ -86,10 +89,15 @@ const AdminPhotoshootsPage = async () => {
                 </TableCell>
                 <TableCell>
                   <div className='flex gap-1'>
-                    <Button asChild variant='outline' size='sm'>
-                      <Link href={`/admin/banners/photoshoots/${photo.id}`}>
-                        Edit
-                      </Link>
+                    <Button
+                      render={
+                        <Link href={`/admin/banners/photoshoots/${photo.id}`} />
+                      }
+                      nativeButton={false}
+                      variant='outline'
+                      size='sm'
+                    >
+                      Edit
                     </Button>
                     <ActiveToggle
                       id={photo.id}

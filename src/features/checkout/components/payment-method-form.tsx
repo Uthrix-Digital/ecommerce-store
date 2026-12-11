@@ -134,7 +134,6 @@ const PaymentMethodForm = ({
                           <FormControl>
                             <RadioGroupItem
                               value={paymentMethod}
-                              checked={selected}
                               className='border-brand-teal text-brand-teal'
                             />
                           </FormControl>

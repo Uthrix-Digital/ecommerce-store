@@ -84,18 +84,24 @@ const AdminExpensesPage = async (props: {
               {period.label}: {formatPeriodRange(period)}
             </p>
           </div>
-          <Button asChild size='sm' className='xl:hidden'>
-            <Link href='/admin/expenses/create'>
-              <PlusIcon className='size-4' aria-hidden='true' /> Add expense
-            </Link>
+          <Button
+            render={<Link href='/admin/expenses/create' />}
+            nativeButton={false}
+            size='sm'
+            className='xl:hidden'
+          >
+            <PlusIcon className='size-4' aria-hidden='true' /> Add expense
           </Button>
         </div>
         <div className='flex flex-col gap-2 xl:items-end'>
           <PeriodPicker period={period} basePath={BASE_PATH} />
-          <Button asChild size='sm' className='hidden xl:inline-flex'>
-            <Link href='/admin/expenses/create'>
-              <PlusIcon className='size-4' aria-hidden='true' /> Add expense
-            </Link>
+          <Button
+            render={<Link href='/admin/expenses/create' />}
+            nativeButton={false}
+            size='sm'
+            className='hidden xl:inline-flex'
+          >
+            <PlusIcon className='size-4' aria-hidden='true' /> Add expense
           </Button>
         </div>
       </header>
@@ -167,8 +173,13 @@ const AdminExpensesPage = async (props: {
                       {formatCurrency(expense.amount)}
                     </TableCell>
                     <TableCell className='whitespace-nowrap'>
-                      <Button asChild variant='outline' size='sm'>
-                        <Link href={`/admin/expenses/${expense.id}`}>Edit</Link>
+                      <Button
+                        render={<Link href={`/admin/expenses/${expense.id}`} />}
+                        nativeButton={false}
+                        variant='outline'
+                        size='sm'
+                      >
+                        Edit
                       </Button>
                       <DeleteDialog id={expense.id} action={deleteExpense} />
                     </TableCell>

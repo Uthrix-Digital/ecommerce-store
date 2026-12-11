@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { MenuIcon } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
@@ -17,6 +17,7 @@ const MobileMenu = ({
   children: React.ReactNode;
 }) => {
   const [open, setOpen] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
 
   // One handler for every link in the menu, including the category drawer
   // (React events bubble out of its portal). Don't check defaultPrevented:
@@ -38,15 +39,11 @@ const MobileMenu = ({
         <MenuIcon className='size-5' />
       </SheetTrigger>
       <SheetContent
-        className={cn('outline-none', className)}
-        // Radix would focus the search box first, which pops up the phone
+        ref={panelRef}
+        className={cn('p-6 outline-none', className)}
+        // The dialog would focus the search box first, which pops up the phone
         // keyboard. Focus the panel instead; Tab still reaches the search.
-        onOpenAutoFocus={(event) => {
-          event.preventDefault();
-          (event.currentTarget as HTMLElement | null)?.focus({
-            preventScroll: true,
-          });
-        }}
+        initialFocus={panelRef}
         onClick={closeOnLinkClick}
         onSubmit={() => setOpen(false)}
       >

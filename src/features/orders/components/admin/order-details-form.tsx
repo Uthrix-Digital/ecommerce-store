@@ -75,7 +75,11 @@ const OrderDetailsForm = ({
           render={({ field }) => (
             <FormItem>
               <FormLabel>Stage</FormLabel>
-              <Select value={field.value} onValueChange={field.onChange}>
+              <Select
+                value={field.value}
+                onValueChange={field.onChange}
+                items={FULFILMENT_STAGE_LABELS}
+              >
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue />
@@ -101,6 +105,7 @@ const OrderDetailsForm = ({
               <FormLabel>Delivery</FormLabel>
               <Select
                 value={field.value ?? NO_METHOD}
+                items={{ [NO_METHOD]: 'Not set', ...DELIVERY_METHOD_LABELS }}
                 onValueChange={(v) =>
                   field.onChange(v === NO_METHOD ? null : v)
                 }

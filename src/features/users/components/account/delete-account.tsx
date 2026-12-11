@@ -64,11 +64,16 @@ const DeleteAccount = ({
         </p>
       ) : (
         <AlertDialog onOpenChange={(open) => !open && setTyped('')}>
-          <AlertDialogTrigger asChild>
-            <button type='button' className={`${dangerButtonClass} self-start`}>
-              <Trash2Icon className='size-4' aria-hidden='true' />
-              Delete account
-            </button>
+          <AlertDialogTrigger
+            render={
+              <button
+                type='button'
+                className={`${dangerButtonClass} self-start`}
+              />
+            }
+          >
+            <Trash2Icon className='size-4' aria-hidden='true' />
+            Delete account
           </AlertDialogTrigger>
           <AlertDialogContent>
             <form action={action} className='flex flex-col gap-4'>

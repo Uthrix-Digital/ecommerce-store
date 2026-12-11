@@ -36,7 +36,7 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
   const { count, items, signedIn } = watchlist;
 
   return (
-    <Drawer direction='right'>
+    <Drawer swipeDirection='right'>
       <DrawerTrigger
         aria-label={`Watchlist (${count} ${count === 1 ? 'item' : 'items'})`}
         className={headerIconClass}
@@ -46,8 +46,8 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
           <span className={headerBadgeClass}>{count > 9 ? '9+' : count}</span>
         )}
       </DrawerTrigger>
-      <DrawerContent className='left-auto right-0 mt-0 h-full w-full max-w-sm rounded-none rounded-l-[10px] outline-none'>
-        <DrawerHeader className='flex items-start justify-between gap-4 px-6 pb-4 pt-4 text-left'>
+      <DrawerContent className='h-full w-full max-w-sm rounded-none rounded-l-[10px] outline-none [--drawer-inset:0px]'>
+        <DrawerHeader className='flex-row items-start justify-between gap-4 px-6 pb-4 pt-4 text-left'>
           <div className='grid gap-1.5'>
             <DrawerTitle className='font-heading text-2xl'>
               Your watchlist
@@ -73,22 +73,28 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
               Tap the heart on any toy to save it here for later.
             </p>
             {!signedIn ? (
-              <DrawerClose asChild>
-                <Link
-                  href={`/sign-in?callbackUrl=${encodeURIComponent(pathname)}`}
-                  className='rounded-full bg-brand-teal px-6 py-2.5 font-bold text-white'
-                >
-                  Sign in
-                </Link>
+              <DrawerClose
+                render={
+                  <Link
+                    href={`/sign-in?callbackUrl=${encodeURIComponent(pathname)}`}
+                    className='rounded-full bg-brand-teal px-6 py-2.5 font-bold text-white'
+                  />
+                }
+                nativeButton={false}
+              >
+                Sign in
               </DrawerClose>
             ) : (
-              <DrawerClose asChild>
-                <Link
-                  href='/search'
-                  className='rounded-full bg-brand-teal px-6 py-2.5 font-bold text-white'
-                >
-                  Start shopping
-                </Link>
+              <DrawerClose
+                render={
+                  <Link
+                    href='/search'
+                    className='rounded-full bg-brand-teal px-6 py-2.5 font-bold text-white'
+                  />
+                }
+                nativeButton={false}
+              >
+                Start shopping
               </DrawerClose>
             )}
           </div>
@@ -101,29 +107,35 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
                   key={item.id}
                   className='flex gap-4 border-b border-brand-line py-4'
                 >
-                  <DrawerClose asChild>
-                    <Link
-                      href={`/product/${item.slug}`}
-                      className='relative size-20 shrink-0 overflow-hidden rounded-[10px] border border-brand-line bg-white'
-                    >
-                      <Image
-                        src={item.image}
-                        alt={item.name}
-                        fill
-                        sizes='80px'
-                        className='object-cover'
+                  <DrawerClose
+                    render={
+                      <Link
+                        href={`/product/${item.slug}`}
+                        className='relative size-20 shrink-0 overflow-hidden rounded-[10px] border border-brand-line bg-white'
                       />
-                    </Link>
+                    }
+                    nativeButton={false}
+                  >
+                    <Image
+                      src={item.image}
+                      alt={item.name}
+                      fill
+                      sizes='80px'
+                      className='object-cover'
+                    />
                   </DrawerClose>
                   <div className='flex min-w-0 flex-1 flex-col gap-2'>
                     <div className='flex items-start justify-between gap-2'>
-                      <DrawerClose asChild>
-                        <Link
-                          href={`/product/${item.slug}`}
-                          className='line-clamp-2 font-semibold leading-tight text-brand-ink hover:text-brand-teal'
-                        >
-                          {item.name}
-                        </Link>
+                      <DrawerClose
+                        render={
+                          <Link
+                            href={`/product/${item.slug}`}
+                            className='line-clamp-2 font-semibold leading-tight text-brand-ink hover:text-brand-teal'
+                          />
+                        }
+                        nativeButton={false}
+                      >
+                        {item.name}
                       </DrawerClose>
                       <button
                         type='button'
@@ -171,10 +183,11 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
 
         {signedIn && (
           <DrawerFooter className='border-t border-brand-line px-6 pb-6 pt-4'>
-            <DrawerClose asChild>
-              <Link href='/watchlist' className={footerButtonClass}>
-                View watchlist
-              </Link>
+            <DrawerClose
+              render={<Link href='/watchlist' className={footerButtonClass} />}
+              nativeButton={false}
+            >
+              View watchlist
             </DrawerClose>
           </DrawerFooter>
         )}

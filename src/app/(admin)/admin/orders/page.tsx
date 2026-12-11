@@ -121,10 +121,13 @@ const AdminOrdersPage = async (props: {
     <div className='space-y-4'>
       <div className='flex flex-wrap items-center gap-3'>
         <h1 className='h2-bold'>Orders</h1>
-        <Button asChild size='sm' className='ml-auto'>
-          <Link href='/admin/orders/create'>
-            <PlusIcon className='size-4' aria-hidden='true' /> New order
-          </Link>
+        <Button
+          render={<Link href='/admin/orders/create' />}
+          nativeButton={false}
+          size='sm'
+          className='ml-auto'
+        >
+          <PlusIcon className='size-4' aria-hidden='true' /> New order
         </Button>
         {searchText && (
           <div>
@@ -260,8 +263,13 @@ const AdminOrdersPage = async (props: {
                   )}
                 </TableCell>
                 <TableCell>
-                  <Button asChild variant='outline' size='sm'>
-                    <Link href={`/admin/orders/${order.id}`}>Details</Link>
+                  <Button
+                    render={<Link href={`/admin/orders/${order.id}`} />}
+                    nativeButton={false}
+                    variant='outline'
+                    size='sm'
+                  >
+                    Details
                   </Button>
                   {/* A paid order holds stock: cancel it before deleting */}
                   {order.status !== 'PAID' && (

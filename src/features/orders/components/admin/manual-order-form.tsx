@@ -78,7 +78,11 @@ const SelectField = ({
     render={({ field }) => (
       <FormItem>
         <FormLabel>{label}</FormLabel>
-        <Select onValueChange={field.onChange} value={String(field.value)}>
+        <Select
+          onValueChange={field.onChange}
+          value={field.value ? String(field.value) : null}
+          items={options}
+        >
           <FormControl>
             <SelectTrigger>
               <SelectValue placeholder={placeholder} />
@@ -273,8 +277,13 @@ const ManualOrderForm = ({
                     <FormItem>
                       <FormLabel>Product</FormLabel>
                       <Select
-                        value={field.value}
+                        value={field.value || null}
+                        items={products.map((product) => ({
+                          value: product.id,
+                          label: product.name,
+                        }))}
                         onValueChange={(id) => {
+                          if (!id) return;
                           field.onChange(id);
                           // Start from the list price; the agreed price can differ
                           const product = productById.get(id);

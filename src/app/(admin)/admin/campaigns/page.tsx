@@ -84,10 +84,13 @@ const AdminCampaignsPage = async () => {
             marked &ldquo;Scale it&rdquo;.
           </p>
         </div>
-        <Button asChild size='sm' className='ml-auto'>
-          <Link href='/admin/campaigns/create'>
-            <PlusIcon className='size-4' aria-hidden='true' /> Add campaign
-          </Link>
+        <Button
+          render={<Link href='/admin/campaigns/create' />}
+          nativeButton={false}
+          size='sm'
+          className='ml-auto'
+        >
+          <PlusIcon className='size-4' aria-hidden='true' /> Add campaign
         </Button>
       </div>
 
@@ -173,8 +176,13 @@ const AdminCampaignsPage = async () => {
                   <VerdictBadge verdict={c.result.verdict} />
                 </TableCell>
                 <TableCell className='whitespace-nowrap'>
-                  <Button asChild variant='outline' size='sm'>
-                    <Link href={`/admin/campaigns/${c.id}`}>Edit</Link>
+                  <Button
+                    render={<Link href={`/admin/campaigns/${c.id}`} />}
+                    nativeButton={false}
+                    variant='outline'
+                    size='sm'
+                  >
+                    Edit
                   </Button>
                   <DeleteDialog id={c.id} action={deleteCampaign} />
                 </TableCell>

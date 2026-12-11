@@ -23,7 +23,7 @@ const AdminMobileNav = ({ brand }: { brand: React.ReactNode }) => {
       >
         <MenuIcon className='size-5' />
       </SheetTrigger>
-      <SheetContent side='left' className='flex w-64 flex-col gap-6'>
+      <SheetContent side='left' className='flex w-64 flex-col gap-6 p-6'>
         <SheetTitle className='sr-only'>Admin menu</SheetTitle>
         <SheetDescription className='sr-only'>
           Admin navigation

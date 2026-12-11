@@ -4,8 +4,12 @@ import Link from 'next/link';
 const ViewAllProductsButton = () => {
   return (
     <div className='flex justify-center items-center my-8'>
-      <Button asChild className='px-8 py-4 text-lg font-semibold'>
-        <Link href='/search'>View All Products</Link>
+      <Button
+        render={<Link href='/search' />}
+        nativeButton={false}
+        className='px-8 py-4 text-lg font-semibold'
+      >
+        View All Products
       </Button>
     </div>
   );

@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import type { Metadata, Viewport } from 'next';
-import { Quicksand } from 'next/font/google';
+import { Quicksand, Figtree } from 'next/font/google';
 import '@/assets/styles/globals.css';
 import { siteConfig } from '@/config/site';
 import { BRAND_THEME_COLOR } from '@/config/pwa';
@@ -11,11 +11,11 @@ import OfflineBanner from '@/features/pwa/components/offline-banner';
 import PageViews from '@/features/analytics/components/page-views';
 import ConsentBanner from '@/features/analytics/components/consent-banner';
 import JsonLd from '@/components/shared/json-ld';
-import {
-  organizationJsonLd,
-  websiteJsonLd,
-} from '@/lib/structured-data';
+import { organizationJsonLd, websiteJsonLd } from '@/lib/structured-data';
 import { SpeedInsights } from '@vercel/speed-insights/next';
+import { cn } from '@/lib/utils';
+
+const figtree = Figtree({ subsets: ['latin'], variable: '--font-sans' });
 
 // The storefront's one typeface: rounded and friendly, readable at small
 // sizes. Headings, prices and body text all use it (tailwind.config.ts).
@@ -68,10 +68,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang='en'>
-      <body
-        className={`${quicksand.variable} font-sans antialiased`}
-      >
+    <html lang='en' className={cn('font-sans', figtree.variable)}>
+      <body className={`${quicksand.variable} font-sans antialiased`}>
         {/* Who the store is and how to search it (search engines, AI) */}
         <JsonLd data={organizationJsonLd()} />
         <JsonLd data={websiteJsonLd()} />

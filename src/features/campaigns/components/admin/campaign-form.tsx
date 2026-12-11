@@ -64,6 +64,10 @@ const Choice = ({
         <FormLabel>{label}</FormLabel>
         <Select
           value={String(field.value || NONE)}
+          items={[
+            ...(optional ? [{ value: NONE, label: 'Not set' }] : []),
+            ...options,
+          ]}
           onValueChange={(v) => field.onChange(v === NONE ? '' : v)}
         >
           <FormControl>

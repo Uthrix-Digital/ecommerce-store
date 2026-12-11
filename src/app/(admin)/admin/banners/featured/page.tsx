@@ -41,8 +41,11 @@ const AdminFeaturedBannersPage = async () => {
               : `${liveCount} live ${liveCount === 1 ? 'banner' : 'banners'} under "Top picks", two per row on desktop.`}
           </p>
         </div>
-        <Button asChild>
-          <Link href='/admin/banners/featured/create'>Add banner</Link>
+        <Button
+          render={<Link href='/admin/banners/featured/create' />}
+          nativeButton={false}
+        >
+          Add banner
         </Button>
       </div>
 
@@ -86,10 +89,15 @@ const AdminFeaturedBannersPage = async () => {
                 </TableCell>
                 <TableCell>
                   <div className='flex gap-1'>
-                    <Button asChild variant='outline' size='sm'>
-                      <Link href={`/admin/banners/featured/${banner.id}`}>
-                        Edit
-                      </Link>
+                    <Button
+                      render={
+                        <Link href={`/admin/banners/featured/${banner.id}`} />
+                      }
+                      nativeButton={false}
+                      variant='outline'
+                      size='sm'
+                    >
+                      Edit
                     </Button>
                     <ActiveToggle
                       id={banner.id}

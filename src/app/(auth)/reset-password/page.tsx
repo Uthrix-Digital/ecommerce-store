@@ -22,8 +22,12 @@ const ResetPasswordPage = async (props: {
           This reset link is invalid or has expired. Links work once and for 1
           hour.
         </AuthNotice>
-        <Button asChild className='w-full'>
-          <Link href='/forgot-password'>Request a new link</Link>
+        <Button
+          render={<Link href='/forgot-password' />}
+          nativeButton={false}
+          className='w-full'
+        >
+          Request a new link
         </Button>
       </AuthCard>
     );

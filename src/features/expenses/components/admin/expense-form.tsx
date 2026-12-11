@@ -91,6 +91,7 @@ const ExpenseForm = ({
               <FormLabel>Category</FormLabel>
               <Select
                 value={field.value}
+                items={EXPENSE_CATEGORY_LABELS}
                 onValueChange={(value) => {
                   field.onChange(value);
                   // Only Meta ads spend belongs to a campaign

@@ -14,7 +14,6 @@ import {
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
@@ -28,10 +27,8 @@ const UserButton = async () => {
 
   if (!session) {
     return (
-      <Button asChild>
-        <Link href='/sign-in'>
-          <UserIcon /> Sign In
-        </Link>
+      <Button render={<Link href='/sign-in' />} nativeButton={false}>
+        <UserIcon /> Sign In
       </Button>
     );
   }
@@ -43,7 +40,7 @@ const UserButton = async () => {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label='Account menu'
-        className='rounded-full ring-offset-2 ring-offset-background transition hover:ring-2 hover:ring-brand-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal data-[state=open]:ring-2 data-[state=open]:ring-brand-teal'
+        className='rounded-full ring-offset-2 ring-offset-background transition hover:ring-2 hover:ring-brand-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal data-popup-open:ring-2 data-popup-open:ring-brand-teal'
       >
         <Avatar name={name} image={image} size={32} />
       </DropdownMenuTrigger>
@@ -53,7 +50,7 @@ const UserButton = async () => {
         sideOffset={10}
         className='w-72 rounded-xl p-2 shadow-lg'
       >
-        <DropdownMenuLabel className='flex items-center gap-3 px-3 py-2.5 font-normal'>
+        <div className='flex items-center gap-3 px-3 py-2.5 font-normal'>
           <Avatar name={name} image={image} size={40} />
           <div className='min-w-0 flex-1'>
             <div className='flex items-center gap-2'>
@@ -66,39 +63,43 @@ const UserButton = async () => {
             </div>
             <p className='truncate text-xs text-muted-foreground'>{email}</p>
           </div>
-        </DropdownMenuLabel>
+        </div>
 
         <DropdownMenuSeparator className='my-2' />
 
         <DropdownMenuGroup>
-          <DropdownMenuItem asChild className={menuItemClass}>
-            <Link href='/user/profile?tab=details'>
-              <UserIcon />
-              My profile
-            </Link>
+          <DropdownMenuItem
+            render={<Link href='/user/profile?tab=details' />}
+            className={menuItemClass}
+          >
+            <UserIcon />
+            My profile
           </DropdownMenuItem>
-          <DropdownMenuItem asChild className={menuItemClass}>
-            <Link href='/user/profile?tab=orders'>
-              <PackageIcon />
-              My orders
-            </Link>
+          <DropdownMenuItem
+            render={<Link href='/user/profile?tab=orders' />}
+            className={menuItemClass}
+          >
+            <PackageIcon />
+            My orders
           </DropdownMenuItem>
-          <DropdownMenuItem asChild className={menuItemClass}>
-            <Link href='/watchlist'>
-              <HeartIcon />
-              Watchlist
-            </Link>
+          <DropdownMenuItem
+            render={<Link href='/watchlist' />}
+            className={menuItemClass}
+          >
+            <HeartIcon />
+            Watchlist
           </DropdownMenuItem>
         </DropdownMenuGroup>
 
         {isAdmin && (
           <>
             <DropdownMenuSeparator className='my-2' />
-            <DropdownMenuItem asChild className={menuItemClass}>
-              <Link href='/admin/overview'>
-                <LayoutDashboardIcon />
-                Admin dashboard
-              </Link>
+            <DropdownMenuItem
+              render={<Link href='/admin/overview' />}
+              className={menuItemClass}
+            >
+              <LayoutDashboardIcon />
+              Admin dashboard
             </DropdownMenuItem>
           </>
         )}
@@ -107,16 +108,15 @@ const UserButton = async () => {
 
         <form action={signOutUser}>
           <DropdownMenuItem
-            asChild
+            render={<button type='submit' />}
+            nativeButton
             className={cn(
               menuItemClass,
               'w-full text-destructive focus:bg-destructive/10 focus:text-destructive'
             )}
           >
-            <button type='submit'>
-              <LogOutIcon />
-              Sign out
-            </button>
+            <LogOutIcon />
+            Sign out
           </DropdownMenuItem>
         </form>
       </DropdownMenuContent>

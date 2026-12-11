@@ -42,8 +42,11 @@ const AdminBannersPage = async () => {
               : `${liveCount} live ${liveCount === 1 ? 'slide' : 'slides'}, changing every ${HERO_AUTOPLAY_MS / 1000} seconds.`}
           </p>
         </div>
-        <Button asChild>
-          <Link href='/admin/banners/create'>Add slide</Link>
+        <Button
+          render={<Link href='/admin/banners/create' />}
+          nativeButton={false}
+        >
+          Add slide
         </Button>
       </div>
 
@@ -87,8 +90,13 @@ const AdminBannersPage = async () => {
                 </TableCell>
                 <TableCell>
                   <div className='flex gap-1'>
-                    <Button asChild variant='outline' size='sm'>
-                      <Link href={`/admin/banners/${slide.id}`}>Edit</Link>
+                    <Button
+                      render={<Link href={`/admin/banners/${slide.id}`} />}
+                      nativeButton={false}
+                      variant='outline'
+                      size='sm'
+                    >
+                      Edit
                     </Button>
                     <ActiveToggle
                       id={slide.id}

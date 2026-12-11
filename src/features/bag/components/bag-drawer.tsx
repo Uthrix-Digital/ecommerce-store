@@ -31,7 +31,7 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
   const count = items.reduce((sum, item) => sum + item.qty, 0);
 
   return (
-    <Drawer direction='right'>
+    <Drawer swipeDirection='right'>
       <DrawerTrigger
         aria-label={`Bag (${count} items)`}
         className={headerIconClass}
@@ -41,8 +41,8 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
           <span className={headerBadgeClass}>{count > 9 ? '9+' : count}</span>
         )}
       </DrawerTrigger>
-      <DrawerContent className='left-auto right-0 mt-0 h-full w-full max-w-sm rounded-none rounded-l-[10px] outline-none'>
-        <DrawerHeader className='flex items-start justify-between gap-4 px-6 pb-4 pt-4 text-left'>
+      <DrawerContent className='h-full w-full max-w-sm rounded-none rounded-l-[10px] outline-none [--drawer-inset:0px]'>
+        <DrawerHeader className='flex-row items-start justify-between gap-4 px-6 pb-4 pt-4 text-left'>
           <div className='grid gap-1.5'>
             <DrawerTitle className='font-heading text-2xl'>
               Your bag
@@ -68,13 +68,16 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
             <p className='text-brand-gray'>
               Find something fun for your little one.
             </p>
-            <DrawerClose asChild>
-              <Link
-                href='/search'
-                className='rounded-full bg-brand-teal px-6 py-2.5 font-bold text-white'
-              >
-                Start shopping
-              </Link>
+            <DrawerClose
+              render={
+                <Link
+                  href='/search'
+                  className='rounded-full bg-brand-teal px-6 py-2.5 font-bold text-white'
+                />
+              }
+              nativeButton={false}
+            >
+              Start shopping
             </DrawerClose>
           </div>
         ) : (
@@ -84,29 +87,35 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
                 key={item.slug}
                 className='flex gap-4 border-b border-brand-line py-4'
               >
-                <DrawerClose asChild>
-                  <Link
-                    href={`/product/${item.slug}`}
-                    className='relative size-20 shrink-0 overflow-hidden rounded-[10px] border border-brand-line bg-white'
-                  >
-                    <Image
-                      src={item.image}
-                      alt={item.name}
-                      fill
-                      sizes='80px'
-                      className='object-cover'
+                <DrawerClose
+                  render={
+                    <Link
+                      href={`/product/${item.slug}`}
+                      className='relative size-20 shrink-0 overflow-hidden rounded-[10px] border border-brand-line bg-white'
                     />
-                  </Link>
+                  }
+                  nativeButton={false}
+                >
+                  <Image
+                    src={item.image}
+                    alt={item.name}
+                    fill
+                    sizes='80px'
+                    className='object-cover'
+                  />
                 </DrawerClose>
                 <div className='flex min-w-0 flex-1 flex-col gap-2'>
                   <div className='flex items-start justify-between gap-2'>
-                    <DrawerClose asChild>
-                      <Link
-                        href={`/product/${item.slug}`}
-                        className='line-clamp-2 font-semibold leading-tight text-brand-ink hover:text-brand-teal'
-                      >
-                        {item.name}
-                      </Link>
+                    <DrawerClose
+                      render={
+                        <Link
+                          href={`/product/${item.slug}`}
+                          className='line-clamp-2 font-semibold leading-tight text-brand-ink hover:text-brand-teal'
+                        />
+                      }
+                      nativeButton={false}
+                    >
+                      {item.name}
                     </DrawerClose>
                     <div className='-mr-2 -mt-2 shrink-0'>
                       <DeleteButton item={item} icon='trash' />
@@ -135,13 +144,16 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
             <p className='-mt-2 text-sm text-brand-gray'>
               Shipping is added at checkout.
             </p>
-            <DrawerClose asChild>
-              <Link
-                href='/bag'
-                className='flex h-12 items-center justify-center rounded-full bg-brand-teal font-bold text-white transition-colors hover:bg-brand-teal-deep'
-              >
-                View bag
-              </Link>
+            <DrawerClose
+              render={
+                <Link
+                  href='/bag'
+                  className='flex h-12 items-center justify-center rounded-full bg-brand-teal font-bold text-white transition-colors hover:bg-brand-teal-deep'
+                />
+              }
+              nativeButton={false}
+            >
+              View bag
             </DrawerClose>
           </DrawerFooter>
         )}

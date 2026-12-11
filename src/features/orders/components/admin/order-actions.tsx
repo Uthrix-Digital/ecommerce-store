@@ -80,27 +80,25 @@ const OrderActions = ({
 
       {bankTransfer && next.includes('PAID') && (
         <AlertDialog open={confirmTransfer} onOpenChange={setConfirmTransfer}>
-          <AlertDialogTrigger asChild>
-            <Button size='sm' disabled={isPending}>
-              {ORDER_ACTION_LABELS.PAID}
-            </Button>
+          <AlertDialogTrigger
+            render={<Button size='sm' disabled={isPending} />}
+          >
+            {ORDER_ACTION_LABELS.PAID}
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
               <AlertDialogTitle>Has the transfer arrived?</AlertDialogTitle>
-              <AlertDialogDescription asChild>
-                <div className='space-y-2'>
-                  <p>
-                    Check your bank account (statement or banking app) for{' '}
-                    <strong>{formatCurrency(totalPrice)}</strong> for order{' '}
-                    <strong>{formatOrderRef(orderId)}</strong>. A slip alone is
-                    not proof: it can be edited or reused.
-                  </p>
-                  <p>
-                    Marking it paid takes the items from stock and emails the
-                    customer a receipt.
-                  </p>
-                </div>
+              <AlertDialogDescription render={<div className='space-y-2' />}>
+                <p>
+                  Check your bank account (statement or banking app) for{' '}
+                  <strong>{formatCurrency(totalPrice)}</strong> for order{' '}
+                  <strong>{formatOrderRef(orderId)}</strong>. A slip alone is
+                  not proof: it can be edited or reused.
+                </p>
+                <p>
+                  Marking it paid takes the items from stock and emails the
+                  customer a receipt.
+                </p>
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
@@ -119,10 +117,10 @@ const OrderActions = ({
 
       {next.includes('CANCELLED') && (
         <AlertDialog open={confirmCancel} onOpenChange={setConfirmCancel}>
-          <AlertDialogTrigger asChild>
-            <Button size='sm' variant='outline' disabled={isPending}>
-              {ORDER_ACTION_LABELS.CANCELLED}
-            </Button>
+          <AlertDialogTrigger
+            render={<Button size='sm' variant='outline' disabled={isPending} />}
+          >
+            {ORDER_ACTION_LABELS.CANCELLED}
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>

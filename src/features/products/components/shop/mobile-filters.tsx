@@ -29,7 +29,7 @@ const MobileFilters = ({
   }, [query]);
 
   return (
-    <Drawer open={open} onOpenChange={setOpen}>
+    <Drawer open={open} onOpenChange={setOpen} showSwipeHandle>
       <DrawerTrigger className='flex h-9 items-center gap-2 rounded-full border border-brand-line bg-white px-3.5 text-sm font-bold text-brand-navy md:hidden'>
         <SlidersHorizontal className='size-4' />
         Filters
@@ -40,7 +40,7 @@ const MobileFilters = ({
         )}
       </DrawerTrigger>
       <DrawerContent className='max-h-[85dvh]'>
-        <DrawerHeader className='text-left'>
+        <DrawerHeader className='text-left!'>
           <DrawerTitle className='font-heading text-2xl'>Filters</DrawerTitle>
           <DrawerDescription className='sr-only'>
             Filter products by category and price

@@ -158,8 +158,13 @@ const AdminReviewsPage = async (props: {
                   </TableCell>
                   <TableCell>
                     <div className='flex flex-wrap gap-1'>
-                      <Button asChild variant='outline' size='sm'>
-                        <Link href={`/admin/reviews/${review.id}`}>Edit</Link>
+                      <Button
+                        render={<Link href={`/admin/reviews/${review.id}`} />}
+                        nativeButton={false}
+                        variant='outline'
+                        size='sm'
+                      >
+                        Edit
                       </Button>
                       <ReviewFeaturedToggle
                         id={review.id}

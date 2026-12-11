@@ -49,10 +49,10 @@ const DeleteDialog = ({
 
   return (
     <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger asChild>
-        <Button size='sm' variant='destructive' className='ml-2'>
-          Delete
-        </Button>
+      <AlertDialogTrigger
+        render={<Button size='sm' variant='destructive' className='ml-2' />}
+      >
+        Delete
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>

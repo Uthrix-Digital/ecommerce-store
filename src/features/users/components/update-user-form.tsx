@@ -137,6 +137,10 @@ const UpdateUserForm = ({
                 <Select
                   onValueChange={field.onChange}
                   value={field.value.toString()}
+                  items={USER_ROLES.map((role) => ({
+                    value: role,
+                    label: role.charAt(0).toUpperCase() + role.slice(1),
+                  }))}
                 >
                   <FormControl>
                     <SelectTrigger>

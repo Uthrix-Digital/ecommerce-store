@@ -73,8 +73,13 @@ const AdminUserPage = async (props: {
                   )}
                 </TableCell>
                 <TableCell>
-                  <Button asChild variant='outline' size='sm'>
-                    <Link href={`/admin/users/${user.id}`}>Edit</Link>
+                  <Button
+                    render={<Link href={`/admin/users/${user.id}`} />}
+                    nativeButton={false}
+                    variant='outline'
+                    size='sm'
+                  >
+                    Edit
                   </Button>
                   <DeleteDialog id={user.id} action={deleteUser} />
                 </TableCell>

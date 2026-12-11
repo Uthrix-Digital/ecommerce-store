@@ -1,5 +1,4 @@
 import type { Config } from "tailwindcss";
-import tailwindcssAnimate from "tailwindcss-animate";
 import plugin from "tailwindcss/plugin";
 
 export default {
@@ -99,7 +98,6 @@ export default {
   	}
   },
 	plugins: [
-		tailwindcssAnimate,
 		// `standalone:` applies only when running as the installed app (PWA)
 		plugin(({ addVariant }) => {
 			addVariant('standalone', '@media (display-mode: standalone)');

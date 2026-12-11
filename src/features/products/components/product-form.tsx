@@ -211,7 +211,11 @@ const ProductForm = ({
               <FormItem className='w-full'>
                 <FormLabel>Category</FormLabel>
                 <Select
-                  value={field.value || undefined}
+                  value={field.value || null}
+                  items={categories.map((c) => ({
+                    value: c.id,
+                    label: c.isActive ? c.name : `${c.name} (hidden)`,
+                  }))}
                   onValueChange={field.onChange}
                 >
                   <FormControl>
@@ -222,8 +226,7 @@ const ProductForm = ({
                   <SelectContent>
                     {categories.map((c) => (
                       <SelectItem key={c.id} value={c.id}>
-                        {c.name}
-                        {!c.isActive && ' (hidden)'}
+                        {c.isActive ? c.name : `${c.name} (hidden)`}
                       </SelectItem>
                     ))}
                   </SelectContent>

@@ -1,10 +1,10 @@
-import { Button } from '@/components/ui/button'
-import { Metadata } from 'next'
-import Link from 'next/link'
+import { Button } from '@/components/ui/button';
+import { Metadata } from 'next';
+import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'Unauthorized Access',
-}
+};
 
 export default function UnauthorizedPage() {
   return (
@@ -13,9 +13,9 @@ export default function UnauthorizedPage() {
       <p className='text-muted-foreground'>
         You do not have permission to access this page.
       </p>
-      <Button asChild>
-        <Link href='/'>Return Home</Link>
+      <Button render={<Link href='/' />} nativeButton={false}>
+        Return Home
       </Button>
     </div>
-  )
+  );
 }

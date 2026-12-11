@@ -71,8 +71,8 @@ const DealCountdown = () => {
           </p>
 
           <div className='text-center'>
-            <Button asChild>
-              <Link href='/search'>View Products</Link>
+            <Button render={<Link href='/search' />} nativeButton={false}>
+              View Products
             </Button>
           </div>
         </div>
@@ -105,8 +105,8 @@ const DealCountdown = () => {
           <StatBox label='Seconds' value={time.seconds} />
         </ul>
         <div className='text-center'>
-          <Button asChild>
-            <Link href='/search'>View Products</Link>
+          <Button render={<Link href='/search' />} nativeButton={false}>
+            View Products
           </Button>
         </div>
       </div>

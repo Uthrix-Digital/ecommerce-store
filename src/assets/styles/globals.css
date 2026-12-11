@@ -1,18 +1,22 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 
-@layer utilities {
-  .wrapper {
-    @apply max-w-7xl lg:mx-auto p-5 md:px-10 w-full;
-  }
+/* Tailwind v4 doesn't read tailwind.config.ts on its own: this loads the
+   brand colours, font aliases, shadows and the `standalone:` variant. */
+@config "../../../tailwind.config.ts";
 
-  /* Scalloped "cloud" edge between a white and a tinted section. Put it on
-     the tinted section; --cloud is the colour of the section above. */
-  .cloud-top {
-    position: relative;
-  }
-  .cloud-top::before {
+/* Custom utilities. Declared with @utility (not @layer utilities) so
+   Tailwind sorts them with its own: variants such as md:pb-0 still win. */
+@utility wrapper {
+  @apply max-w-7xl lg:mx-auto p-5 md:px-10 w-full;
+}
+
+/* Scalloped "cloud" edge between a white and a tinted section. Put it on
+   the tinted section; --cloud is the colour of the section above. */
+@utility cloud-top {
+  position: relative;
+  &::before {
     content: '';
     position: absolute;
     inset-inline: 0;
@@ -26,78 +30,111 @@
       0 0 / 56px 22px repeat-x;
     pointer-events: none;
   }
+}
 
-  .flex-start {
-    @apply flex justify-start items-center;
-  }
-  .flex-center {
-    @apply flex justify-center items-center;
-  }
+@utility flex-start {
+  @apply flex justify-start items-center;
+}
+@utility flex-center {
+  @apply flex justify-center items-center;
+}
 
-  .flex-between {
-    @apply flex justify-between items-center;
-  }
+@utility flex-between {
+  @apply flex justify-between items-center;
+}
 
-  .section-title {
-    @apply font-heading font-bold text-[26px] leading-[1.2] tracking-tight text-brand-navy md:text-[34px];
-  }
+@utility section-title {
+  @apply font-heading font-bold text-[26px] leading-[1.2] tracking-tight text-brand-navy md:text-[34px];
+}
 
-  .section-subtitle {
-    @apply text-[15px] font-medium leading-[1.6] text-brand-body md:text-base;
-  }
+@utility section-subtitle {
+  @apply text-[15px] font-medium leading-[1.6] text-brand-body md:text-base;
+}
 
-  /* Shared storefront surfaces from the redesign */
-  .card-surface {
-    @apply rounded-2xl border border-brand-line bg-white;
-  }
-  .icon-circle {
-    @apply inline-flex size-11 items-center justify-center rounded-full border border-brand-line bg-white text-brand-navy transition-colors hover:border-brand-teal hover:text-brand-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
-  }
-  .btn-pill {
-    @apply inline-flex h-11 items-center justify-center gap-2 rounded-full bg-brand-teal px-6 text-sm font-bold text-white transition-colors hover:bg-brand-teal-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60;
-  }
-  .btn-pill-light {
-    @apply inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-brand-navy shadow-soft transition-colors hover:bg-brand-navy hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
-  }
+/* Shared storefront surfaces from the redesign */
+@utility card-surface {
+  @apply rounded-2xl border border-brand-line bg-white;
+}
+@utility icon-circle {
+  @apply inline-flex size-11 items-center justify-center rounded-full border border-brand-line bg-white text-brand-navy transition-colors hover:border-brand-teal hover:text-brand-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
+}
+@utility btn-pill {
+  @apply inline-flex h-11 items-center justify-center gap-2 rounded-full bg-brand-teal px-6 text-sm font-bold text-white transition-colors hover:bg-brand-teal-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60;
+}
+@utility btn-pill-light {
+  @apply inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-brand-navy shadow-soft transition-colors hover:bg-brand-navy hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
+}
 
-  .h1-bold {
-    @apply font-bold text-3xl lg:text-4xl;
-  }
+@utility h1-bold {
+  @apply font-bold text-3xl lg:text-4xl;
+}
 
-  .h2-bold {
-    @apply font-bold text-2xl lg:text-3xl;
-  }
+@utility h2-bold {
+  @apply font-bold text-2xl lg:text-3xl;
+}
 
-  .h3-bold {
-    @apply font-bold text-xl lg:text-2xl;
-  }
+@utility h3-bold {
+  @apply font-bold text-xl lg:text-2xl;
+}
 
-  /* Mobile app shell (phones, below md). --tabbar-h is the bottom tab bar
-     (components/mobile/mobile-tab-bar.tsx); the safe-area insets are non-zero
-     only on notched phones (viewport-fit=cover in the root layout). */
-  .pt-safe {
-    padding-top: env(safe-area-inset-top);
-  }
-  .pb-safe {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-  /* Room for the tab bar under the page content */
-  .pb-tabbar {
-    padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-  }
-  /* Sticky action bars sit right on top of the tab bar */
-  .bottom-tabbar {
-    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-  }
+/* Mobile app shell (phones, below md). --tabbar-h is the bottom tab bar
+   (components/mobile/mobile-tab-bar.tsx); the safe-area insets are non-zero
+   only on notched phones (viewport-fit=cover in the root layout). */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+/* Room for the tab bar under the page content */
+@utility pb-tabbar {
+  padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+}
+/* Sticky action bars sit right on top of the tab bar */
+@utility bottom-tabbar {
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
 }
 
 @layer base {
   :root {
     --tabbar-h: 64px;
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.145 0 0);
+    --primary: oklch(0.205 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.97 0 0);
+    --secondary-foreground: oklch(0.205 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --accent: oklch(0.97 0 0);
+    --accent-foreground: oklch(0.205 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.922 0 0);
+    --input: oklch(0.922 0 0);
+    --ring: oklch(0.708 0 0);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --radius: 0.625rem;
+    --sidebar: oklch(0.985 0 0);
+    --sidebar-foreground: oklch(0.145 0 0);
+    --sidebar-primary: oklch(0.205 0 0);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.97 0 0);
+    --sidebar-accent-foreground: oklch(0.205 0 0);
+    --sidebar-border: oklch(0.922 0 0);
+    --sidebar-ring: oklch(0.708 0 0);
   }
 
   html {
     -webkit-tap-highlight-color: transparent;
+    @apply font-sans;
   }
 
   /* viewport-fit=cover lets the page reach under a notch in landscape;
@@ -105,6 +142,7 @@
   body {
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
+    @apply bg-background text-foreground;
   }
 
   /* No double-tap-to-zoom delay on controls */
@@ -117,6 +155,46 @@
   textarea,
   [role='button'] {
     touch-action: manipulation;
+  }
+  .theme {
+    --font-heading: var(--font-sans);
+    --font-sans: var(--font-sans);
+  }
+  .dark {
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.205 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.556 0 0);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.488 0.243 264.376);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.556 0 0);
+  }
+  * {
+    @apply border-border outline-ring/50;
   }
 }
 
