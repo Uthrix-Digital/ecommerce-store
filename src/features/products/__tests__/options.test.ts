@@ -1,6 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
 import {
+  colorForImage,
   describeSelection,
+  galleryImages,
   imagesForColor,
   parseProductColors,
   productOptions,
@@ -189,5 +191,25 @@ describe('product schema options', () => {
         colors: [{ ...pink, hex: 'pink' }],
       }).success
     ).toBe(false);
+  });
+});
+
+describe('galleryImages', () => {
+  it("lists the main photos, then each colour's, without repeats", () => {
+    const red = {
+      name: 'Red',
+      hex: '#ff0000',
+      images: ['/r1.png', '/main.png'],
+    };
+    expect(galleryImages(['/main.png'], [pink, blue, red])).toEqual([
+      '/main.png',
+      '/p1.png',
+      '/r1.png',
+    ]);
+  });
+
+  it('finds the colour a photo belongs to', () => {
+    expect(colorForImage([pink, blue], '/p1.png')).toBe(pink);
+    expect(colorForImage([pink, blue], '/main.png')).toBeUndefined();
   });
 });

@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { Maximize2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -10,19 +10,51 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 
+type Swatch = { name: string; hex: string };
+
 // `action` (the watchlist heart) sits on the main image: top right on phones,
-// under the zoom button from md up.
+// under the zoom button from md up. Pass `index` + `onIndexChange` to control
+// which photo shows (the product page does, to follow the colour pick);
+// `swatches[i]` marks photo i as a colour's photo on its thumbnail.
 const ProductImages = ({
   images,
   name = 'Product image',
   action,
+  index,
+  onIndexChange,
+  swatches,
 }: {
   images: string[];
   name?: string;
   action?: React.ReactNode;
+  index?: number;
+  onIndexChange?: (index: number) => void;
+  swatches?: (Swatch | null | undefined)[];
 }) => {
-  const [current, setCurrent] = useState(0);
-  const [slide, setSlide] = useState(0);
+  const [own, setOwn] = useState(0);
+  const current = Math.min(index ?? own, Math.max(images.length - 1, 0));
+  const [slide, setSlide] = useState(current);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+
+  const select = (next: number) => {
+    setOwn(next);
+    onIndexChange?.(next);
+  };
+
+  // Phones: move the swipe strip when the photo is picked from outside (a
+  // colour pick)
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el || el.clientWidth === 0) return;
+    if (Math.round(el.scrollLeft / el.clientWidth) === current) return;
+    el.scrollTo({ left: current * el.clientWidth, behavior: 'smooth' });
+  }, [current]);
+
+  const alt = (i: number) => {
+    const swatch = swatches?.[i];
+    const base = swatch ? `${name}, ${swatch.name}` : name;
+    return i === 0 ? base : `${base}, image ${i + 1}`;
+  };
 
   return (
     <>
@@ -30,22 +62,31 @@ const ProductImages = ({
           you are */}
       <div className='relative md:hidden'>
         <div
+          ref={scrollerRef}
           onScroll={(e) => {
             const el = e.currentTarget;
-            setSlide(Math.round(el.scrollLeft / el.clientWidth));
+            const at = Math.round(el.scrollLeft / el.clientWidth);
+            setSlide(at);
+            // Report only once the swipe has settled on a photo
+            if (
+              at !== current &&
+              Math.abs(el.scrollLeft - at * el.clientWidth) < 2
+            ) {
+              select(at);
+            }
           }}
           className='flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-2xl bg-muted [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
         >
-          {images.map((image, index) => (
+          {images.map((image, i) => (
             <div
               key={image}
               className='relative aspect-square w-full shrink-0 snap-center'
             >
               <Image
                 src={image}
-                alt={index === 0 ? name : `${name}, image ${index + 1}`}
+                alt={alt(i)}
                 fill
-                priority={index === 0}
+                priority={i === 0}
                 sizes='100vw'
                 className='object-cover'
               />
@@ -58,12 +99,12 @@ const ProductImages = ({
             aria-hidden
             className='pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5'
           >
-            {images.map((image, index) => (
+            {images.map((image, i) => (
               <span
                 key={image}
                 className={cn(
                   'h-2 rounded-full transition-all',
-                  slide === index ? 'w-5 bg-brand-teal' : 'w-2 bg-brand-ink/25'
+                  slide === i ? 'w-5 bg-brand-teal' : 'w-2 bg-brand-ink/25'
                 )}
               />
             ))}
@@ -75,7 +116,7 @@ const ProductImages = ({
         <div className='relative aspect-square w-full overflow-hidden rounded-[24px] bg-muted'>
           <Image
             src={images[current]}
-            alt={name}
+            alt={alt(current)}
             fill
             priority
             sizes='(min-width: 1024px) 610px, 100vw'
@@ -88,15 +129,13 @@ const ProductImages = ({
             >
               <Maximize2 className='size-4' strokeWidth={2} />
             </DialogTrigger>
-            {action && (
-              <div className='absolute right-5 top-16'>{action}</div>
-            )}
+            {action && <div className='absolute right-5 top-16'>{action}</div>}
             <DialogContent className='max-w-3xl p-2'>
-              <DialogTitle className='sr-only'>{name}</DialogTitle>
+              <DialogTitle className='sr-only'>{alt(current)}</DialogTitle>
               <div className='relative aspect-square w-full'>
                 <Image
                   src={images[current]}
-                  alt={name}
+                  alt={alt(current)}
                   fill
                   sizes='768px'
                   className='rounded-lg object-contain'
@@ -106,30 +145,45 @@ const ProductImages = ({
           </Dialog>
         </div>
         {images.length > 1 && (
-          <div className='grid grid-cols-4 gap-3'>
-            {images.map((image, index) => (
-              <button
-                key={image}
-                type='button'
-                aria-label={`Show image ${index + 1}`}
-                aria-current={current === index}
-                onClick={() => setCurrent(index)}
-                className={cn(
-                  'relative aspect-square overflow-hidden rounded-xl border-2 bg-muted transition-colors',
-                  current === index
-                    ? 'border-brand-teal'
-                    : 'border-brand-line hover:border-brand-teal/60'
-                )}
-              >
-                <Image
-                  src={image}
-                  alt=''
-                  fill
-                  sizes='200px'
-                  className='object-cover'
-                />
-              </button>
-            ))}
+          <div className='grid grid-cols-4 gap-3 lg:grid-cols-5'>
+            {images.map((image, i) => {
+              const swatch = swatches?.[i];
+              return (
+                <button
+                  key={image}
+                  type='button'
+                  aria-label={
+                    swatch
+                      ? `Show image ${i + 1} (${swatch.name})`
+                      : `Show image ${i + 1}`
+                  }
+                  aria-current={current === i}
+                  onClick={() => select(i)}
+                  className={cn(
+                    'relative aspect-square overflow-hidden rounded-xl border-2 bg-muted transition-colors',
+                    current === i
+                      ? 'border-brand-teal'
+                      : 'border-brand-line hover:border-brand-teal/60'
+                  )}
+                >
+                  <Image
+                    src={image}
+                    alt=''
+                    fill
+                    sizes='200px'
+                    className='object-cover'
+                  />
+                  {swatch && (
+                    <span
+                      aria-hidden
+                      title={swatch.name}
+                      className='absolute bottom-1.5 right-1.5 size-3.5 rounded-full border-2 border-white shadow'
+                      style={{ backgroundColor: swatch.hex }}
+                    />
+                  )}
+                </button>
+              );
+            })}
           </div>
         )}
       </div>

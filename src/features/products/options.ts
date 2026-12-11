@@ -110,6 +110,24 @@ export function imagesForColor(
   return color && color.images.length > 0 ? color.images : images;
 }
 
+// Every photo of the product for the gallery: the main ones, then each
+// colour's, without repeats. A colour's photos sit with the rest, so the
+// thumbnails show them all.
+export function galleryImages(
+  images: string[],
+  colors: ProductColor[]
+): string[] {
+  return [...new Set([...images, ...colors.flatMap((c) => c.images)])];
+}
+
+// The colour a photo belongs to (the first that holds it), if any
+export function colorForImage(
+  colors: ProductColor[],
+  image: string
+): ProductColor | undefined {
+  return colors.find((c) => c.images.includes(image));
+}
+
 // Checks a customer's pick against what the product offers and returns it in
 // the product's own spelling. Options the product doesn't offer are dropped,
 // so an old bag line keeps working after a list is switched off.

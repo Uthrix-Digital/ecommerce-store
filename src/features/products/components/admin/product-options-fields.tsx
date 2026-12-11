@@ -133,6 +133,7 @@ const ColorsEditor = ({ form }: { form: Form }) => {
     name: 'colors',
   });
   const colors = useWatch({ control: form.control, name: 'colors' }) ?? [];
+  const mainImages = useWatch({ control: form.control, name: 'images' }) ?? [];
   const errors = form.formState.errors as FieldErrors<ProductFormValues>;
 
   const setImages = (index: number, images: string[]) =>
@@ -147,6 +148,11 @@ const ColorsEditor = ({ form }: { form: Form }) => {
         const color = colors[index];
         const images = color?.images ?? [];
         const rowErrors = errors.colors?.[index];
+        // One photo shows one colour: skip those another colour uses
+        const linkable = mainImages.filter(
+          (img) => !colors.some((c) => c?.images?.includes(img))
+        );
+        const canAdd = images.length < MAX_COLOR_IMAGES;
         return (
           <fieldset
             key={field.id}
@@ -203,24 +209,33 @@ const ColorsEditor = ({ form }: { form: Form }) => {
             <div className='space-y-2'>
               <p className='text-xs text-muted-foreground'>
                 Photos in this colour (up to {MAX_COLOR_IMAGES}). Picking the
-                colour shows these; with none, the main photos show.
+                colour shows its first photo; clicking one of its photos in the
+                store picks the colour.
               </p>
               <div className='flex flex-wrap items-center gap-3'>
-                {images.map((image, imageIndex) => (
-                  <Thumb
-                    key={image}
-                    src={image}
-                    alt={`${color?.name || 'Colour'} photo ${imageIndex + 1}`}
-                    removeLabel={`Remove photo ${imageIndex + 1} of ${color?.name || `colour ${index + 1}`}`}
-                    onRemove={() =>
-                      setImages(
-                        index,
-                        images.filter((img) => img !== image)
-                      )
-                    }
-                  />
-                ))}
-                {images.length < MAX_COLOR_IMAGES && (
+                {images.map((image, imageIndex) => {
+                  const shared = mainImages.includes(image);
+                  const of = color?.name || `colour ${index + 1}`;
+                  return (
+                    <Thumb
+                      key={image}
+                      src={image}
+                      alt={`${color?.name || 'Colour'} photo ${imageIndex + 1}`}
+                      removeLabel={
+                        shared
+                          ? `Unlink photo ${imageIndex + 1} from ${of} (it stays in Images)`
+                          : `Remove photo ${imageIndex + 1} of ${of}`
+                      }
+                      onRemove={() =>
+                        setImages(
+                          index,
+                          images.filter((img) => img !== image)
+                        )
+                      }
+                    />
+                  );
+                })}
+                {canAdd && (
                   <ImageUpload
                     label='Add photo'
                     onUploaded={(url) =>
@@ -232,6 +247,39 @@ const ColorsEditor = ({ form }: { form: Form }) => {
                   />
                 )}
               </div>
+              {canAdd && linkable.length > 0 && (
+                // A photo already in Images is linked, not uploaded again:
+                // one file, shown once in the store, and it picks this colour
+                <div className='flex flex-wrap items-center gap-2'>
+                  <span className='text-xs text-muted-foreground'>
+                    Or use a photo from Images:
+                  </span>
+                  {linkable.map((image) => (
+                    <button
+                      key={image}
+                      type='button'
+                      aria-label={`Use image ${mainImages.indexOf(image) + 1} from Images for ${color?.name || `colour ${index + 1}`}`}
+                      title='Use this photo for this colour'
+                      onClick={() =>
+                        setImages(index, [
+                          ...(form.getValues(`colors.${index}.images`) ?? []),
+                          image,
+                        ])
+                      }
+                      className='relative rounded-sm opacity-70 ring-offset-2 transition hover:opacity-100 hover:ring-2 hover:ring-primary focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                    >
+                      <Image
+                        src={image}
+                        alt=''
+                        width={48}
+                        height={48}
+                        className='size-10 rounded-sm object-cover'
+                      />
+                      <Plus className='absolute bottom-0.5 right-0.5 size-3.5 rounded-full bg-primary p-0.5 text-primary-foreground' />
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
             <ErrorText error={rowErrors} />
           </fieldset>

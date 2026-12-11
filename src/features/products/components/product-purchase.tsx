@@ -20,6 +20,8 @@ import ProductImages from '@/features/products/components/product-images';
 import AddToBag from '@/features/bag/components/add-to-bag';
 import { Bag, BagItem } from '@/features/bag/types';
 import {
+  colorForImage,
+  galleryImages,
   imagesForColor,
   ProductColor,
   ProductOptions,
@@ -104,7 +106,9 @@ export function ProductSelection({
   );
 }
 
-// The gallery: the picked colour's photos, else the product's
+// The gallery: every photo (main ones, then each colour's), with thumbnails
+// under the main image. Picking a colour shows its first photo; picking a
+// colour's photo picks that colour.
 export function ProductGallery({
   images,
   name,
@@ -114,17 +118,45 @@ export function ProductGallery({
   name: string;
   action?: React.ReactNode;
 }) {
-  const { color } = useSelection();
-  const shown = imagesForColor(images, color);
-  const ownPhotos = shown !== images;
+  const { options, color, setColor } = useSelection();
+  const all = useMemo(
+    () => galleryImages(images, options.colors),
+    [images, options.colors]
+  );
+  const firstOf = (c: ProductColor | null) =>
+    c && c.images.length > 0 ? Math.max(all.indexOf(c.images[0]), 0) : 0;
+
+  const [index, setIndex] = useState(() => firstOf(color));
+  const [shownFor, setShownFor] = useState(color);
+
+  // The colour changed: show its first photo, unless one of its photos is
+  // already showing (it was picked by clicking that photo)
+  if (color !== shownFor) {
+    setShownFor(color);
+    if (color && color.images.length > 0 && !color.images.includes(all[index]))
+      setIndex(firstOf(color));
+  }
+
+  const select = (next: number) => {
+    setIndex(next);
+    const owner = colorForImage(options.colors, all[next]);
+    if (owner) {
+      if (owner !== color) setColor(owner);
+    } else if (color && options.colors.length > 1) {
+      // A main photo shows no particular colour: drop the pick so the label
+      // never names a colour the photo doesn't show (a lone colour stays)
+      setColor(null);
+    }
+  };
 
   return (
     <ProductImages
-      // A new set of photos starts again at the first one
-      key={ownPhotos ? `color:${color!.name}` : 'main'}
-      images={shown}
-      name={ownPhotos ? `${name}, ${color!.name}` : name}
+      images={all}
+      name={name}
       action={action}
+      index={index}
+      onIndexChange={select}
+      swatches={all.map((image) => colorForImage(options.colors, image))}
     />
   );
 }

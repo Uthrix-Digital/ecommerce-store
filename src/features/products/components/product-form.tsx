@@ -128,6 +128,18 @@ const ProductForm = ({
   };
 
   const images = form.watch('images');
+  // Colour photos are listed in the Images card too (read-only there: they
+  // are added and removed on their colour), as the store gallery shows them
+  // with the main photos. Only while colours are switched on, as in the store.
+  const hasColors = form.watch('hasColors');
+  const colors = form.watch('colors');
+  const colorPhotos = hasColors
+    ? (colors ?? []).flatMap((color) =>
+        (color.images ?? [])
+          .filter((image) => !images.includes(image))
+          .map((image) => ({ image, color }))
+      )
+    : [];
   const isFeatured = form.watch('isFeatured');
   const banner = form.watch('banner');
 
@@ -324,29 +336,47 @@ const ProductForm = ({
                 <Card>
                   <CardContent className='space-y-2 mt-2 min-h-48'>
                     <div className='flex flex-wrap items-center gap-2'>
-                      {images.map((image: string, index: number) => (
-                        <div key={image} className='relative'>
-                          <Image
-                            src={image}
-                            alt={`Product image ${index + 1}`}
-                            className='w-20 h-20 object-cover object-center rounded-sm'
-                            width={100}
-                            height={100}
-                          />
-                          <RemoveImageButton
-                            label={`Remove image ${index + 1}`}
-                            onClick={() =>
-                              form.setValue(
-                                'images',
-                                form
-                                  .getValues('images')
-                                  .filter((img) => img !== image),
-                                { shouldValidate: true }
-                              )
+                      {images.map((image: string, index: number) => {
+                        const linked = hasColors
+                          ? colors?.find((c) => c.images?.includes(image))
+                          : undefined;
+                        return (
+                          <div
+                            key={image}
+                            className='relative'
+                            title={
+                              linked ? `Linked to ${linked.name}` : undefined
                             }
-                          />
-                        </div>
-                      ))}
+                          >
+                            <Image
+                              src={image}
+                              alt={`Product image ${index + 1}`}
+                              className='w-20 h-20 object-cover object-center rounded-sm'
+                              width={100}
+                              height={100}
+                            />
+                            {linked && (
+                              <span
+                                aria-hidden
+                                className='absolute bottom-1 right-1 size-3.5 rounded-full border-2 border-white shadow'
+                                style={{ backgroundColor: linked.hex }}
+                              />
+                            )}
+                            <RemoveImageButton
+                              label={`Remove image ${index + 1}`}
+                              onClick={() =>
+                                form.setValue(
+                                  'images',
+                                  form
+                                    .getValues('images')
+                                    .filter((img) => img !== image),
+                                  { shouldValidate: true }
+                                )
+                              }
+                            />
+                          </div>
+                        );
+                      })}
                       <FormControl>
                         <ImageUpload
                           onUploaded={(url) => {
@@ -359,6 +389,39 @@ const ProductForm = ({
                         />
                       </FormControl>
                     </div>
+                    {colorPhotos.length > 0 && (
+                      <div className='space-y-2 pt-3'>
+                        <p className='text-xs text-muted-foreground'>
+                          Colour photos (added under Colours below). They show
+                          with these in the store gallery. A photo that is
+                          already here: link it to its colour with &ldquo;Or use
+                          a photo from Images&rdquo; instead of uploading it
+                          again, so it shows once.
+                        </p>
+                        <div className='flex flex-wrap items-center gap-2'>
+                          {colorPhotos.map(({ image, color }) => (
+                            <div
+                              key={`${color.name}:${image}`}
+                              className='relative'
+                              title={color.name}
+                            >
+                              <Image
+                                src={image}
+                                alt={`${color.name} photo`}
+                                className='w-20 h-20 object-cover object-center rounded-sm'
+                                width={100}
+                                height={100}
+                              />
+                              <span
+                                aria-hidden
+                                className='absolute bottom-1 right-1 size-3.5 rounded-full border-2 border-white shadow'
+                                style={{ backgroundColor: color.hex }}
+                              />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
                 <FormMessage />
