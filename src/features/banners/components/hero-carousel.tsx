@@ -73,7 +73,7 @@ const SlideLink = ({ slide, eager }: { slide: Slide; eager: boolean }) => {
 };
 
 const arrowClass =
-  'flex-center absolute top-1/2 z-10 size-9 -translate-y-1/2 rounded-full bg-white/40 text-white backdrop-blur-sm transition hover:bg-white/70 hover:text-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal md:size-12';
+  'flex-center absolute top-1/2 z-10 size-9 -translate-y-1/2 rounded-full bg-white/80 text-brand-navy shadow-soft backdrop-blur-sm transition hover:bg-brand-teal hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal md:size-11';
 
 // Home page hero: admin-managed slides that advance every HERO_AUTOPLAY_MS,
 // pause while hovered, and keep going after a manual move.
@@ -102,7 +102,11 @@ const HeroCarousel = ({ slides }: { slides: Slide[] }) => {
   );
 
   return (
-    <section aria-roledescription='carousel' aria-label='Featured offers'>
+    <section
+      aria-roledescription='carousel'
+      aria-label='Featured offers'
+      className='wrapper !pb-0 !pt-4 md:!pt-8'
+    >
       <Carousel
         setApi={setApi}
         opts={{ loop: multiple, active: multiple }}
@@ -117,7 +121,7 @@ const HeroCarousel = ({ slides }: { slides: Slide[] }) => {
               ]
             : []
         }
-        className='relative bg-muted'
+        className='relative overflow-hidden rounded-[20px] bg-muted md:rounded-[32px]'
       >
         <CarouselContent className='ml-0'>
           {slides.map((slide, index) => (

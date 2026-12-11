@@ -43,7 +43,7 @@ const AccountCard = ({
           <div>
             <h2
               id={`${id}-title`}
-              className='font-heading text-[22px] font-bold leading-tight text-brand-ink'
+              className='text-xl font-bold leading-tight text-brand-navy md:text-[22px]'
             >
               {title}
             </h2>
@@ -83,9 +83,9 @@ export const Field = ({
 );
 
 export const primaryButtonClass =
-  'inline-flex h-[38px] items-center justify-center gap-2 rounded-lg bg-brand-teal px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70';
+  'inline-flex h-10 items-center justify-center gap-2 rounded-full bg-brand-teal px-5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-70';
 
 export const outlineButtonClass =
-  'inline-flex h-[38px] items-center justify-center gap-2 rounded-lg border border-brand-line bg-white px-5 text-sm font-semibold text-brand-ink transition-colors hover:border-brand-teal hover:text-brand-teal disabled:opacity-70';
+  'inline-flex h-10 items-center justify-center gap-2 rounded-full border border-brand-line bg-white px-5 text-sm font-bold text-brand-ink transition-colors hover:border-brand-teal hover:text-brand-teal disabled:opacity-70';
 
 export default AccountCard;

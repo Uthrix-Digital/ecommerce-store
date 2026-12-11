@@ -34,7 +34,7 @@ const ProductImages = ({
             const el = e.currentTarget;
             setSlide(Math.round(el.scrollLeft / el.clientWidth));
           }}
-          className='flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-[20px] border border-brand-line bg-white [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
+          className='flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-2xl bg-muted [scrollbar-width:none] [&::-webkit-scrollbar]:hidden'
         >
           {images.map((image, index) => (
             <div
@@ -72,7 +72,7 @@ const ProductImages = ({
       </div>
 
       <div className='hidden flex-col gap-5 md:flex'>
-        <div className='relative aspect-square w-full overflow-hidden rounded-[20px] border border-brand-line bg-white'>
+        <div className='relative aspect-square w-full overflow-hidden rounded-[24px] bg-muted'>
           <Image
             src={images[current]}
             alt={name}
@@ -84,12 +84,12 @@ const ProductImages = ({
           <Dialog>
             <DialogTrigger
               aria-label='View larger image'
-              className='absolute right-5 top-5 rounded-md bg-white/80 p-1.5 text-brand-gray transition-colors hover:text-brand-teal'
+              className='absolute right-5 top-5 flex size-9 items-center justify-center rounded-full border border-brand-line bg-white text-brand-navy transition-colors hover:border-brand-teal hover:text-brand-teal'
             >
-              <Maximize2 className='size-6' strokeWidth={1.5} />
+              <Maximize2 className='size-4' strokeWidth={2} />
             </DialogTrigger>
             {action && (
-              <div className='absolute right-[18px] top-[68px]'>{action}</div>
+              <div className='absolute right-5 top-16'>{action}</div>
             )}
             <DialogContent className='max-w-3xl p-2'>
               <DialogTitle className='sr-only'>{name}</DialogTitle>
@@ -106,7 +106,7 @@ const ProductImages = ({
           </Dialog>
         </div>
         {images.length > 1 && (
-          <div className='grid grid-cols-3 gap-5'>
+          <div className='grid grid-cols-4 gap-3'>
             {images.map((image, index) => (
               <button
                 key={image}
@@ -115,7 +115,7 @@ const ProductImages = ({
                 aria-current={current === index}
                 onClick={() => setCurrent(index)}
                 className={cn(
-                  'relative aspect-[190/155] overflow-hidden rounded-[10px] border bg-white transition-colors',
+                  'relative aspect-square overflow-hidden rounded-xl border-2 bg-muted transition-colors',
                   current === index
                     ? 'border-brand-teal'
                     : 'border-brand-line hover:border-brand-teal/60'

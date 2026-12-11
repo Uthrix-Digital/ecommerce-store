@@ -23,7 +23,7 @@ const ShippingAddressPage = async () => {
 
   return (
     <CheckoutShell step={1}>
-      <div className='grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,492px)_minmax(0,400px)] lg:justify-between'>
+      <div className='grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-8'>
         <ShippingAddressForm
           address={user.address as ShippingAddress | null}
           phoneNumber={user.phoneNumber}

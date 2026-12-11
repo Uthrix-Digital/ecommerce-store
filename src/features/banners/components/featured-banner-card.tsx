@@ -5,7 +5,7 @@ import PillButton from '@/features/home/components/pill-button';
 import { FeaturedBannerView } from '@/features/banners/types';
 
 const frame =
-  'group relative flex h-[260px] items-center overflow-hidden md:h-[338px]';
+  'group relative isolate flex h-[240px] items-center overflow-hidden rounded-[20px] md:h-[300px] md:rounded-[24px]';
 
 // One promo banner on the home page. Also used as the live preview in the
 // admin form, so keep it free of server-only code.
@@ -37,7 +37,7 @@ const FeaturedBannerCard = ({
             height={178}
             className='absolute inset-0 size-full'
           />
-          <p className='relative w-[216px] text-center font-heading text-[30px] font-bold leading-[1.4] text-brand-navy md:text-4xl'>
+          <p className='relative w-[216px] text-center text-[28px] font-bold leading-[1.25] text-brand-navy md:text-[32px]'>
             {title}
           </p>
         </div>
@@ -63,22 +63,19 @@ const FeaturedBannerCard = ({
         sizes='(min-width: 1024px) 50vw, 100vw'
         className='object-cover object-[left_70%]'
       />
-      <div className='relative ml-auto mr-4 flex w-[55%] flex-col gap-6 md:mr-8 md:w-[331px] md:gap-8'>
+      <div className='relative ml-auto mr-4 flex w-[55%] flex-col gap-5 md:mr-8 md:w-[320px] md:gap-6'>
         <div className='flex flex-col gap-2'>
-          <h3 className='font-heading text-2xl font-bold leading-[1.4] text-brand-navy md:text-[34px]'>
+          <h3 className='text-2xl font-bold leading-tight text-brand-navy md:text-[32px]'>
             {title}
           </h3>
           {description && (
-            <p className='text-sm font-medium leading-[1.4] text-brand-slate md:text-base'>
+            <p className='text-sm font-medium leading-relaxed text-brand-body md:text-base'>
               {description}
             </p>
           )}
         </div>
         {link && buttonLabel && (
-          <PillButton
-            href={link}
-            className='h-[43px] w-fit min-w-[138px] px-6 text-base'
-          >
+          <PillButton href={link} className='w-fit'>
             {buttonLabel}
           </PillButton>
         )}

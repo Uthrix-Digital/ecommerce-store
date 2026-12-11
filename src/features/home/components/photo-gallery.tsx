@@ -38,16 +38,19 @@ const PhotoGallery = ({ photos }: { photos: GalleryPhotoView[] }) => {
   const shown: Photo[] = photos.length > 0 ? photos : DEFAULT_PHOTOS;
 
   return (
-    <section className='flex flex-col gap-[60px] py-[50px]'>
-      <SectionHeading title='Recent photoshoots' subtitle='Check gallery' />
-      <div className='grid grid-cols-2 md:grid-cols-4'>
+    <section className='wrapper flex flex-col gap-10 !pb-0 !pt-16 md:gap-12 md:!pt-24'>
+      <SectionHeading
+        title='Recent photoshoots'
+        subtitle='Little ones enjoying their favourite toys.'
+      />
+      <div className='grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5'>
         {shown.map((photo) => {
           const image = (
             <Image
               src={photo.image}
               alt={photo.alt}
               fill
-              sizes='(min-width: 768px) 25vw, 50vw'
+              sizes='(min-width: 1280px) 290px, (min-width: 768px) 25vw, 50vw'
               className='object-cover transition-transform duration-500 hover:scale-105'
               style={{ objectPosition: photo.objectPosition ?? 'center' }}
             />
@@ -57,14 +60,14 @@ const PhotoGallery = ({ photos }: { photos: GalleryPhotoView[] }) => {
             <Link
               key={photo.id}
               href={photo.link}
-              className='relative block aspect-square overflow-hidden'
+              className='relative block aspect-square overflow-hidden rounded-2xl'
             >
               {image}
             </Link>
           ) : (
             <div
               key={photo.id}
-              className='relative aspect-square overflow-hidden'
+              className='relative aspect-square overflow-hidden rounded-2xl'
             >
               {image}
             </div>

@@ -10,46 +10,46 @@ const ProductListItem = ({ product, bag }: { product: Product; bag?: Bag }) => {
   const inStock = product.stock > 0;
 
   return (
-    <article className='group flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-6'>
+    <article className='group flex flex-col gap-5 rounded-2xl border border-brand-line bg-white p-3 transition hover:border-transparent hover:shadow-card sm:flex-row sm:items-center sm:gap-6 sm:p-4'>
       <Link
         href={`/product/${product.slug}`}
-        className='relative aspect-square w-full shrink-0 overflow-hidden rounded-[20px] border border-brand-line bg-white sm:w-[262px]'
+        className='relative aspect-square w-full shrink-0 overflow-hidden rounded-xl bg-muted sm:w-[220px]'
       >
         <Image
           src={product.images[0]}
           alt={product.name}
           fill
-          sizes='(min-width: 640px) 262px, 90vw'
+          sizes='(min-width: 640px) 220px, 90vw'
           className='object-cover transition-transform duration-300 group-hover:scale-105'
         />
         {!inStock && (
-          <span className='absolute left-[11px] top-[13px] rounded-[17px] bg-brand-red px-3 py-0.5 font-price text-sm font-semibold leading-[1.5] text-white'>
-            SOLD OUT
+          <span className='absolute left-2 top-2 rounded-full bg-brand-rose px-2.5 py-1 text-[11px] font-bold uppercase leading-none tracking-wide text-white'>
+            Sold out
           </span>
         )}
       </Link>
-      <div className='flex flex-col gap-4'>
+      <div className='flex flex-col gap-4 px-1 pb-1 sm:px-0 sm:pb-0'>
         <div className='flex flex-col gap-2'>
           <Link href={`/product/${product.slug}`}>
-            <h3 className='text-lg font-bold leading-[1.2] text-foreground group-hover:text-brand-teal'>
+            <h3 className='text-lg font-bold leading-snug text-brand-navy transition-colors group-hover:text-brand-teal'>
               {product.name}
             </h3>
           </Link>
-          <p className='line-clamp-2 max-w-[560px] text-sm leading-[1.4] text-brand-ink2'>
+          <p className='line-clamp-2 max-w-[560px] text-sm leading-relaxed text-brand-body'>
             {product.description}
           </p>
         </div>
         <p
           className={
             inStock
-              ? 'font-price text-lg font-semibold leading-[1.2] text-brand-teal'
-              : 'font-price text-lg font-semibold leading-[1.2] text-brand-gray'
+              ? 'text-lg font-bold text-brand-teal'
+              : 'text-lg font-bold text-brand-gray'
           }
         >
           {formatCurrency(product.price)}
         </p>
         {inStock && (
-          <div className='w-[160px]'>
+          <div className='w-[170px]'>
             <AddToBag
               bag={bag}
               item={{

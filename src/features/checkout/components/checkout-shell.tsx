@@ -1,7 +1,8 @@
-import Breadcrumbs, { Crumb } from '@/components/shared/breadcrumbs';
+import { Crumb } from '@/components/shared/breadcrumbs';
+import PageBanner from '@/components/shared/page-banner';
 import CheckoutSteps from '@/features/checkout/components/checkout-steps';
 
-// Breadcrumbs + page heading + (optional) step indicator for checkout pages
+// Title banner + (optional) step indicator for checkout pages
 const CheckoutShell = ({
   title = 'Check out',
   crumbs = [{ label: 'Home', href: '/' }, { label: 'Checkout' }],
@@ -15,12 +16,13 @@ const CheckoutShell = ({
 }) => {
   return (
     <>
-      <Breadcrumbs items={crumbs} />
-      <div className='wrapper flex flex-col gap-8 !pb-20 !pt-10'>
-        <div className='flex flex-col gap-5'>
-          <h1 className='section-title'>{title}</h1>
-          {step !== undefined && <CheckoutSteps current={step} />}
-        </div>
+      <PageBanner title={title} crumbs={crumbs} />
+      <div className='wrapper flex flex-col gap-8 !pb-20 !pt-8 md:!pt-12'>
+        {step !== undefined && (
+          <div className='rounded-2xl border border-brand-line bg-white px-4 py-2.5 sm:rounded-full sm:px-6'>
+            <CheckoutSteps current={step} />
+          </div>
+        )}
         {children}
       </div>
     </>

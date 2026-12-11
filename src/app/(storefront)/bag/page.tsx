@@ -1,6 +1,6 @@
 import BagTable from '@/features/bag/components/bag-table';
 import { getMyBag } from '@/features/bag/queries';
-import Breadcrumbs from '@/components/shared/breadcrumbs';
+import PageBanner from '@/components/shared/page-banner';
 import { noIndex } from '@/lib/metadata';
 
 export const metadata = {
@@ -13,11 +13,11 @@ const BagPage = async () => {
 
   return (
     <>
-      <Breadcrumbs
-        items={[{ label: 'Home', href: '/' }, { label: 'Your shopping bag' }]}
+      <PageBanner
+        title='Your bag'
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'Your shopping bag' }]}
       />
-      <div className='wrapper flex flex-col gap-8 !pb-20 !pt-10 max-md:!pb-28 max-md:!pt-6'>
-        <h1 className='section-title'>Your Bag</h1>
+      <div className='wrapper flex flex-col gap-8 !pb-20 !pt-8 max-md:!pb-28 md:!pt-14'>
         <BagTable bag={bag} />
       </div>
     </>

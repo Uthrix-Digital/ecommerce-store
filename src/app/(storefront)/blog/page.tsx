@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { X } from 'lucide-react';
 import { Metadata } from 'next';
-import Breadcrumbs from '@/components/shared/breadcrumbs';
+import PageBanner from '@/components/shared/page-banner';
 import Pagination from '@/components/shared/pagination';
 import BlogCard from '@/features/blog/components/blog-card';
 import BlogSidebar from '@/features/blog/components/blog-sidebar';
@@ -41,22 +41,22 @@ const BlogPage = async (props: {
 
   return (
     <>
-      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'News' }]} />
-      {/* Mobile order: heading, posts, sidebar. Desktop: sidebar column on the left */}
-      <div className='wrapper grid grid-cols-1 gap-8 !pb-20 !pt-8 lg:grid-cols-[245px_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-8'>
-        <h1 className='section-title lg:col-start-1 lg:row-start-1'>
-          Blog standard
-        </h1>
-        <div className='order-last lg:order-none lg:col-start-1 lg:row-start-2'>
+      <PageBanner
+        title='Our blog'
+        crumbs={[{ label: 'Home', href: '/' }, { label: 'News' }]}
+      />
+      {/* Mobile order: posts, sidebar. Desktop: sidebar column on the left */}
+      <div className='wrapper grid grid-cols-1 gap-8 !pb-20 !pt-8 md:!pt-14 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-x-8'>
+        <div className='order-last lg:order-none'>
           <BlogSidebar q={q} category={category} tag={tag} />
         </div>
 
-        <section className='flex min-w-0 flex-col gap-6 lg:col-start-2 lg:row-span-2 lg:row-start-1'>
+        <section className='flex min-w-0 flex-col gap-6'>
           {filter && (
             <div className='flex flex-wrap items-center gap-2'>
               <Link
                 href='/blog'
-                className='flex items-center gap-1 rounded-full bg-brand-teal-soft px-3 py-1.5 text-sm font-semibold text-brand-ink2 hover:bg-brand-teal-soft/70'
+                className='flex items-center gap-1 rounded-full bg-brand-teal-soft px-3 py-1.5 text-sm font-semibold text-brand-navy transition-colors hover:bg-brand-teal hover:text-white'
               >
                 {filter}
                 <X className='size-3.5' aria-label='Clear filter' />
@@ -68,12 +68,9 @@ const BlogPage = async (props: {
           )}
 
           {pagePosts.length === 0 ? (
-            <div className='flex flex-col items-center gap-4 rounded-[20px] border border-dashed border-brand-line py-16 text-center'>
-              <p className='font-heading text-2xl font-bold'>No posts found</p>
-              <Link
-                href='/blog'
-                className='rounded-full bg-brand-teal px-6 py-2.5 font-bold text-white'
-              >
+            <div className='flex flex-col items-center gap-4 rounded-2xl border border-dashed border-brand-line bg-muted/50 px-6 py-16 text-center'>
+              <p className='text-2xl font-bold text-brand-navy'>No posts found</p>
+              <Link href='/blog' className='btn-pill'>
                 See all posts
               </Link>
             </div>

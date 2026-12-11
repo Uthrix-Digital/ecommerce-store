@@ -26,6 +26,7 @@ import { getFeaturedReviews } from '@/features/reviews/queries';
 import PhotoGallery from '@/features/home/components/photo-gallery';
 import FeatureBoxes from '@/features/home/components/feature-boxes';
 import Newsletter from '@/features/home/components/newsletter';
+import OfferBanner from '@/features/home/components/offer-banner';
 
 export const metadata: Metadata = {
   title: { absolute: `${siteConfig.name}: ${siteConfig.tagline}` },
@@ -41,7 +42,8 @@ const Homepage = async () => {
     featured,
     newest,
     topRated,
-    reviews, bag,
+    reviews,
+    bag,
   ] = await Promise.all([
     getActiveHeroSlides(),
     getActiveFeaturedBanners(),
@@ -55,7 +57,7 @@ const Homepage = async () => {
       sort: 'newest',
     }),
     getAllProducts({ query: 'all', page: 1, limit: 24, sort: 'rating' }),
-      getFeaturedReviews(),
+    getFeaturedReviews(),
     // Shared with the header (cached per request)
     getHeaderBag(),
   ]);
@@ -70,6 +72,7 @@ const Homepage = async () => {
   return (
     <>
       {slides.length > 0 ? <HeroCarousel slides={slides} /> : <Hero />}
+      <FeatureBoxes />
       <CategoryCollection categories={categories} />
       <TopPicks
         bag={bag}
@@ -80,13 +83,18 @@ const Homepage = async () => {
         ]}
       />
       <PromoBanners banners={promoBanners} />
-      <section className='wrapper flex flex-col gap-[60px] !pb-0 !pt-[70px]'>
-        <SectionHeading title='Customer Loves' subtitle='Popular products' />
+      <section className='wrapper flex flex-col gap-8 !pb-0 !pt-16 md:gap-10 md:!pt-24'>
+        <SectionHeading
+          align='left'
+          title='Customer loves'
+          subtitle='Popular products'
+          action={{ label: 'View all', href: '/search?sort=rating' }}
+        />
         <ProductGrid products={popular} bag={bag} />
       </section>
+      <OfferBanner />
       <Testimonials reviews={reviews} />
       <PhotoGallery photos={galleryPhotos} />
-      <FeatureBoxes />
       <Newsletter />
     </>
   );

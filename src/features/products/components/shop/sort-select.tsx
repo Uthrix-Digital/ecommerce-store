@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import { ChevronDownIcon } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 const SORT_OPTIONS = [
@@ -25,7 +25,7 @@ const SortSelect = ({ sort }: { sort: string }) => {
           params.set('page', '1');
           router.push(`/search?${params.toString()}`);
         }}
-        className='cursor-pointer appearance-none bg-transparent pr-6 text-base font-semibold leading-[1.2] text-[#171717] focus:outline-none'
+        className='h-9 cursor-pointer appearance-none rounded-full bg-transparent pl-1 pr-6 text-sm font-semibold text-brand-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-ring'
       >
         {SORT_OPTIONS.map((o) => (
           <option key={o.value} value={o.value}>
@@ -33,12 +33,9 @@ const SortSelect = ({ sort }: { sort: string }) => {
           </option>
         ))}
       </select>
-      <Image
-        src='/images/icons/chevron-down.svg'
-        alt=''
-        width={18}
-        height={18}
-        className='pointer-events-none absolute right-0'
+      <ChevronDownIcon
+        aria-hidden='true'
+        className='pointer-events-none absolute right-0 size-4 text-brand-navy'
       />
     </label>
   );

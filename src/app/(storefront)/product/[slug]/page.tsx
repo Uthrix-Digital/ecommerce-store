@@ -12,7 +12,7 @@ import Rating from '@/features/products/components/rating';
 import AddToBag from '@/features/bag/components/add-to-bag';
 import { getMyBag } from '@/features/bag/queries';
 import ReviewList from '@/features/reviews/components/review-list';
-import Breadcrumbs from '@/components/shared/breadcrumbs';
+import PageBanner from '@/components/shared/page-banner';
 import MobileActionBar from '@/components/mobile/mobile-action-bar';
 import { Product } from '@/features/products/types';
 import { getSession } from '@/lib/auth/guards';
@@ -139,16 +139,20 @@ const ProductDetailsPage = async (props: {
           ],
         }}
       />
-      <Breadcrumbs
-        items={[
+      {/* The product name is the page's h1 below, so the banner shows the
+          category as a plain heading */}
+      <PageBanner
+        as='p'
+        title={product.category.name}
+        crumbs={[
           { label: 'Home', href: '/' },
           { label: 'Shop', href: '/search' },
           { label: product.name },
         ]}
       />
 
-      <div className='wrapper flex flex-col gap-16 !pb-20 !pt-8 max-md:!pb-28 md:gap-20'>
-        <section className='grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,610px)_minmax(0,560px)] lg:justify-between'>
+      <div className='wrapper flex flex-col gap-16 !pb-20 !pt-8 max-md:!pb-28 md:gap-20 md:!pt-14'>
+        <section className='grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-14'>
           {/* Gallery */}
           <ProductImages
             images={product.images}
@@ -162,28 +166,28 @@ const ProductDetailsPage = async (props: {
           />
 
           {/* Details */}
-          <div className='flex flex-col gap-8'>
+          <div className='flex flex-col gap-7'>
             <div className='flex flex-col gap-4'>
-              <h1 className='text-2xl font-semibold leading-[1.3] text-brand-ink md:text-[30px]'>
+              <h1 className='text-[28px] font-bold leading-tight tracking-tight text-brand-navy md:text-[34px]'>
                 {product.name}
               </h1>
-              <p className='font-price text-2xl font-semibold text-brand-ink md:text-[28px]'>
-                {formatCurrency(product.price)}
-              </p>
-              <a href='#reviews' className='flex items-center gap-2'>
+              <a href='#reviews' className='flex w-fit items-center gap-2'>
                 <Rating value={Number(product.rating)} />
-                <span className='text-sm text-brand-ink2'>
+                <span className='text-sm font-medium text-brand-body hover:text-brand-teal'>
                   ({product.numReviews}{' '}
                   {product.numReviews === 1 ? 'Review' : 'Reviews'})
                 </span>
               </a>
-              <p className='line-clamp-6 leading-[1.4] text-brand-ink2'>
+              <p className='text-[28px] font-bold text-brand-teal md:text-[32px]'>
+                {formatCurrency(product.price)}
+              </p>
+              <p className='line-clamp-6 text-[15px] leading-relaxed text-brand-body'>
                 {product.description}
               </p>
             </div>
 
             <div className='flex items-center gap-3'>
-              <span className='font-semibold text-brand-ink'>Share this:</span>
+              <span className='text-sm font-bold text-brand-navy'>Share this:</span>
               {shareLinks.map((s) => {
                 const Icon = socialIcons[s.name];
                 return (
@@ -193,7 +197,7 @@ const ProductDetailsPage = async (props: {
                     target='_blank'
                     rel='noopener noreferrer'
                     aria-label={`Share on ${s.name}`}
-                    className='flex-center size-8 rounded-full bg-brand-teal/10 text-brand-teal transition hover:bg-brand-teal hover:text-white'
+                    className='flex-center size-9 rounded-full border border-brand-line text-brand-navy transition-colors hover:border-brand-teal hover:bg-brand-teal hover:text-white'
                   >
                     <Icon className='size-4' aria-hidden='true' />
                   </a>
@@ -204,27 +208,27 @@ const ProductDetailsPage = async (props: {
             <div className='flex flex-col gap-2'>
               {inStock ? (
                 // Phones use the buy bar at the bottom instead
-                <div className='hidden w-full max-w-[240px] md:block'>
+                <div className='hidden w-full max-w-[260px] md:block'>
                   <AddToBag bag={bag} item={bagItem} />
                 </div>
               ) : (
-                <span className='w-fit rounded-full bg-brand-red px-4 py-1.5 text-sm font-semibold text-white'>
+                <span className='w-fit rounded-full bg-brand-rose px-4 py-1.5 text-sm font-bold text-white'>
                   Out of stock
                 </span>
               )}
             </div>
 
-            <div className='flex flex-col gap-4 rounded-[10px] border border-brand-line px-4 py-3.5'>
-              <h2 className='font-semibold text-brand-ink'>Product details</h2>
-              <dl className='grid grid-cols-1 gap-x-6 gap-y-3 text-sm text-brand-ink2 sm:grid-cols-2'>
+            <div className='flex flex-col gap-4 border-t border-brand-line pt-6'>
+              <h2 className='sr-only'>Product details</h2>
+              <dl className='grid grid-cols-1 gap-x-6 gap-y-3 text-sm text-brand-body sm:grid-cols-2'>
                 <div>
-                  <dt className='inline font-semibold text-brand-ink'>
+                  <dt className='inline font-bold text-brand-navy'>
                     Brand:{' '}
                   </dt>
                   <dd className='inline'>{product.brand}</dd>
                 </div>
                 <div>
-                  <dt className='inline font-semibold text-brand-ink'>
+                  <dt className='inline font-bold text-brand-navy'>
                     Category:{' '}
                   </dt>
                   <dd className='inline'>
@@ -237,7 +241,7 @@ const ProductDetailsPage = async (props: {
                   </dd>
                 </div>
                 <div>
-                  <dt className='inline font-semibold text-brand-ink'>
+                  <dt className='inline font-bold text-brand-navy'>
                     Availability:{' '}
                   </dt>
                   <dd
@@ -251,7 +255,7 @@ const ProductDetailsPage = async (props: {
                   </dd>
                 </div>
                 <div>
-                  <dt className='inline font-semibold text-brand-ink'>
+                  <dt className='inline font-bold text-brand-navy'>
                     Product code:{' '}
                   </dt>
                   <dd className='inline uppercase'>{formatId(product.id)}</dd>
@@ -259,13 +263,15 @@ const ProductDetailsPage = async (props: {
               </dl>
             </div>
 
-            <div className='flex flex-col gap-4 rounded-[10px] border border-brand-line px-4 py-3.5'>
-              <h2 className='font-semibold text-brand-ink'>Payment options</h2>
+            <div className='relative rounded-2xl border border-brand-line px-5 pb-5 pt-6'>
+              <h2 className='absolute -top-2.5 left-4 bg-white px-2 text-sm font-bold leading-5 text-brand-navy'>
+                Safe checkout: pay your way
+              </h2>
               <ul className='flex flex-wrap gap-2'>
                 {paymentMethods.map((m) => (
                   <li
                     key={m}
-                    className='flex items-center gap-1.5 rounded-md border border-brand-line bg-white px-2.5 py-1.5 text-xs font-semibold text-brand-ink2'
+                    className='flex items-center gap-1.5 rounded-full bg-brand-teal-soft px-3 py-1.5 text-xs font-bold text-brand-navy'
                   >
                     <Banknote className='size-4 text-brand-teal' />
                     {paymentMethodLabel(m)}
@@ -289,9 +295,9 @@ const ProductDetailsPage = async (props: {
         />
 
         {relatedProducts.length > 0 && (
-          <section className='flex flex-col gap-10 md:gap-[50px]'>
+          <section className='flex flex-col gap-8 md:gap-10'>
             <h2 className='section-title text-center'>Related products</h2>
-            <div className='grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 sm:gap-y-10 lg:grid-cols-4'>
+            <div className='grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4'>
               {relatedProducts.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
@@ -306,7 +312,7 @@ const ProductDetailsPage = async (props: {
           <span className='truncate text-xs text-brand-gray'>
             {product.name}
           </span>
-          <span className='font-price text-lg font-semibold text-brand-ink'>
+          <span className='text-lg font-bold text-brand-teal'>
             {formatCurrency(product.price)}
           </span>
         </div>
@@ -315,7 +321,7 @@ const ProductDetailsPage = async (props: {
             <AddToBag bag={bag} item={bagItem} size='lg' />
           </div>
         ) : (
-          <span className='shrink-0 rounded-full bg-brand-red px-4 py-1.5 text-sm font-semibold text-white'>
+          <span className='shrink-0 rounded-full bg-brand-rose px-4 py-1.5 text-sm font-bold text-white'>
             Out of stock
           </span>
         )}

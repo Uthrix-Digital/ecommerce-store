@@ -1,6 +1,8 @@
 'use client';
 
+import { useState } from 'react';
 import Image from 'next/image';
+import { ChevronLeftIcon, ChevronRightIcon, QuoteIcon } from 'lucide-react';
 import {
   Carousel,
   CarouselContent,
@@ -11,32 +13,18 @@ import SectionHeading from '@/features/home/components/section-heading';
 import Rating from '@/features/products/components/rating';
 import { nameInitial } from '@/features/reviews/display';
 import { FeaturedReview } from '@/features/reviews/types';
-import { useState } from 'react';
+import { cn } from '@/lib/utils';
 
-type Doodle = { src: string; w: number; h: number; className: string };
-
-// Decorations from the design, cycled across the cards
-const DOODLE_SETS: Doodle[][] = [
-  [
-    { src: '/images/home/doodle-hearts.svg', w: 48, h: 40, className: 'right-[86px] top-4' },
-    { src: '/images/home/doodle-spark-a.svg', w: 22, h: 28, className: 'right-6 top-[113px]' },
-    { src: '/images/home/doodle-spark-b.svg', w: 16, h: 20, className: 'right-3 top-[146px]' },
-    { src: '/images/home/doodle-lines.svg', w: 31, h: 41, className: 'left-0 bottom-6 rotate-[20deg]' },
-    { src: '/images/home/doodle-strokes.svg', w: 44, h: 35, className: 'right-12 bottom-2 -rotate-[32deg]' },
-  ],
-  [
-    { src: '/images/home/doodle-star-a.svg', w: 25, h: 32, className: 'left-[248px] top-4 -rotate-[36deg]' },
-    { src: '/images/home/doodle-star-b.svg', w: 18, h: 23, className: 'left-[284px] top-8 -rotate-[36deg]' },
-    { src: '/images/home/doodle-hearts-2.svg', w: 64, h: 54, className: 'right-3 bottom-1' },
-    { src: '/images/home/doodle-lines-2.svg', w: 31, h: 41, className: 'left-4 bottom-0 rotate-[20deg]' },
-  ],
-  [
-    { src: '/images/home/doodle-hearts-3.svg', w: 44, h: 37, className: 'right-[70px] top-2.5' },
-    { src: '/images/home/doodle-spark-a.svg', w: 22, h: 28, className: 'right-4 bottom-10' },
-    { src: '/images/home/doodle-spark-b.svg', w: 16, h: 20, className: 'right-11 bottom-4' },
-    { src: '/images/home/doodle-lines.svg', w: 31, h: 41, className: 'left-0 bottom-6 rotate-[20deg]' },
-  ],
+// Avatar circles without a photo cycle through the brand pastels
+const INITIAL_TINTS = [
+  'bg-brand-sky text-[#2E7FA8]',
+  'bg-brand-lilac text-[#8E44AD]',
+  'bg-brand-mint text-[#2F8A2A]',
+  'bg-brand-peach text-[#C2570A]',
 ];
+
+const arrowClass =
+  'flex size-10 items-center justify-center rounded-full border border-brand-line bg-white text-brand-navy transition-colors hover:border-brand-teal hover:bg-brand-teal hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
 // Customer reviews an admin picked in /admin/reviews. With none picked the
 // section is left out.
@@ -49,103 +37,84 @@ const Testimonials = ({ reviews }: { reviews: FeaturedReview[] }) => {
   const loop = reviews.length > 3;
 
   return (
-    <section className='wrapper flex flex-col gap-[60px] !py-[50px]'>
+    <section className='wrapper flex flex-col gap-10 !pb-0 !pt-16 md:gap-12 md:!pt-24'>
       <SectionHeading
-        title='Hear from Other Happy Parents'
+        align='left'
+        title='Hear from other happy parents'
         subtitle='Customer testimonials'
-      />
-      <div className='relative px-2 md:px-0'>
-        <Carousel setApi={setApi} opts={{ loop, align: 'start' }}>
-          <CarouselContent className='-ml-5'>
-            {reviews.map((review, i) => (
-              <CarouselItem
-                key={review.id}
-                className='pl-5 md:basis-1/2 lg:basis-1/3'
+        aside={
+          reviews.length > 1 && (
+            <div className='hidden gap-2 md:flex'>
+              <button
+                type='button'
+                onClick={() => api?.scrollPrev()}
+                aria-label='Previous testimonial'
+                className={arrowClass}
               >
-                <figure className='relative h-[216px] overflow-hidden rounded-[10px] bg-brand-blush px-[45px] pt-[37px]'>
-                  {DOODLE_SETS[i % DOODLE_SETS.length].map((d) => (
+                <ChevronLeftIcon className='size-5' />
+              </button>
+              <button
+                type='button'
+                onClick={() => api?.scrollNext()}
+                aria-label='Next testimonial'
+                className={arrowClass}
+              >
+                <ChevronRightIcon className='size-5' />
+              </button>
+            </div>
+          )
+        }
+      />
+      <Carousel setApi={setApi} opts={{ loop, align: 'start' }}>
+        <CarouselContent className='-ml-5'>
+          {reviews.map((review, i) => (
+            <CarouselItem
+              key={review.id}
+              className='basis-[88%] pl-5 sm:basis-1/2 lg:basis-1/3'
+            >
+              <figure className='relative flex h-full flex-col gap-5 rounded-2xl border border-brand-line bg-white p-6 transition-shadow hover:shadow-card md:p-7'>
+                <QuoteIcon
+                  aria-hidden='true'
+                  className='absolute right-6 top-6 size-10 fill-brand-teal-soft text-brand-teal-soft'
+                />
+                <div>
+                  <Rating value={review.rating} />
+                  <span className='sr-only'>
+                    {review.rating} out of 5 stars
+                  </span>
+                </div>
+                <blockquote className='line-clamp-4 flex-1 text-[15px] leading-relaxed text-brand-body'>
+                  &ldquo;{review.quote}&rdquo;
+                </blockquote>
+                <figcaption className='flex items-center gap-3 border-t border-brand-line pt-5'>
+                  {review.avatar ? (
                     <Image
-                      key={d.src + d.className}
-                      src={d.src}
+                      src={review.avatar}
                       alt=''
-                      width={d.w}
-                      height={d.h}
-                      className={`pointer-events-none absolute ${d.className}`}
+                      width={44}
+                      height={44}
+                      className='size-11 rounded-full object-cover'
                     />
-                  ))}
-                  <Image
-                    src='/images/icons/quote.svg'
-                    alt=''
-                    width={31}
-                    height={27}
-                    className='absolute right-[17px] top-2.5'
-                  />
-                  <div className='relative flex flex-col gap-5'>
-                    <div>
-                      <Rating value={review.rating} />
-                      <span className='sr-only'>
-                        {review.rating} out of 5 stars
-                      </span>
-                    </div>
-                    <blockquote className='line-clamp-3 min-h-[63px] text-base leading-[1.3] text-brand-body'>
-                      {review.quote}
-                    </blockquote>
-                    <figcaption className='flex items-center gap-2'>
-                      {review.avatar ? (
-                        <Image
-                          src={review.avatar}
-                          alt=''
-                          width={40}
-                          height={40}
-                          className='size-10 rounded-full object-cover'
-                        />
-                      ) : (
-                        <span
-                          aria-hidden='true'
-                          className='flex-center size-10 rounded-full bg-white font-bold text-brand-body'
-                        >
-                          {nameInitial(review.name)}
-                        </span>
+                  ) : (
+                    <span
+                      aria-hidden='true'
+                      className={cn(
+                        'flex-center size-11 rounded-full text-lg font-bold',
+                        INITIAL_TINTS[i % INITIAL_TINTS.length]
                       )}
-                      <span className='font-bold leading-[1.2] text-brand-body'>
-                        {review.name}
-                      </span>
-                    </figcaption>
-                  </div>
-                </figure>
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-        </Carousel>
-        {reviews.length > 1 && (
-          <>
-            <button
-              onClick={() => api?.scrollPrev()}
-              aria-label='Previous testimonial'
-              className='absolute -left-4 top-1/2 -translate-y-1/2 rounded-full bg-white md:-left-[25px]'
-            >
-              <Image
-                src='/images/icons/arrow-prev.svg'
-                alt=''
-                width={50}
-                height={50}
-              />
-            </button>
-            <button
-              onClick={() => api?.scrollNext()}
-              aria-label='Next testimonial'
-              className='absolute -right-4 top-1/2 -translate-y-1/2 rounded-full bg-white md:-right-[25px]'
-            >
-              <Image
-                src='/images/icons/arrow-next.svg'
-                alt=''
-                width={50}
-                height={50}
-              />
-            </button>
-          </>
-        )}
-      </div>
+                    >
+                      {nameInitial(review.name)}
+                    </span>
+                  )}
+                  <span className='font-bold leading-tight text-brand-navy'>
+                    {review.name}
+                  </span>
+                </figcaption>
+              </figure>
+            </CarouselItem>
+          ))}
+        </CarouselContent>
+      </Carousel>
     </section>
   );
 };
