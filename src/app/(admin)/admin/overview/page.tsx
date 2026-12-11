@@ -3,10 +3,12 @@ import { Metadata } from 'next';
 import {
   AlertTriangleIcon,
   BadgeDollarSign,
+  BanknoteIcon,
   CreditCard,
   PackageIcon,
   ReceiptIcon,
   RepeatIcon,
+  ShoppingBagIcon,
   TrendingUpIcon,
   TruckIcon,
   UserPlusIcon,
@@ -163,6 +165,8 @@ const AdminOverviewPage = async (props: {
   const buyers = kpis.buyers.firstTime + kpis.buyers.returning;
   const net = profit(revenue, toNumber(kpis.expenses.current));
   const prevNet = profit(prevRevenue, toNumber(kpis.expenses.previous));
+  const collected = revenue + toNumber(current.deliveryCharges);
+  const prevCollected = prevRevenue + toNumber(previous.deliveryCharges);
   const change = (a: number | null, b: number | null) =>
     a === null || b === null ? null : percentChange(a, b);
 
@@ -292,6 +296,20 @@ const AdminOverviewPage = async (props: {
             change={change(cancelRate, prevCancelRate)}
             goodWhen='down'
             hint={`${formatNumber(kpis.cancelled.current)} of ${formatNumber(kpis.placed.current)} placed`}
+          />
+          <KpiCard
+            title='Total collected'
+            icon={<BanknoteIcon className='size-4' />}
+            value={money(collected)}
+            change={percentChange(collected, prevCollected)}
+            hint='Item sales + delivery on paid orders'
+          />
+          <KpiCard
+            title='Orders placed'
+            icon={<ShoppingBagIcon className='size-4' />}
+            value={formatNumber(kpis.placed.current)}
+            change={percentChange(kpis.placed.current, kpis.placed.previous)}
+            hint='Every order made, paid or not'
           />
         </section>
         <div className='grid gap-4 xl:col-span-8'>
