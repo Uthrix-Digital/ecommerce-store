@@ -100,7 +100,7 @@ export async function getOrderSummary() {
       prisma.order.findMany({
         orderBy: { createdAt: 'desc' },
         include: { user: { select: { name: true } } },
-        take: 6,
+        take: 10,
       }),
       prisma.product.findMany({
         where: { stock: { lte: LOW_STOCK_THRESHOLD } },

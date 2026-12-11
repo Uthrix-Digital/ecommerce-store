@@ -332,8 +332,10 @@ const AdminOverviewPage = async (props: {
         </div>
       </div>
 
-      <div className='grid items-start gap-4 xl:grid-cols-12'>
-        <div className='space-y-4 xl:col-span-8'>
+      {/* Both columns stretch to the taller one, and each column's last card
+          grows to fill it, so the row never ends with a gap */}
+      <div className='grid gap-4 xl:grid-cols-12'>
+        <div className='flex flex-col gap-4 xl:col-span-8'>
           <Card>
             <CardHeader>
               <CardTitle>Best sellers</CardTitle>
@@ -343,9 +345,15 @@ const AdminOverviewPage = async (props: {
               <TopProductsTable rows={topProducts} />
             </CardContent>
           </Card>
-          <Card>
-            <CardHeader>
+          <Card className='flex-1'>
+            <CardHeader className='flex flex-row items-center justify-between'>
               <CardTitle>Recent orders</CardTitle>
+              <Link
+                href='/admin/orders'
+                className='text-sm font-medium text-brand-teal hover:underline'
+              >
+                View all
+              </Link>
             </CardHeader>
             <CardContent>
               <Table>
@@ -384,7 +392,7 @@ const AdminOverviewPage = async (props: {
             </CardContent>
           </Card>
         </div>
-        <div className='space-y-4 xl:col-span-4'>
+        <div className='flex flex-col gap-4 xl:col-span-4'>
           <AdsSummaryCard summary={ads} />
           <Card>
             <CardHeader>
@@ -436,7 +444,7 @@ const AdminOverviewPage = async (props: {
               />
             </CardContent>
           </Card>
-          <Card>
+          <Card className='flex-1'>
             <CardHeader>
               <CardTitle className='flex items-center gap-2'>
                 <AlertTriangleIcon
