@@ -15,6 +15,7 @@ import {
   setPassword,
   signOutOtherSessions,
 } from '@/features/auth/actions';
+import { PASSWORD_HINT } from '@/features/auth/schemas';
 import { checkoutInputClass } from '@/features/checkout/components/shipping-address-form';
 import AccountCard, {
   Field,
@@ -64,11 +65,7 @@ const PasswordForm = ({ hasPassword }: { hasPassword: boolean }) => {
             />
           </Field>
         )}
-        <Field
-          label='New password'
-          htmlFor='password'
-          hint='At least 8 characters.'
-        >
+        <Field label='New password' htmlFor='password' hint={PASSWORD_HINT}>
           <input
             id='password'
             name='password'

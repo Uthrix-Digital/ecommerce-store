@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { resetPassword } from '@/features/auth/actions';
+import { PASSWORD_HINT } from '@/features/auth/schemas';
 
 const SubmitButton = () => {
   const { pending } = useFormStatus();
@@ -38,9 +39,7 @@ const ResetPasswordForm = ({ token }: { token: string }) => {
           maxLength={128}
           autoComplete='new-password'
         />
-        <p className='mt-1 text-xs text-muted-foreground'>
-          At least 8 characters.
-        </p>
+        <p className='mt-1 text-xs text-muted-foreground'>{PASSWORD_HINT}</p>
       </div>
       <div>
         <Label htmlFor='confirmPassword'>Confirm new password</Label>

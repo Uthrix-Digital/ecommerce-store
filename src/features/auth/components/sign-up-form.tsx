@@ -10,6 +10,8 @@ import { signUpUser } from '@/features/auth/actions';
 import { useSearchParams } from 'next/navigation';
 import { CheckIcon, MailCheckIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import PasswordRules from '@/features/auth/components/password-rules';
+import { meetsPasswordRules } from '@/features/auth/schemas';
 
 const SignUpForm = () => {
   const [data, action, pending] = useActionState(signUpUser, {
@@ -36,6 +38,7 @@ const SignUpForm = () => {
     (showMismatch ||
       (confirmPassword !== '' && !password.startsWith(confirmPassword)));
   const matched = passwordsMatch && confirmPassword !== '';
+  const passwordValid = meetsPasswordRules(password);
 
   // Submit through onSubmit rather than <form action>: React resets a form
   // after its action runs, which would wipe what the user typed whenever the
@@ -108,10 +111,9 @@ const SignUpForm = () => {
             autoComplete='new-password'
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            aria-describedby='password-rules'
           />
-          <p className='mt-1 text-xs text-muted-foreground'>
-            At least 8 characters.
-          </p>
+          <PasswordRules id='password-rules' value={password} />
         </div>
         <div>
           <Label htmlFor='confirmPassword'>Confirm Password</Label>
@@ -148,7 +150,7 @@ const SignUpForm = () => {
         <div>
           <Button
             type='submit'
-            disabled={pending || !matched}
+            disabled={pending || !matched || !passwordValid}
             className='w-full'
             variant='default'
           >

@@ -1,10 +1,43 @@
 import { z } from 'zod';
 
-// New passwords: Better Auth's limits (minPasswordLength / maxPasswordLength)
+// Rules every new password must meet. Shared by the schema below and the
+// live checklist on the forms (client-safe).
+export const PASSWORD_RULES = [
+  {
+    label: 'At least 8 characters',
+    message: 'Password must be at least 8 characters',
+    test: (value: string) => value.length >= 8,
+  },
+  {
+    label: 'A number',
+    message: 'Password must contain a number',
+    test: (value: string) => /\d/.test(value),
+  },
+  {
+    label: 'A special character',
+    message: 'Password must contain a special character (e.g. ! @ # $)',
+    test: (value: string) => /[^A-Za-z0-9\s]/.test(value),
+  },
+] as const;
+
+export const PASSWORD_HINT =
+  'At least 8 characters, with a number and a special character.';
+
+export const meetsPasswordRules = (value: string) =>
+  PASSWORD_RULES.every((rule) => rule.test(value));
+
+// New passwords: the rules above, plus Better Auth's maximum
+// (maxPasswordLength). Sign-in has no rules so older passwords still work.
 const newPassword = z
   .string()
-  .min(8, 'Password must be at least 8 characters')
-  .max(128, 'Password must be at most 128 characters');
+  .max(128, 'Password must be at most 128 characters')
+  .superRefine((value, ctx) => {
+    for (const rule of PASSWORD_RULES) {
+      if (!rule.test(value)) {
+        ctx.addIssue({ code: 'custom', message: rule.message });
+      }
+    }
+  });
 
 const passwordsMatch = (data: { password: string; confirmPassword: string }) =>
   data.password === data.confirmPassword;
