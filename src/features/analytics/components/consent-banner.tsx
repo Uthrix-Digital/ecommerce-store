@@ -46,13 +46,13 @@ const ConsentBanner = () => {
     >
       <div className='flex flex-col gap-3 p-4'>
         <div className='flex gap-3'>
-          <Cookie className='mt-0.5 size-5 shrink-0 text-brand-blue' />
+          <Cookie className='mt-0.5 size-5 shrink-0 text-brand-teal' />
           <p className='text-sm leading-snug text-brand-body'>
             We use essential cookies to keep your bag and sign-in working. With
             your OK, we also use {OPTIONAL_USES.join(', and ')}.{' '}
             <Link
               href='/privacy-policy#cookies'
-              className='font-semibold text-brand-blue hover:underline'
+              className='font-semibold text-brand-teal hover:underline'
             >
               Learn more
             </Link>
@@ -62,14 +62,14 @@ const ConsentBanner = () => {
           <button
             type='button'
             onClick={() => answer(false)}
-            className='h-10 flex-1 rounded-full border-2 border-brand-blue px-5 text-sm font-bold text-brand-blue sm:flex-none'
+            className='h-10 flex-1 rounded-full border-2 border-brand-teal px-5 text-sm font-bold text-brand-teal sm:flex-none'
           >
             Decline
           </button>
           <button
             type='button'
             onClick={() => answer(true)}
-            className='h-10 flex-1 rounded-full bg-brand-blue px-5 text-sm font-bold text-white sm:flex-none'
+            className='h-10 flex-1 rounded-full bg-brand-teal px-5 text-sm font-bold text-white sm:flex-none'
           >
             Accept
           </button>

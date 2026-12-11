@@ -39,7 +39,7 @@ const Step = ({
 }) => (
   <section className='flex flex-col gap-3'>
     <h3 className='flex items-center gap-2 font-semibold text-brand-ink'>
-      <span className='flex size-6 items-center justify-center rounded-full bg-brand-blue text-xs text-white'>
+      <span className='flex size-6 items-center justify-center rounded-full bg-brand-teal text-xs text-white'>
         {n}
       </span>
       {title}
@@ -160,7 +160,7 @@ const BankTransferPayment = ({
               href={`/api/orders/${orderId}/payment-slip`}
               target='_blank'
               rel='noopener noreferrer'
-              className='text-brand-blue hover:underline'
+              className='text-brand-teal hover:underline'
             >
               View
             </a>
@@ -192,7 +192,7 @@ const BankTransferPayment = ({
                   className='size-12 shrink-0 rounded-md border border-brand-line object-cover'
                 />
               ) : (
-                <FileText className='size-10 shrink-0 text-brand-blue' />
+                <FileText className='size-10 shrink-0 text-brand-teal' />
               )}
               <div className='flex min-w-0 flex-1 flex-col'>
                 <span className='truncate text-sm font-semibold text-brand-ink'>
@@ -216,7 +216,7 @@ const BankTransferPayment = ({
               type='button'
               onClick={upload}
               disabled={isPending}
-              className='flex h-12 items-center justify-center gap-2 rounded-lg bg-brand-blue font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70 md:h-[38px]'
+              className='flex h-12 items-center justify-center gap-2 rounded-lg bg-brand-teal font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70 md:h-[38px]'
             >
               {isPending && <Loader className='size-4 animate-spin' />}
               {hasSlip ? 'Replace slip' : 'Upload slip'}
@@ -227,7 +227,7 @@ const BankTransferPayment = ({
             type='button'
             onClick={() => inputRef.current?.click()}
             disabled={isPending}
-            className='flex h-12 items-center justify-center gap-2 rounded-lg border border-dashed border-brand-blue font-semibold text-brand-blue transition-colors hover:bg-brand-blue/5 disabled:opacity-50 md:h-[38px]'
+            className='flex h-12 items-center justify-center gap-2 rounded-lg border border-dashed border-brand-teal font-semibold text-brand-teal transition-colors hover:bg-brand-teal/5 disabled:opacity-50 md:h-[38px]'
           >
             <Upload className='size-4' />
             {hasSlip ? 'Upload a different slip' : 'Upload payment slip'}
@@ -264,7 +264,7 @@ const BankTransferPayment = ({
                 checked={sentOnWhatsApp}
                 onCheckedChange={(checked) => markWhatsApp(checked === true)}
                 disabled={isPending}
-                className='mt-0.5 size-5 border-brand-blue data-[state=checked]:bg-brand-blue data-[state=checked]:text-white'
+                className='mt-0.5 size-5 border-brand-teal data-[state=checked]:bg-brand-teal data-[state=checked]:text-white'
               />
               <label
                 htmlFor={checkboxId}

@@ -3,7 +3,7 @@ import { ORDER_STATUS_LABELS, OrderStatus } from '@/features/orders/status';
 
 const tone: Record<OrderStatus, string> = {
   PENDING: 'bg-brand-orange/10 text-[#b85d0c]',
-  PAID: 'bg-brand-blue/10 text-brand-blue',
+  PAID: 'bg-brand-teal/10 text-brand-teal',
   DELIVERED: 'bg-brand-green/10 text-[#1b8a09]',
   CANCELLED: 'bg-muted text-muted-foreground',
 };

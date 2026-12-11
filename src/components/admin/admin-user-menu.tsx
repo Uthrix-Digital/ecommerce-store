@@ -26,7 +26,7 @@ const AdminUserMenu = async () => {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label='Account menu'
-        className='rounded-full ring-offset-2 ring-offset-background transition hover:ring-2 hover:ring-brand-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue data-[state=open]:ring-2 data-[state=open]:ring-brand-blue'
+        className='rounded-full ring-offset-2 ring-offset-background transition hover:ring-2 hover:ring-brand-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal data-[state=open]:ring-2 data-[state=open]:ring-brand-teal'
       >
         <Avatar name={name} image={image} size={32} />
       </DropdownMenuTrigger>

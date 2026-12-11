@@ -31,11 +31,11 @@ const BlogCard = ({
           dateTime={post.date}
           className='flex w-fit items-center gap-2 rounded-md border border-brand-line px-2.5 py-1.5 text-xs text-brand-ink2'
         >
-          <CalendarDays className='size-4 text-brand-blue' />
+          <CalendarDays className='size-4 text-brand-teal' />
           {formatPostDate(post.date)}
         </time>
         <Link href={`/blog/${post.slug}`}>
-          <h2 className='text-lg font-medium leading-[1.3] text-brand-ink group-hover:text-brand-blue'>
+          <h2 className='text-lg font-medium leading-[1.3] text-brand-ink group-hover:text-brand-teal'>
             {post.title}
           </h2>
         </Link>

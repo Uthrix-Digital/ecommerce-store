@@ -22,7 +22,7 @@ const PopularProducts = ({ products }: { products: Product[] }) => {
               />
             </div>
             <div className='flex flex-col gap-1.5'>
-              <span className='line-clamp-2 text-lg font-bold leading-[1.2] text-foreground group-hover:text-brand-blue'>
+              <span className='line-clamp-2 text-lg font-bold leading-[1.2] text-foreground group-hover:text-brand-teal'>
                 {p.name}
               </span>
               <span className='font-price text-lg font-semibold leading-[1.2] text-foreground'>

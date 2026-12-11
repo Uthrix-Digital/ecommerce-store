@@ -37,7 +37,7 @@ const FeaturedBannerCard = ({
             height={178}
             className='absolute inset-0 size-full'
           />
-          <p className='relative w-[216px] text-center font-heading text-[30px] font-bold leading-[1.4] text-brand-teal md:text-4xl'>
+          <p className='relative w-[216px] text-center font-heading text-[30px] font-bold leading-[1.4] text-brand-navy md:text-4xl'>
             {title}
           </p>
         </div>
@@ -65,7 +65,7 @@ const FeaturedBannerCard = ({
       />
       <div className='relative ml-auto mr-4 flex w-[55%] flex-col gap-6 md:mr-8 md:w-[331px] md:gap-8'>
         <div className='flex flex-col gap-2'>
-          <h3 className='font-heading text-2xl font-bold leading-[1.4] text-brand-teal md:text-[34px]'>
+          <h3 className='font-heading text-2xl font-bold leading-[1.4] text-brand-navy md:text-[34px]'>
             {title}
           </h3>
           {description && (

@@ -33,7 +33,7 @@ const BlogSidebar = async ({
           <button
             type='submit'
             aria-label='Search'
-            className='absolute right-1 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-brand-blue text-white transition-opacity hover:opacity-90'
+            className='absolute right-1 top-1/2 flex size-7 -translate-y-1/2 items-center justify-center rounded-full bg-brand-teal text-white transition-opacity hover:opacity-90'
           >
             <SearchIcon className='size-3.5' strokeWidth={2.5} />
           </button>
@@ -54,8 +54,8 @@ const BlogSidebar = async ({
                         : `/blog?category=${encodeURIComponent(c)}`
                     }
                     className={cn(
-                      'flex items-center gap-2 text-sm font-semibold hover:text-brand-blue',
-                      active ? 'text-brand-blue' : 'text-[#171717]'
+                      'flex items-center gap-2 text-sm font-semibold hover:text-brand-teal',
+                      active ? 'text-brand-teal' : 'text-[#171717]'
                     )}
                   >
                     <Image
@@ -95,7 +95,7 @@ const BlogSidebar = async ({
                       className='object-cover'
                     />
                   </div>
-                  <span className='line-clamp-3 font-semibold leading-tight text-brand-ink group-hover:text-brand-blue'>
+                  <span className='line-clamp-3 font-semibold leading-tight text-brand-ink group-hover:text-brand-teal'>
                     {p.title}
                   </span>
                 </Link>
@@ -119,8 +119,8 @@ const BlogSidebar = async ({
                     className={cn(
                       'block rounded-md border px-3 py-1.5 text-xs transition-colors',
                       active
-                        ? 'border-brand-blue bg-brand-blue text-white'
-                        : 'border-brand-line text-brand-ink2 hover:border-brand-blue hover:text-brand-blue'
+                        ? 'border-brand-teal bg-brand-teal text-white'
+                        : 'border-brand-line text-brand-ink2 hover:border-brand-teal hover:text-brand-teal'
                     )}
                   >
                     {t}
@@ -134,10 +134,10 @@ const BlogSidebar = async ({
 
       {/* Promo banner */}
       <div className='relative flex min-h-[420px] flex-col items-center overflow-hidden rounded-[10px] bg-gradient-to-b from-[#f6a6c1] to-[#f9c6d6] px-5 pt-14 text-center'>
-        <p className='font-heading text-2xl font-bold leading-[1.3] text-brand-teal'>
+        <p className='font-heading text-2xl font-bold leading-[1.3] text-brand-navy'>
           Dream Toys at Delightful Prices!
         </p>
-        <p className='mt-3 text-sm font-medium text-brand-teal'>
+        <p className='mt-3 text-sm font-medium text-brand-navy'>
           New arrivals every week for little explorers
         </p>
         <PillButton href='/search' className='mt-6 h-10 w-[150px] text-sm'>

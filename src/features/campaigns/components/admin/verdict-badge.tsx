@@ -6,7 +6,7 @@ import {
 
 const tone: Record<CampaignVerdict, string> = {
   SCALE: 'bg-brand-green/10 text-[#1b8a09]',
-  PROFITABLE: 'bg-brand-blue/10 text-brand-blue',
+  PROFITABLE: 'bg-brand-teal/10 text-brand-teal',
   LOSING: 'bg-brand-red/10 text-red-700',
   NO_SPEND: 'bg-muted text-muted-foreground',
 };

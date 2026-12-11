@@ -35,8 +35,8 @@ const ProductTabs = ({
             className={cn(
               'border-b-[3px] pb-1.5 text-lg font-medium leading-[1.4] transition-colors md:text-xl',
               tab === t.id
-                ? 'border-brand-blue text-brand-ink'
-                : 'border-transparent text-brand-ink hover:text-brand-blue'
+                ? 'border-brand-teal text-brand-ink'
+                : 'border-transparent text-brand-ink hover:text-brand-teal'
             )}
           >
             {t.label}

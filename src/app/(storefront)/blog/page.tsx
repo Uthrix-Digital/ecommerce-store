@@ -56,7 +56,7 @@ const BlogPage = async (props: {
             <div className='flex flex-wrap items-center gap-2'>
               <Link
                 href='/blog'
-                className='flex items-center gap-1 rounded-full bg-brand-pink px-3 py-1.5 text-sm font-semibold text-brand-ink2 hover:bg-brand-pink/70'
+                className='flex items-center gap-1 rounded-full bg-brand-teal-soft px-3 py-1.5 text-sm font-semibold text-brand-ink2 hover:bg-brand-teal-soft/70'
               >
                 {filter}
                 <X className='size-3.5' aria-label='Clear filter' />
@@ -72,7 +72,7 @@ const BlogPage = async (props: {
               <p className='font-heading text-2xl font-bold'>No posts found</p>
               <Link
                 href='/blog'
-                className='rounded-full bg-brand-yellow px-6 py-2.5 font-bold text-brand-ink'
+                className='rounded-full bg-brand-teal px-6 py-2.5 font-bold text-white'
               >
                 See all posts
               </Link>

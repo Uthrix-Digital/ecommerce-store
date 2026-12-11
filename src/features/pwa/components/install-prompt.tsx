@@ -157,7 +157,7 @@ const InstallPrompt = () => {
           <button
             type='button'
             onClick={install}
-            className='h-9 shrink-0 rounded-full bg-brand-blue px-4 text-sm font-bold text-white'
+            className='h-9 shrink-0 rounded-full bg-brand-teal px-4 text-sm font-bold text-white'
           >
             Install
           </button>
@@ -185,7 +185,7 @@ const InstallPrompt = () => {
           </DrawerHeader>
           <ol className='flex flex-col gap-4 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-brand-ink'>
             <li className='flex items-center gap-3'>
-              <span className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-pink text-brand-blue'>
+              <span className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-teal-soft text-brand-teal'>
                 <Share className='size-5' />
               </span>
               <span>
@@ -193,7 +193,7 @@ const InstallPrompt = () => {
               </span>
             </li>
             <li className='flex items-center gap-3'>
-              <span className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-pink text-brand-blue'>
+              <span className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-teal-soft text-brand-teal'>
                 <SquarePlus className='size-5' />
               </span>
               <span>

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { siteConfig } from '@/config/site';
 
 const inputClass =
-  'w-full rounded-[10px] border-2 border-brand-line bg-white px-3.5 text-base text-brand-ink placeholder:text-brand-gray focus:border-brand-blue focus:outline-none';
+  'w-full rounded-[10px] border-2 border-brand-line bg-white px-3.5 text-base text-brand-ink placeholder:text-brand-gray focus:border-brand-teal focus:outline-none';
 
 // No contact backend yet: "Send" opens the visitor's email app with the
 // message pre-filled and addressed to the store's support email.
@@ -78,7 +78,7 @@ const ContactForm = () => {
       <div className='flex flex-wrap items-center gap-4 pt-4'>
         <button
           type='submit'
-          className='h-[50px] w-[100px] rounded-[10px] bg-brand-blue text-lg text-white transition-opacity hover:opacity-90'
+          className='h-[50px] w-[100px] rounded-[10px] bg-brand-teal text-lg text-white transition-opacity hover:opacity-90'
         >
           Send
         </button>
@@ -88,7 +88,7 @@ const ContactForm = () => {
             write to{' '}
             <a
               href={`mailto:${siteConfig.contact.email}`}
-              className='font-semibold text-brand-blue'
+              className='font-semibold text-brand-teal'
             >
               {siteConfig.contact.email}
             </a>

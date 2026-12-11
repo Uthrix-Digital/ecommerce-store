@@ -127,7 +127,7 @@ const PaymentMethodForm = ({
                           className={cn(
                             'flex items-center gap-3 space-y-0 rounded-[10px] border px-4 py-3.5 transition-colors',
                             selected
-                              ? 'border-brand-blue bg-brand-blue/5'
+                              ? 'border-brand-teal bg-brand-teal/5'
                               : 'border-brand-line'
                           )}
                         >
@@ -135,7 +135,7 @@ const PaymentMethodForm = ({
                             <RadioGroupItem
                               value={paymentMethod}
                               checked={selected}
-                              className='border-brand-blue text-brand-blue'
+                              className='border-brand-teal text-brand-teal'
                             />
                           </FormControl>
                           <FormLabel className='flex flex-1 cursor-pointer items-center justify-between gap-3 font-normal'>
@@ -149,7 +149,7 @@ const PaymentMethodForm = ({
                                 </span>
                               )}
                             </span>
-                            <Icon className='size-6 shrink-0 text-brand-blue' />
+                            <Icon className='size-6 shrink-0 text-brand-teal' />
                           </FormLabel>
                         </FormItem>
                       );
@@ -166,7 +166,7 @@ const PaymentMethodForm = ({
           <button
             type='submit'
             disabled={isPending}
-            className='flex h-12 items-center justify-center gap-2 rounded-lg bg-brand-blue md:h-[38px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70'
+            className='flex h-12 items-center justify-center gap-2 rounded-lg bg-brand-teal md:h-[38px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70'
           >
             {isPending && <Loader className='size-4 animate-spin' />}
             Continue to review

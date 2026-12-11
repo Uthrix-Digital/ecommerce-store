@@ -19,6 +19,10 @@ import {
 } from '@/features/bag/components/bag-table';
 import { Bag } from '@/features/bag/types';
 import { formatCurrency, round2 } from '@/lib/utils';
+import {
+  headerBadgeClass,
+  headerIconClass,
+} from '@/components/layout/header/styles';
 
 // Header bag icon that opens the bag in a panel on the right, like the
 // category drawer on the left. The full bag page stays one click away.
@@ -30,13 +34,11 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
     <Drawer direction='right'>
       <DrawerTrigger
         aria-label={`Bag (${count} items)`}
-        className='relative inline-flex size-10 items-center justify-center text-brand-ink'
+        className={headerIconClass}
       >
-        <ShoppingBag className='size-[26px]' strokeWidth={1.75} />
+        <ShoppingBag className='size-5' strokeWidth={1.9} />
         {count > 0 && (
-          <span className='absolute right-0.5 top-1 flex size-[15px] items-center justify-center rounded-full bg-[#E3B110] font-price text-[10px] font-medium leading-none text-black'>
-            {count > 9 ? '9+' : count}
-          </span>
+          <span className={headerBadgeClass}>{count > 9 ? '9+' : count}</span>
         )}
       </DrawerTrigger>
       <DrawerContent className='left-auto right-0 mt-0 h-full w-full max-w-sm rounded-none rounded-l-[10px] outline-none'>
@@ -51,7 +53,7 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
                 : `${count} ${count === 1 ? 'item' : 'items'}`}
             </DrawerDescription>
           </div>
-          <DrawerClose className='inline-flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-brand-line text-brand-ink transition-colors hover:bg-brand-blue/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
+          <DrawerClose className='inline-flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-brand-line text-brand-ink transition-colors hover:bg-brand-teal/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
             <XIcon className='size-5' />
             <span className='sr-only'>Close bag</span>
           </DrawerClose>
@@ -69,7 +71,7 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
             <DrawerClose asChild>
               <Link
                 href='/search'
-                className='rounded-full bg-brand-yellow px-6 py-2.5 font-bold text-brand-ink'
+                className='rounded-full bg-brand-teal px-6 py-2.5 font-bold text-white'
               >
                 Start shopping
               </Link>
@@ -101,7 +103,7 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
                     <DrawerClose asChild>
                       <Link
                         href={`/product/${item.slug}`}
-                        className='line-clamp-2 font-semibold leading-tight text-brand-ink hover:text-brand-blue'
+                        className='line-clamp-2 font-semibold leading-tight text-brand-ink hover:text-brand-teal'
                       >
                         {item.name}
                       </Link>
@@ -136,7 +138,7 @@ const BagDrawer = ({ bag }: { bag?: Bag }) => {
             <DrawerClose asChild>
               <Link
                 href='/bag'
-                className='flex h-12 items-center justify-center rounded-lg bg-brand-yellow font-semibold text-brand-ink transition-opacity hover:opacity-90'
+                className='flex h-12 items-center justify-center rounded-lg bg-brand-teal font-semibold text-white transition-colors hover:bg-brand-teal-deep'
               >
                 View bag
               </Link>

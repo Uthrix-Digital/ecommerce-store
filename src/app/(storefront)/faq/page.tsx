@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/faq' },
 };
 
-const linkClass = 'font-semibold text-brand-blue hover:underline';
+const linkClass = 'font-semibold text-brand-teal hover:underline';
 
 // Answers describe how the store currently works (see features/bag/pricing.ts,
 // config PAYMENT_METHODS and the orders flow). Update them if that changes.
@@ -118,7 +118,7 @@ const FaqPage = () => {
         <div className='flex flex-col rounded-[10px] border-2 border-brand-line px-5 py-4 md:px-[30px] md:py-6'>
           {FAQS.map((item, i) => (
             <details key={item.q} open={i === 0} className='group py-3'>
-              <summary className='flex cursor-pointer list-none items-center gap-4 text-lg text-brand-ink transition-colors hover:text-brand-blue md:text-[22px] [&::-webkit-details-marker]:hidden'>
+              <summary className='flex cursor-pointer list-none items-center gap-4 text-lg text-brand-ink transition-colors hover:text-brand-teal md:text-[22px] [&::-webkit-details-marker]:hidden'>
                 <Plus
                   className='size-6 shrink-0 group-open:hidden'
                   strokeWidth={1.5}

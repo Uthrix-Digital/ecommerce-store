@@ -248,8 +248,8 @@ const SearchPage = async (props: {
                   <Link
                     href={getFilterUrl({ c: x.category })}
                     className={cn(
-                      'flex items-center gap-2 font-bold leading-[1.2] hover:text-brand-blue',
-                      active ? 'text-brand-blue' : 'text-[#171717]'
+                      'flex items-center gap-2 font-bold leading-[1.2] hover:text-brand-teal',
+                      active ? 'text-brand-teal' : 'text-[#171717]'
                     )}
                   >
                     <Image
@@ -361,7 +361,7 @@ const SearchPage = async (props: {
                 <Link
                   key={chip.label}
                   href={chip.href}
-                  className='flex items-center gap-1 rounded-full bg-brand-pink px-3 py-1.5 text-sm font-semibold text-brand-ink2 hover:bg-brand-pink/70'
+                  className='flex items-center gap-1 rounded-full bg-brand-teal-soft px-3 py-1.5 text-sm font-semibold text-brand-ink2 hover:bg-brand-teal-soft/70'
                 >
                   {chip.label}
                   <X className='size-3.5' aria-label='Remove filter' />
@@ -369,7 +369,7 @@ const SearchPage = async (props: {
               ))}
               <Link
                 href='/search'
-                className='px-2 text-sm font-semibold text-brand-blue hover:underline'
+                className='px-2 text-sm font-semibold text-brand-teal hover:underline'
               >
                 Clear all
               </Link>
@@ -384,7 +384,7 @@ const SearchPage = async (props: {
               </p>
               <Link
                 href='/search'
-                className='rounded-full bg-brand-yellow px-6 py-2.5 font-bold text-brand-ink'
+                className='rounded-full bg-brand-teal px-6 py-2.5 font-bold text-white'
               >
                 Show all toys
               </Link>

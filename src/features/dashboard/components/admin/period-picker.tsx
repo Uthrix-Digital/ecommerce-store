@@ -33,8 +33,8 @@ const PeriodPicker = ({
             className={cn(
               'rounded-full border px-3 py-1 text-xs font-medium transition-colors',
               active
-                ? 'border-brand-blue bg-brand-blue text-white'
-                : 'bg-background hover:border-brand-blue'
+                ? 'border-brand-teal bg-brand-teal text-white'
+                : 'bg-background hover:border-brand-teal'
             )}
           >
             {RANGE_LABELS[preset]}

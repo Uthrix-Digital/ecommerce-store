@@ -177,7 +177,7 @@ const SecuritySection = ({
           <h3 className='font-semibold text-brand-ink'>Sign-in methods</h3>
           <ul className='grid gap-3 sm:grid-cols-2'>
             <SignInMethod
-              icon={<MailIcon className='size-5 text-brand-blue' />}
+              icon={<MailIcon className='size-5 text-brand-teal' />}
               label='Email & password'
               connected={hasPassword}
             />

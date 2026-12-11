@@ -40,7 +40,7 @@ const LegalPage = ({
                 <li key={s.id}>
                   <a
                     href={`#${s.id}`}
-                    className='flex gap-2 text-brand-ink2 hover:text-brand-blue'
+                    className='flex gap-2 text-brand-ink2 hover:text-brand-teal'
                   >
                     <span className='w-5 shrink-0 text-brand-gray'>
                       {i + 1}.
@@ -58,7 +58,7 @@ const LegalPage = ({
               <section
                 key={s.id}
                 id={s.id}
-                className='flex scroll-mt-6 flex-col gap-3 [&_a]:font-semibold [&_a]:text-brand-blue hover:[&_a]:underline [&_li]:pl-1 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5'
+                className='flex scroll-mt-6 flex-col gap-3 [&_a]:font-semibold [&_a]:text-brand-teal hover:[&_a]:underline [&_li]:pl-1 [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5'
               >
                 <h2 className='text-xl font-bold text-brand-ink'>
                   {i + 1}. {s.title}

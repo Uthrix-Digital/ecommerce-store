@@ -5,8 +5,8 @@ import { Lock } from 'lucide-react';
 // once the order exists (features/orders/components/bank-transfer-payment.tsx),
 // so browsing the store or starting checkout never reveals them.
 const BankTransferNote = () => (
-  <div className='flex gap-3 rounded-[10px] bg-brand-blue/5 px-4 py-3 text-sm text-brand-ink2'>
-    <Lock className='mt-0.5 size-4 shrink-0 text-brand-blue' />
+  <div className='flex gap-3 rounded-[10px] bg-brand-teal/5 px-4 py-3 text-sm text-brand-ink2'>
+    <Lock className='mt-0.5 size-4 shrink-0 text-brand-teal' />
     <p>
       Once you place your order, we&apos;ll show you our bank details and the
       exact amount to transfer. Then upload the payment slip on your order page,

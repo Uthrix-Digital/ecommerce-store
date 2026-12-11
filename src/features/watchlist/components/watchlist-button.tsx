@@ -32,7 +32,7 @@ const WatchlistButton = ({
       }
       title={watched ? 'Remove from watchlist' : 'Save to watchlist'}
       className={cn(
-        'flex size-9 items-center justify-center rounded-full bg-white/90 text-brand-ink shadow-sm transition hover:scale-110 hover:text-brand-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue sm:size-10',
+        'flex size-9 items-center justify-center rounded-full bg-white/90 text-brand-ink shadow-sm transition hover:scale-110 hover:text-brand-red focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal sm:size-10',
         className
       )}
     >

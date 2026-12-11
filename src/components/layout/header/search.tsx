@@ -1,24 +1,30 @@
 import { Search as SearchIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
+// Header search: a rounded field that submits to /search?q=
 const Search = ({ className }: { className?: string }) => {
   return (
-    <form action='/search' method='GET' className={cn('w-full', className)}>
-      <div className='relative flex h-[50px] w-full items-center rounded-[26px] border-2 border-brand-line bg-white'>
+    <form
+      action='/search'
+      method='GET'
+      role='search'
+      className={cn('w-full', className)}
+    >
+      <div className='relative flex h-11 w-full items-center rounded-full border border-brand-line bg-white transition-colors focus-within:border-brand-teal focus-within:ring-2 focus-within:ring-brand-teal/15'>
         <input
           name='q'
-          type='text'
-          placeholder='Search'
+          type='search'
+          placeholder='Search for toys, gifts…'
           aria-label='Search products'
-          className='h-full w-full rounded-[26px] bg-transparent pl-5 pr-14 text-base font-semibold text-brand-ink placeholder:text-brand-gray focus:outline-none'
+          // 16px on phones so iOS doesn't zoom into the field
+          className='h-full w-full rounded-full bg-transparent pl-5 pr-12 text-base font-medium text-brand-navy placeholder:text-brand-gray focus:outline-none md:text-sm [&::-webkit-search-cancel-button]:hidden'
         />
-        {/* Sits inside the field, vertically centred */}
         <button
           type='submit'
           aria-label='Search'
-          className='absolute right-1.5 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-brand-blue text-white transition-opacity hover:opacity-90'
+          className='absolute right-1 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-brand-navy transition-colors hover:bg-brand-teal hover:text-white'
         >
-          <SearchIcon className='size-4' strokeWidth={2.5} />
+          <SearchIcon className='size-[18px]' strokeWidth={2.25} />
         </button>
       </div>
     </form>

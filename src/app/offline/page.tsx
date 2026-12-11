@@ -25,8 +25,8 @@ const OfflinePage = () => {
         unoptimized
         className='h-12 w-auto'
       />
-      <div className='flex size-20 items-center justify-center rounded-full bg-brand-pink'>
-        <WifiOff className='size-9 text-brand-blue' />
+      <div className='flex size-20 items-center justify-center rounded-full bg-brand-teal-soft'>
+        <WifiOff className='size-9 text-brand-teal' />
       </div>
       <div className='flex max-w-sm flex-col gap-3'>
         <h1 className='font-heading text-3xl font-bold text-brand-ink'>

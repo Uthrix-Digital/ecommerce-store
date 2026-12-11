@@ -111,7 +111,7 @@ const AdminExpensesPage = async (props: {
                 className={cn(
                   'rounded-full border px-3 py-0.5 text-xs font-medium transition-colors',
                   value === category
-                    ? 'border-brand-blue bg-brand-blue text-white'
+                    ? 'border-brand-teal bg-brand-teal text-white'
                     : 'bg-background text-muted-foreground hover:text-foreground'
                 )}
               >

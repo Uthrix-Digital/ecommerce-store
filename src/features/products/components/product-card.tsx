@@ -49,14 +49,14 @@ const ProductCard = ({
       <div className='flex flex-col gap-3'>
         <div className='flex flex-col gap-1.5'>
           <Link href={`/product/${product.slug}`}>
-            <h3 className='line-clamp-1 text-[15px] font-bold leading-[1.2] text-foreground transition-colors group-hover:text-brand-blue sm:text-lg'>
+            <h3 className='line-clamp-1 text-[15px] font-bold leading-[1.2] text-foreground transition-colors group-hover:text-brand-teal sm:text-lg'>
               {product.name}
             </h3>
           </Link>
           <p
             className={cn(
               'font-price text-base font-semibold leading-[1.2] sm:text-lg',
-              inStock ? 'text-brand-green' : 'text-brand-gray'
+              inStock ? 'text-brand-teal' : 'text-brand-gray'
             )}
           >
             {formatCurrency(product.price)}

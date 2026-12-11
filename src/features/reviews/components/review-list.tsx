@@ -56,7 +56,7 @@ const ReviewList = ({
           <p className='text-brand-ink2'>
             Please
             <Link
-              className='px-1.5 font-semibold text-brand-blue hover:underline'
+              className='px-1.5 font-semibold text-brand-teal hover:underline'
               href={`/sign-in?callbackUrl=/product/${productSlug}`}
             >
               sign in

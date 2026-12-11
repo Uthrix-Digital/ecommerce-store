@@ -76,8 +76,8 @@ const Pagination = ({
             className={cn(
               'flex size-[38px] items-center justify-center rounded-full border text-[15px] font-semibold transition-colors',
               p === current
-                ? 'border-brand-blue bg-brand-blue text-[#f8f6f6]'
-                : 'border-brand-line bg-white text-[#222424] hover:border-brand-blue hover:text-brand-blue'
+                ? 'border-brand-teal bg-brand-teal text-[#f8f6f6]'
+                : 'border-brand-line bg-white text-[#222424] hover:border-brand-teal hover:text-brand-teal'
             )}
           >
             {p}

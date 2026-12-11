@@ -46,7 +46,7 @@ const ContactPage = () => {
             const content = (
               <>
                 <Icon
-                  className='size-9 text-brand-blue'
+                  className='size-9 text-brand-teal'
                   strokeWidth={1.25}
                   aria-hidden
                 />
@@ -63,7 +63,7 @@ const ContactPage = () => {
                 {card.href ? (
                   <a
                     href={card.href}
-                    className='flex h-full min-h-[162px] flex-col items-center justify-center gap-3 rounded-[10px] border border-brand-line px-6 py-6 text-center transition-colors hover:border-brand-blue'
+                    className='flex h-full min-h-[162px] flex-col items-center justify-center gap-3 rounded-[10px] border border-brand-line px-6 py-6 text-center transition-colors hover:border-brand-teal'
                   >
                     {content}
                   </a>
@@ -96,7 +96,7 @@ const ContactPage = () => {
                 className='absolute inset-0 size-full'
               />
               <div className='relative flex w-[240px] flex-col items-center gap-2 text-center md:w-[290px]'>
-                <p className='font-heading text-[26px] font-bold leading-[1.2] text-brand-teal md:text-[32px]'>
+                <p className='font-heading text-[26px] font-bold leading-[1.2] text-brand-navy md:text-[32px]'>
                   We&apos;re here to help
                 </p>
                 <p className='text-sm font-medium text-brand-slate'>

@@ -7,6 +7,26 @@
     @apply max-w-7xl lg:mx-auto p-5 md:px-10 w-full;
   }
 
+  /* Scalloped "cloud" edge between a white and a tinted section. Put it on
+     the tinted section; --cloud is the colour of the section above. */
+  .cloud-top {
+    position: relative;
+  }
+  .cloud-top::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: -1px;
+    height: 22px;
+    background: radial-gradient(
+        circle at 50% 0,
+        var(--cloud, #fff) 21px,
+        transparent 22px
+      )
+      0 0 / 56px 22px repeat-x;
+    pointer-events: none;
+  }
+
   .flex-start {
     @apply flex justify-start items-center;
   }
@@ -19,11 +39,25 @@
   }
 
   .section-title {
-    @apply font-heading font-bold text-[28px] leading-[1.2] text-foreground md:text-[38px];
+    @apply font-heading font-bold text-[26px] leading-[1.2] tracking-tight text-brand-navy md:text-[34px];
   }
 
   .section-subtitle {
-    @apply font-medium text-base leading-[1.4] text-foreground md:text-xl;
+    @apply text-[15px] font-medium leading-[1.6] text-brand-body md:text-base;
+  }
+
+  /* Shared storefront surfaces from the redesign */
+  .card-surface {
+    @apply rounded-2xl border border-brand-line bg-white;
+  }
+  .icon-circle {
+    @apply inline-flex size-11 items-center justify-center rounded-full border border-brand-line bg-white text-brand-navy transition-colors hover:border-brand-teal hover:text-brand-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
+  }
+  .btn-pill {
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-full bg-brand-teal px-6 text-sm font-bold text-white transition-colors hover:bg-brand-teal-deep focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-60;
+  }
+  .btn-pill-light {
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-6 text-sm font-bold text-brand-navy shadow-soft transition-colors hover:bg-brand-navy hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
   }
 
   .h1-bold {
@@ -88,31 +122,31 @@
 
 @layer base {
   :root {
-    /* Rainbow Rattles palette (Figma: Baby toys store template) */
+    /* KOKOKIDS palette (tailwind.config.ts `brand` has the hex values) */
     --background: 0 0% 100%;
-    --foreground: 0 0% 10%; /* #191919 */
+    --foreground: 193 59% 16%; /* navy #113742 */
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 10%;
+    --card-foreground: 193 59% 16%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 10%;
-    --primary: 197 84% 38%; /* #0F83B2 */
-    --primary-foreground: 0 0% 97%;
-    --secondary: 54 100% 57%; /* #FFE926 */
-    --secondary-foreground: 0 0% 10%;
-    --muted: 0 0% 95%; /* #F2F2F2 */
-    --muted-foreground: 0 0% 50%; /* #7F7F7F */
-    --accent: 300 44% 95%; /* #F8EDF8 */
-    --accent-foreground: 0 0% 18%;
-    --destructive: 0 83% 70%; /* #F27373 */
+    --popover-foreground: 193 59% 16%;
+    --primary: 176 100% 26%; /* teal #00857C (AA with white text) */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 173 52% 94%; /* soft teal #E6F7F5 */
+    --secondary-foreground: 193 59% 16%;
+    --muted: 192 29% 97%; /* #F4F8F9 */
+    --muted-foreground: 193 13% 41%; /* #5A6F75 */
+    --accent: 173 52% 94%;
+    --accent-foreground: 193 59% 16%;
+    --destructive: 358 75% 59%; /* #E5484D */
     --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 83%; /* #D4D4D4 */
-    --input: 0 0% 83%;
-    --ring: 197 84% 38%;
-    --chart-1: 197 84% 38%;
-    --chart-2: 54 100% 57%;
-    --chart-3: 0 83% 70%;
-    --chart-4: 113 88% 40%;
-    --chart-5: 195 85% 47%;
+    --border: 192 22% 91%; /* #E3EBED */
+    --input: 192 22% 91%;
+    --ring: 176 100% 26%;
+    --chart-1: 176 100% 26%;
+    --chart-2: 51 94% 49%;
+    --chart-3: 29 98% 52%;
+    --chart-4: 133 67% 37%;
+    --chart-5: 176 99% 37%;
     --radius: 0.75rem;
   }
 }
@@ -137,11 +171,11 @@
   @apply pointer-events-none absolute inset-0 h-full w-full appearance-none bg-transparent;
 }
 .price-range input[type='range']::-webkit-slider-thumb {
-  @apply pointer-events-auto h-5 w-5 cursor-pointer appearance-none rounded-full border-2 border-white bg-brand-blue;
+  @apply pointer-events-auto h-5 w-5 cursor-pointer appearance-none rounded-full border-2 border-white bg-brand-teal;
 }
 .price-range input[type='range']::-moz-range-thumb {
-  @apply pointer-events-auto h-5 w-5 cursor-pointer rounded-full border-2 border-white bg-brand-blue;
+  @apply pointer-events-auto h-5 w-5 cursor-pointer rounded-full border-2 border-white bg-brand-teal;
 }
 .price-range input[type='range']:focus-visible::-webkit-slider-thumb {
-  @apply ring-2 ring-brand-blue ring-offset-2;
+  @apply ring-2 ring-brand-teal ring-offset-2;
 }

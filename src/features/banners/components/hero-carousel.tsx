@@ -73,7 +73,7 @@ const SlideLink = ({ slide, eager }: { slide: Slide; eager: boolean }) => {
 };
 
 const arrowClass =
-  'flex-center absolute top-1/2 z-10 size-9 -translate-y-1/2 rounded-full bg-white/40 text-white backdrop-blur-sm transition hover:bg-white/70 hover:text-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue md:size-12';
+  'flex-center absolute top-1/2 z-10 size-9 -translate-y-1/2 rounded-full bg-white/40 text-white backdrop-blur-sm transition hover:bg-white/70 hover:text-brand-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal md:size-12';
 
 // Home page hero: admin-managed slides that advance every HERO_AUTOPLAY_MS,
 // pause while hovered, and keep going after a manual move.
@@ -160,7 +160,7 @@ const HeroCarousel = ({ slides }: { slides: Slide[] }) => {
                   onClick={() => go(() => api?.scrollTo(index))}
                   className={cn(
                     'h-2 rounded-full bg-white/70 shadow transition-all',
-                    index === selected ? 'w-6 bg-brand-blue' : 'w-2'
+                    index === selected ? 'w-6 bg-brand-teal' : 'w-2'
                   )}
                 />
               ))}

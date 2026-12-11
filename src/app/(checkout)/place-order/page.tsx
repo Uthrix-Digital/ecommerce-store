@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 const EditLink = ({ href }: { href: string }) => (
   <Link
     href={href}
-    className='rounded-lg border border-brand-line px-3 py-1 text-sm font-semibold text-brand-blue hover:border-brand-blue'
+    className='rounded-lg border border-brand-line px-3 py-1 text-sm font-semibold text-brand-teal hover:border-brand-teal'
   >
     Edit
   </Link>
@@ -72,7 +72,7 @@ const PlaceOrderPage = async () => {
             action={<EditLink href='/payment-method' />}
           >
             <p className='flex items-center gap-2 font-semibold text-brand-ink'>
-              <span className='size-3 rounded-full border-[3px] border-brand-blue' />
+              <span className='size-3 rounded-full border-[3px] border-brand-teal' />
               {paymentMethodLabel(paymentMethod)}
             </p>
             {bankTransfer && <BankTransferNote />}

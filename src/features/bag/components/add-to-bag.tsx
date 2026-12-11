@@ -23,7 +23,7 @@ const AddToBag = ({
 }) => {
   const lg = size === 'lg';
   const stepButtonClass = cn(
-    'flex items-center justify-center hover:bg-brand-blue/10 disabled:opacity-60',
+    'flex items-center justify-center hover:bg-brand-teal/10 disabled:opacity-60',
     lg ? 'w-12' : 'w-[34px]'
   );
   const router = useRouter();
@@ -95,7 +95,7 @@ const AddToBag = ({
     <div className='flex flex-wrap items-center gap-3'>
       <div
         className={cn(
-          'flex items-stretch overflow-hidden rounded-lg border-2 border-brand-blue text-brand-blue',
+          'flex items-stretch overflow-hidden rounded-lg border-2 border-brand-teal text-brand-teal',
           lg ? 'h-12' : 'h-[34px]'
         )}
       >
@@ -108,9 +108,9 @@ const AddToBag = ({
         >
           <Minus className='size-4' />
         </button>
-        <span className='flex min-w-[54px] items-center justify-center border-x-2 border-brand-blue font-semibold text-brand-ink'>
+        <span className='flex min-w-[54px] items-center justify-center border-x-2 border-brand-teal font-semibold text-brand-ink'>
           {isPending ? (
-            <Loader className='size-4 animate-spin text-brand-blue' />
+            <Loader className='size-4 animate-spin text-brand-teal' />
           ) : (
             existItem.qty
           )}
@@ -127,7 +127,7 @@ const AddToBag = ({
       </div>
       <Link
         href='/bag'
-        className='text-sm font-semibold text-brand-blue hover:underline'
+        className='text-sm font-semibold text-brand-teal hover:underline'
       >
         View bag
       </Link>
@@ -138,7 +138,7 @@ const AddToBag = ({
       onClick={handleAddToBag}
       disabled={isPending}
       className={cn(
-        'inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-blue px-4 font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70',
+        'inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand-teal px-4 font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70',
         lg ? 'h-12 text-base' : 'h-[34px] text-sm'
       )}
     >

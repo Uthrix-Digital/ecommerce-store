@@ -26,7 +26,7 @@ const CopyButton = ({ value, label }: { value: string; label: string }) => {
           .catch(() => {})
       }
       aria-label={copied ? `${label} copied` : `Copy ${label}`}
-      className='inline-flex size-8 shrink-0 items-center justify-center rounded-md text-brand-blue hover:bg-brand-blue/10'
+      className='inline-flex size-8 shrink-0 items-center justify-center rounded-md text-brand-teal hover:bg-brand-teal/10'
     >
       {copied ? <Check className='size-4' /> : <Copy className='size-4' />}
     </button>
@@ -64,7 +64,7 @@ const BankDetails = ({
   return (
     <div className='flex flex-col gap-3'>
       {amount && (
-        <dl className='rounded-[10px] bg-brand-blue/5 px-4 py-1 text-sm'>
+        <dl className='rounded-[10px] bg-brand-teal/5 px-4 py-1 text-sm'>
           {/* Copy the plain number: banking apps don't accept "Rs" or commas */}
           <Row label='Amount' value={formatCurrency(amount)} copy={amount} />
         </dl>
@@ -77,7 +77,7 @@ const BankDetails = ({
       {accounts.map((account) => (
         <dl
           key={account.id}
-          className='flex flex-col divide-y divide-brand-line rounded-[10px] bg-brand-blue/5 px-4 py-1 text-sm'
+          className='flex flex-col divide-y divide-brand-line rounded-[10px] bg-brand-teal/5 px-4 py-1 text-sm'
         >
           <Row label='Bank' value={account.bankName} />
           {account.branch && <Row label='Branch' value={account.branch} />}

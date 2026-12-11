@@ -31,7 +31,7 @@ const ProductListItem = ({ product, bag }: { product: Product; bag?: Bag }) => {
       <div className='flex flex-col gap-4'>
         <div className='flex flex-col gap-2'>
           <Link href={`/product/${product.slug}`}>
-            <h3 className='text-lg font-bold leading-[1.2] text-foreground group-hover:text-brand-blue'>
+            <h3 className='text-lg font-bold leading-[1.2] text-foreground group-hover:text-brand-teal'>
               {product.name}
             </h3>
           </Link>
@@ -42,7 +42,7 @@ const ProductListItem = ({ product, bag }: { product: Product; bag?: Bag }) => {
         <p
           className={
             inStock
-              ? 'font-price text-lg font-semibold leading-[1.2] text-brand-green'
+              ? 'font-price text-lg font-semibold leading-[1.2] text-brand-teal'
               : 'font-price text-lg font-semibold leading-[1.2] text-brand-gray'
           }
         >

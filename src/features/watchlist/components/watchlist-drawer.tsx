@@ -18,9 +18,13 @@ import AddToBag from '@/features/bag/components/add-to-bag';
 import { Bag } from '@/features/bag/types';
 import { useWatchlist } from '@/features/watchlist/components/watchlist-provider';
 import { cn, formatCurrency } from '@/lib/utils';
+import {
+  headerBadgeClass,
+  headerIconClass,
+} from '@/components/layout/header/styles';
 
 const footerButtonClass =
-  'flex h-12 items-center justify-center rounded-lg bg-brand-yellow font-semibold text-brand-ink transition-opacity hover:opacity-90';
+  'flex h-12 items-center justify-center rounded-lg bg-brand-teal font-semibold text-white transition-colors hover:bg-brand-teal-deep';
 
 // Header heart: opens the saved products in a panel on the right, like the
 // bag drawer, with the full /watchlist page one click away.
@@ -35,13 +39,11 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
     <Drawer direction='right'>
       <DrawerTrigger
         aria-label={`Watchlist (${count} ${count === 1 ? 'item' : 'items'})`}
-        className='relative inline-flex size-10 items-center justify-center text-brand-ink transition-colors hover:text-brand-blue'
+        className={headerIconClass}
       >
-        <Heart className='size-[26px]' strokeWidth={1.75} />
+        <Heart className='size-5' strokeWidth={1.9} />
         {count > 0 && (
-          <span className='absolute right-0.5 top-1 flex size-[15px] items-center justify-center rounded-full bg-[#E3B110] font-price text-[10px] font-medium leading-none text-black'>
-            {count > 9 ? '9+' : count}
-          </span>
+          <span className={headerBadgeClass}>{count > 9 ? '9+' : count}</span>
         )}
       </DrawerTrigger>
       <DrawerContent className='left-auto right-0 mt-0 h-full w-full max-w-sm rounded-none rounded-l-[10px] outline-none'>
@@ -58,7 +60,7 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
                   : `${count} ${count === 1 ? 'item' : 'items'}`}
             </DrawerDescription>
           </div>
-          <DrawerClose className='inline-flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-brand-line text-brand-ink transition-colors hover:bg-brand-blue/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
+          <DrawerClose className='inline-flex size-10 shrink-0 items-center justify-center rounded-full border-2 border-brand-line text-brand-ink transition-colors hover:bg-brand-teal/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring'>
             <XIcon className='size-5' />
             <span className='sr-only'>Close watchlist</span>
           </DrawerClose>
@@ -74,7 +76,7 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
               <DrawerClose asChild>
                 <Link
                   href={`/sign-in?callbackUrl=${encodeURIComponent(pathname)}`}
-                  className='rounded-full bg-brand-yellow px-6 py-2.5 font-bold text-brand-ink'
+                  className='rounded-full bg-brand-teal px-6 py-2.5 font-bold text-white'
                 >
                   Sign in
                 </Link>
@@ -83,7 +85,7 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
               <DrawerClose asChild>
                 <Link
                   href='/search'
-                  className='rounded-full bg-brand-yellow px-6 py-2.5 font-bold text-brand-ink'
+                  className='rounded-full bg-brand-teal px-6 py-2.5 font-bold text-white'
                 >
                   Start shopping
                 </Link>
@@ -118,7 +120,7 @@ const WatchlistDrawer = ({ bag }: { bag?: Bag }) => {
                       <DrawerClose asChild>
                         <Link
                           href={`/product/${item.slug}`}
-                          className='line-clamp-2 font-semibold leading-tight text-brand-ink hover:text-brand-blue'
+                          className='line-clamp-2 font-semibold leading-tight text-brand-ink hover:text-brand-teal'
                         >
                           {item.name}
                         </Link>

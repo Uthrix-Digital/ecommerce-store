@@ -64,7 +64,7 @@ const StockHistory = ({ movements }: { movements: Movement[] }) => (
                       {' '}
                       <Link
                         href={`/admin/orders/${m.orderId}`}
-                        className='text-brand-blue hover:underline'
+                        className='text-brand-teal hover:underline'
                       >
                         {formatOrderRef(m.orderId)}
                       </Link>

@@ -63,12 +63,12 @@ const AccountSidebar = ({
             alt=''
             width={96}
             height={96}
-            className='size-16 shrink-0 rounded-full object-cover ring-4 ring-brand-blue/10 lg:size-24'
+            className='size-16 shrink-0 rounded-full object-cover ring-4 ring-brand-teal/10 lg:size-24'
           />
         ) : (
           <span
             aria-hidden='true'
-            className='flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-blue font-heading text-2xl font-bold text-white ring-4 ring-brand-blue/10 lg:size-24 lg:text-4xl'
+            className='flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-teal font-heading text-2xl font-bold text-white ring-4 ring-brand-teal/10 lg:size-24 lg:text-4xl'
           >
             {name.charAt(0).toUpperCase() || 'U'}
           </span>
@@ -102,10 +102,10 @@ const AccountSidebar = ({
                   active === id
                     ? id === 'delete'
                       ? 'bg-destructive text-white'
-                      : 'bg-brand-blue text-white'
+                      : 'bg-brand-teal text-white'
                     : id === 'delete'
                       ? 'text-destructive hover:bg-destructive/10'
-                      : 'text-brand-ink2 hover:bg-brand-blue/10 hover:text-brand-blue'
+                      : 'text-brand-ink2 hover:bg-brand-teal/10 hover:text-brand-teal'
                 )}
               >
                 <Icon className='size-4 shrink-0' aria-hidden='true' />
@@ -117,7 +117,7 @@ const AccountSidebar = ({
             <li className='min-w-0 lg:mt-1 lg:border-t lg:border-brand-line lg:pt-1'>
               <Link
                 href='/admin/overview'
-                className='flex h-full items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-semibold leading-tight text-brand-ink2 transition-colors hover:bg-brand-blue/10 hover:text-brand-blue sm:text-sm lg:gap-3 lg:px-4 lg:py-3'
+                className='flex h-full items-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-semibold leading-tight text-brand-ink2 transition-colors hover:bg-brand-teal/10 hover:text-brand-teal sm:text-sm lg:gap-3 lg:px-4 lg:py-3'
               >
                 <LayoutDashboardIcon
                   className='size-4 shrink-0'
@@ -133,7 +133,7 @@ const AccountSidebar = ({
             <form action={signOutUser} className='h-full'>
               <button
                 type='submit'
-                className='flex h-full w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold leading-tight text-brand-ink2 transition-colors hover:bg-brand-blue/10 hover:text-brand-blue sm:text-sm lg:gap-3 lg:px-4 lg:py-3'
+                className='flex h-full w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-[13px] font-semibold leading-tight text-brand-ink2 transition-colors hover:bg-brand-teal/10 hover:text-brand-teal sm:text-sm lg:gap-3 lg:px-4 lg:py-3'
               >
                 <LogOutIcon className='size-4 shrink-0' aria-hidden='true' />
                 Sign out

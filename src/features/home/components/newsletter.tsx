@@ -36,11 +36,11 @@ const Newsletter = () => {
           onChange={(e) => setEmail(e.target.value)}
           placeholder='Enter your email'
           aria-label='Email address'
-          className='h-[50px] min-w-0 flex-1 rounded-[10px] border-2 border-brand-line bg-white px-5 text-base font-semibold text-brand-ink placeholder:text-brand-gray focus:border-brand-blue focus:outline-none'
+          className='h-[50px] min-w-0 flex-1 rounded-[10px] border-2 border-brand-line bg-white px-5 text-base font-semibold text-brand-ink placeholder:text-brand-gray focus:border-brand-teal focus:outline-none'
         />
         <button
           type='submit'
-          className='h-[50px] w-[82px] shrink-0 rounded-[15px] bg-brand-blue text-base font-semibold text-[#f8f8f8] transition-opacity hover:opacity-90'
+          className='h-[50px] w-[82px] shrink-0 rounded-[15px] bg-brand-teal text-base font-semibold text-[#f8f8f8] transition-opacity hover:opacity-90'
         >
           Join
         </button>

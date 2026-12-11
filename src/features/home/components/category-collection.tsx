@@ -25,7 +25,7 @@ const CategoryCollection = ({
             <div className='flex h-[110px] items-end transition-transform duration-300 group-hover:-translate-y-1.5 md:h-[145px]'>
               <CategoryCloud icon={x.icon} index={i} />
             </div>
-            <span className='text-center text-lg font-bold leading-tight text-foreground group-hover:text-brand-blue md:text-xl'>
+            <span className='text-center text-lg font-bold leading-tight text-foreground group-hover:text-brand-teal md:text-xl'>
               {x.name}
             </span>
           </Link>

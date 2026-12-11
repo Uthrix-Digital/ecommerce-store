@@ -28,7 +28,7 @@ const CookieSettingsButton = () => {
         <button
           type='button'
           onClick={reset}
-          className='font-semibold text-brand-blue underline-offset-2 hover:underline'
+          className='font-semibold text-brand-teal underline-offset-2 hover:underline'
         >
           Change cookie choice
         </button>

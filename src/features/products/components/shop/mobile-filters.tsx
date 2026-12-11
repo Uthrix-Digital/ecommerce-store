@@ -34,7 +34,7 @@ const MobileFilters = ({
         <SlidersHorizontal className='size-4' />
         Filters
         {activeCount > 0 && (
-          <span className='flex size-5 items-center justify-center rounded-full bg-brand-blue text-[11px] text-white'>
+          <span className='flex size-5 items-center justify-center rounded-full bg-brand-teal text-[11px] text-white'>
             {activeCount}
           </span>
         )}

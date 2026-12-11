@@ -193,7 +193,7 @@ const ProductDetailsPage = async (props: {
                     target='_blank'
                     rel='noopener noreferrer'
                     aria-label={`Share on ${s.name}`}
-                    className='flex-center size-8 rounded-full bg-brand-blue/10 text-brand-blue transition hover:bg-brand-blue hover:text-white'
+                    className='flex-center size-8 rounded-full bg-brand-teal/10 text-brand-teal transition hover:bg-brand-teal hover:text-white'
                   >
                     <Icon className='size-4' aria-hidden='true' />
                   </a>
@@ -230,7 +230,7 @@ const ProductDetailsPage = async (props: {
                   <dd className='inline'>
                     <Link
                       href={categoryPath(product.category.slug)}
-                      className='hover:text-brand-blue'
+                      className='hover:text-brand-teal'
                     >
                       {product.category.name}
                     </Link>
@@ -267,7 +267,7 @@ const ProductDetailsPage = async (props: {
                     key={m}
                     className='flex items-center gap-1.5 rounded-md border border-brand-line bg-white px-2.5 py-1.5 text-xs font-semibold text-brand-ink2'
                   >
-                    <Banknote className='size-4 text-brand-blue' />
+                    <Banknote className='size-4 text-brand-teal' />
                     {paymentMethodLabel(m)}
                   </li>
                 ))}

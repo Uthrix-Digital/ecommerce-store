@@ -19,8 +19,8 @@ const Menu = async () => {
   const [session, bag] = await Promise.all([getSession(), getHeaderBag()]);
 
   return (
-    <div className='flex items-center gap-2 md:gap-4'>
-      <Search className='hidden w-[260px] xl:block xl:w-[295px]' />
+    <div className='flex items-center gap-2 md:gap-3'>
+      <Search className='mr-1 hidden w-[240px] lg:block xl:w-[260px] 2xl:w-[300px]' />
       {/* Phones: search opens from an icon; bag and account live in the
           bottom tab bar */}
       <MobileSearch />
@@ -41,7 +41,7 @@ const Menu = async () => {
             categories={
               <CategoryDrawer
                 trigger={
-                  <button className='py-2.5 text-left text-base font-bold hover:text-brand-blue'>
+                  <button className='py-2.5 text-left text-base font-bold hover:text-brand-teal'>
                     Categories
                   </button>
                 }

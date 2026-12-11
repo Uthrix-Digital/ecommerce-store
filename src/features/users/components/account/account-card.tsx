@@ -35,7 +35,7 @@ const AccountCard = ({
               'flex size-10 shrink-0 items-center justify-center rounded-xl',
               tone === 'danger'
                 ? 'bg-destructive/10 text-destructive'
-                : 'bg-brand-blue/10 text-brand-blue'
+                : 'bg-brand-teal/10 text-brand-teal'
             )}
           >
             <Icon className='size-5' aria-hidden='true' />
@@ -83,9 +83,9 @@ export const Field = ({
 );
 
 export const primaryButtonClass =
-  'inline-flex h-[38px] items-center justify-center gap-2 rounded-lg bg-brand-blue px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70';
+  'inline-flex h-[38px] items-center justify-center gap-2 rounded-lg bg-brand-teal px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-70';
 
 export const outlineButtonClass =
-  'inline-flex h-[38px] items-center justify-center gap-2 rounded-lg border border-brand-line bg-white px-5 text-sm font-semibold text-brand-ink transition-colors hover:border-brand-blue hover:text-brand-blue disabled:opacity-70';
+  'inline-flex h-[38px] items-center justify-center gap-2 rounded-lg border border-brand-line bg-white px-5 text-sm font-semibold text-brand-ink transition-colors hover:border-brand-teal hover:text-brand-teal disabled:opacity-70';
 
 export default AccountCard;

@@ -96,7 +96,7 @@ const QueueTile = ({
   <Link
     href={href}
     className={cn(
-      'flex items-center gap-3 rounded-lg border bg-background p-3 transition-colors hover:border-brand-blue',
+      'flex items-center gap-3 rounded-lg border bg-background p-3 transition-colors hover:border-brand-teal',
       count > 0 && 'border-brand-orange/50'
     )}
   >
@@ -480,7 +480,7 @@ const AdminOverviewPage = async (props: {
                   ...(params.to ? { to: params.to } : {}),
                   year: String(y),
                 })}`}
-                className='rounded-full border px-3 py-1 hover:border-brand-blue'
+                className='rounded-full border px-3 py-1 hover:border-brand-teal'
               >
                 {y < year ? `← ${y}` : `${y} →`}
               </Link>

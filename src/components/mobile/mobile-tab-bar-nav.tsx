@@ -31,7 +31,7 @@ const TabLabel = ({
     <span className='relative'>
       <Icon className='size-6' strokeWidth={active ? 2.25 : 1.75} />
       {!!badge && (
-        <span className='absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-yellow px-1 font-price text-[10px] font-semibold leading-none text-brand-ink'>
+        <span className='absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-orange px-1 font-price text-[10px] font-semibold leading-none text-white'>
           {badge > 9 ? '9+' : badge}
         </span>
       )}
@@ -110,7 +110,7 @@ const MobileTabBarNav = ({
         }
         className={cn(
           itemClass,
-          tab.active ? 'text-brand-blue' : 'text-brand-gray'
+          tab.active ? 'text-brand-teal' : 'text-brand-gray'
         )}
       >
         <TabLabel {...tab} />

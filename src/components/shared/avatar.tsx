@@ -29,7 +29,7 @@ const Avatar = ({
     <span
       aria-hidden='true'
       className={cn(
-        'flex shrink-0 items-center justify-center rounded-full bg-brand-blue font-bold text-white',
+        'flex shrink-0 items-center justify-center rounded-full bg-brand-teal font-bold text-white',
         sizeClass
       )}
     >

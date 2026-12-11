@@ -40,7 +40,7 @@ const PriceFilter = () => {
         <div className='price-range relative h-[22px] w-full'>
           <div className='absolute inset-x-[10px] top-[6px] h-2.5 bg-brand-line' />
           <div
-            className='absolute top-[6px] h-2.5 bg-brand-blue'
+            className='absolute top-[6px] h-2.5 bg-brand-teal'
             style={{
               left: `calc(10px + (100% - 20px) * ${left / 100})`,
               right: `calc(10px + (100% - 20px) * ${1 - right / 100})`,
@@ -82,7 +82,7 @@ const PriceFilter = () => {
               setRange([MIN, MAX]);
               go('all');
             }}
-            className='font-semibold text-brand-gray hover:text-brand-blue'
+            className='font-semibold text-brand-gray hover:text-brand-teal'
           >
             Reset
           </button>
@@ -90,7 +90,7 @@ const PriceFilter = () => {
         <button
           type='button'
           onClick={() => go(`${lo}-${hi}`)}
-          className='h-[54px] w-[137px] rounded-[15px] bg-brand-blue text-xl font-bold leading-[1.4] text-white transition-opacity hover:opacity-90'
+          className='h-[54px] w-[137px] rounded-[15px] bg-brand-teal text-xl font-bold leading-[1.4] text-white transition-opacity hover:opacity-90'
         >
           Apply
         </button>

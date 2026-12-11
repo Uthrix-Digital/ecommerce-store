@@ -15,7 +15,7 @@ const PillButton = ({
     <Link
       href={href}
       className={cn(
-        'inline-flex items-center justify-center rounded-full bg-brand-yellow font-bold text-brand-ink transition-transform hover:-translate-y-0.5 hover:shadow-md',
+        'inline-flex items-center justify-center rounded-full bg-brand-teal font-bold text-white transition-transform hover:-translate-y-0.5 hover:shadow-md',
         className
       )}
     >

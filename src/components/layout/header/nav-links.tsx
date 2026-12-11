@@ -4,6 +4,7 @@ import { Fragment } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { navLinkClass } from '@/components/layout/header/styles';
 
 export const NAV_LINKS = [
   { title: 'Home', href: '/' },
@@ -34,9 +35,10 @@ const NavLinks = ({
           {link.href === '/contact' && categories}
           <Link
             href={link.href}
+            aria-current={current === link.href ? 'page' : undefined}
             className={cn(
-              'whitespace-nowrap py-2.5 text-base font-bold text-foreground transition-colors hover:text-brand-blue',
-              current === link.href && 'text-brand-blue'
+              navLinkClass,
+              current === link.href && 'text-brand-teal'
             )}
           >
             {link.title}

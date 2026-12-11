@@ -67,7 +67,7 @@ const StatusBadge = ({
 );
 
 const Stat = ({ label, value }: { label: string; value: string }) => (
-  <div className='flex min-w-0 flex-col justify-between rounded-xl bg-brand-blue/5 px-3 py-2.5 sm:px-4 sm:py-3'>
+  <div className='flex min-w-0 flex-col justify-between rounded-xl bg-brand-teal/5 px-3 py-2.5 sm:px-4 sm:py-3'>
     <p className='text-[10px] font-semibold uppercase leading-tight tracking-wide text-brand-gray sm:text-xs'>
       {label}
     </p>
@@ -138,7 +138,7 @@ const OrderCard = ({ order }: { order: AccountOrder }) => {
             <div className='min-w-0 flex-1'>
               <Link
                 href={`/product/${item.slug}`}
-                className='line-clamp-1 font-semibold text-brand-ink hover:text-brand-blue'
+                className='line-clamp-1 font-semibold text-brand-ink hover:text-brand-teal'
               >
                 {item.name}
               </Link>
@@ -187,7 +187,7 @@ const OrderCard = ({ order }: { order: AccountOrder }) => {
         </dl>
         <Link
           href={`/order/${order.id}`}
-          className='inline-flex items-center gap-1.5 justify-self-start font-semibold text-brand-blue hover:underline sm:col-span-2 xl:col-span-1 xl:justify-self-end'
+          className='inline-flex items-center gap-1.5 justify-self-start font-semibold text-brand-teal hover:underline sm:col-span-2 xl:col-span-1 xl:justify-self-end'
         >
           Order details <ArrowRightIcon className='size-4' aria-hidden='true' />
         </Link>

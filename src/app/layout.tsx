@@ -1,11 +1,6 @@
 import { Suspense } from 'react';
 import type { Metadata, Viewport } from 'next';
-import {
-  Baloo_Bhaina_2,
-  Comfortaa,
-  Comic_Neue,
-  Poppins,
-} from 'next/font/google';
+import { Quicksand } from 'next/font/google';
 import '@/assets/styles/globals.css';
 import { siteConfig } from '@/config/site';
 import { BRAND_THEME_COLOR } from '@/config/pwa';
@@ -22,29 +17,13 @@ import {
 } from '@/lib/structured-data';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
-const comfortaa = Comfortaa({
+// The storefront's one typeface: rounded and friendly, readable at small
+// sizes. Headings, prices and body text all use it (tailwind.config.ts).
+const quicksand = Quicksand({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
-  variable: '--font-comfortaa',
-});
-
-// Headings use Chalkboard SE where installed (macOS); Comic Neue elsewhere
-const comicNeue = Comic_Neue({
-  subsets: ['latin'],
-  weight: ['400', '700'],
-  variable: '--font-comic-neue',
-});
-
-const baloo = Baloo_Bhaina_2({
-  subsets: ['latin'],
-  weight: ['400', '700'],
-  variable: '--font-baloo',
-});
-
-const poppins = Poppins({
-  subsets: ['latin'],
-  weight: ['500', '600'],
-  variable: '--font-poppins',
+  variable: '--font-quicksand',
+  display: 'swap',
 });
 
 export const metadata: Metadata = {
@@ -91,7 +70,7 @@ export default function RootLayout({
   return (
     <html lang='en'>
       <body
-        className={`${comfortaa.variable} ${comicNeue.variable} ${baloo.variable} ${poppins.variable} font-sans antialiased`}
+        className={`${quicksand.variable} font-sans antialiased`}
       >
         {/* Who the store is and how to search it (search engines, AI) */}
         <JsonLd data={organizationJsonLd()} />

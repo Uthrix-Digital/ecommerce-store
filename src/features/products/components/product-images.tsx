@@ -63,7 +63,7 @@ const ProductImages = ({
                 key={image}
                 className={cn(
                   'h-2 rounded-full transition-all',
-                  slide === index ? 'w-5 bg-brand-blue' : 'w-2 bg-brand-ink/25'
+                  slide === index ? 'w-5 bg-brand-teal' : 'w-2 bg-brand-ink/25'
                 )}
               />
             ))}
@@ -84,7 +84,7 @@ const ProductImages = ({
           <Dialog>
             <DialogTrigger
               aria-label='View larger image'
-              className='absolute right-5 top-5 rounded-md bg-white/80 p-1.5 text-brand-gray transition-colors hover:text-brand-blue'
+              className='absolute right-5 top-5 rounded-md bg-white/80 p-1.5 text-brand-gray transition-colors hover:text-brand-teal'
             >
               <Maximize2 className='size-6' strokeWidth={1.5} />
             </DialogTrigger>
@@ -117,8 +117,8 @@ const ProductImages = ({
                 className={cn(
                   'relative aspect-[190/155] overflow-hidden rounded-[10px] border bg-white transition-colors',
                   current === index
-                    ? 'border-brand-blue'
-                    : 'border-brand-line hover:border-brand-blue/60'
+                    ? 'border-brand-teal'
+                    : 'border-brand-line hover:border-brand-teal/60'
                 )}
               >
                 <Image

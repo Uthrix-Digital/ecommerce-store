@@ -149,7 +149,7 @@ const AdminOrdersPage = async (props: {
               className={cn(
                 'rounded-full border px-3 py-1 text-sm font-medium transition-colors',
                 active
-                  ? 'border-brand-blue bg-brand-blue text-white'
+                  ? 'border-brand-teal bg-brand-teal text-white'
                   : 'bg-background text-muted-foreground hover:text-foreground'
               )}
             >

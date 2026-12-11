@@ -16,14 +16,14 @@ const CheckoutSteps = ({ current = 0 }) => {
               aria-current={active ? 'step' : undefined}
               className={cn(
                 'flex items-center gap-2 text-sm font-semibold',
-                active ? 'text-brand-blue' : done ? 'text-brand-ink' : 'text-brand-gray'
+                active ? 'text-brand-teal' : done ? 'text-brand-ink' : 'text-brand-gray'
               )}
             >
               <span
                 className={cn(
                   'flex size-7 items-center justify-center rounded-full border-2 text-xs',
-                  active && 'border-brand-blue bg-brand-blue text-white',
-                  done && 'border-brand-blue text-brand-blue',
+                  active && 'border-brand-teal bg-brand-teal text-white',
+                  done && 'border-brand-teal text-brand-teal',
                   !active && !done && 'border-brand-line'
                 )}
               >

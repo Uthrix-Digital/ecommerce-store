@@ -65,7 +65,7 @@ const BlogPostPage = async (props: { params: Promise<{ slug: string }> }) => {
         <article className='flex min-w-0 flex-1 flex-col gap-6'>
           <Link
             href='/blog'
-            className='flex w-fit items-center gap-1.5 text-sm font-semibold text-brand-blue hover:underline'
+            className='flex w-fit items-center gap-1.5 text-sm font-semibold text-brand-teal hover:underline'
           >
             <ArrowLeft className='size-4' /> All posts
           </Link>
@@ -75,12 +75,12 @@ const BlogPostPage = async (props: { params: Promise<{ slug: string }> }) => {
               dateTime={post.date}
               className='flex items-center gap-2 rounded-md border border-brand-line px-2.5 py-1.5 text-xs text-brand-ink2'
             >
-              <CalendarDays className='size-4 text-brand-blue' />
+              <CalendarDays className='size-4 text-brand-teal' />
               {formatPostDate(post.date)}
             </time>
             <Link
               href={`/blog?category=${encodeURIComponent(post.category)}`}
-              className='rounded-md bg-brand-pink px-2.5 py-1.5 text-xs font-semibold text-brand-ink2 hover:text-brand-blue'
+              className='rounded-md bg-brand-teal-soft px-2.5 py-1.5 text-xs font-semibold text-brand-ink2 hover:text-brand-teal'
             >
               {post.category}
             </Link>
@@ -108,7 +108,7 @@ const BlogPostPage = async (props: { params: Promise<{ slug: string }> }) => {
                 <li key={t}>
                   <Link
                     href={`/blog?tag=${encodeURIComponent(t)}`}
-                    className='block rounded-md border border-brand-line px-3 py-1.5 text-xs text-brand-ink2 hover:border-brand-blue hover:text-brand-blue'
+                    className='block rounded-md border border-brand-line px-3 py-1.5 text-xs text-brand-ink2 hover:border-brand-teal hover:text-brand-teal'
                   >
                     {t}
                   </Link>

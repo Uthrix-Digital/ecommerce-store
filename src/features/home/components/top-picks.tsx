@@ -35,7 +35,7 @@ const TopPicks = ({ tabs, bag }: { tabs: Tab[]; bag?: Bag }) => {
               onClick={() => setActive(i)}
               className={cn(
                 'h-10 whitespace-nowrap rounded-[43px] px-3 text-sm font-semibold md:h-12 md:px-5 leading-[1.2] text-brand-ink2 transition-colors md:text-xl',
-                active === i ? 'bg-brand-pink' : 'hover:bg-brand-pink/60'
+                active === i ? 'bg-brand-teal-soft' : 'hover:bg-brand-teal-soft/60'
               )}
             >
               {tab.label}

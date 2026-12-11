@@ -94,7 +94,7 @@ const OrderDetails = ({
                       href={`/api/orders/${id}/payment-slip`}
                       target='_blank'
                       rel='noopener noreferrer'
-                      className='font-semibold text-brand-blue hover:underline'
+                      className='font-semibold text-brand-teal hover:underline'
                     >
                       View uploaded slip
                     </a>

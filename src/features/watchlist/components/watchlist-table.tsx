@@ -35,7 +35,7 @@ const WatchlistTable = ({
         </p>
         <Link
           href='/search'
-          className='rounded-full bg-brand-yellow px-6 py-2.5 font-bold text-brand-ink'
+          className='rounded-full bg-brand-teal px-6 py-2.5 font-bold text-white'
         >
           Start shopping
         </Link>
@@ -73,7 +73,7 @@ const WatchlistTable = ({
                     className='object-cover'
                   />
                 </div>
-                <span className='hidden text-lg leading-[1.3] text-brand-ink group-hover:text-brand-blue lg:block'>
+                <span className='hidden text-lg leading-[1.3] text-brand-ink group-hover:text-brand-teal lg:block'>
                   {product.name}
                 </span>
               </Link>

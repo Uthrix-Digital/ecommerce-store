@@ -21,7 +21,7 @@ function AddButton({ item }: { item: BagItem }) {
       disabled={isPending}
       type='button'
       aria-label={`Add one ${item.name}`}
-      className='flex w-9 items-center justify-center hover:bg-brand-blue/10 disabled:opacity-60'
+      className='flex w-9 items-center justify-center hover:bg-brand-teal/10 disabled:opacity-60'
       onClick={() =>
         startTransition(async () => {
           const res = await addItemToBag(item);
@@ -52,7 +52,7 @@ function RemoveButton({ item }: { item: BagItem }) {
       disabled={isPending}
       type='button'
       aria-label={`Remove one ${item.name}`}
-      className='flex w-9 items-center justify-center hover:bg-brand-blue/10 disabled:opacity-60'
+      className='flex w-9 items-center justify-center hover:bg-brand-teal/10 disabled:opacity-60'
       onClick={() =>
         startTransition(async () => {
           const res = await removeItemFromBag(item.productId);
@@ -117,9 +117,9 @@ export function DeleteButton({
 }
 
 export const QuantityStepper = ({ item }: { item: BagItem }) => (
-  <div className='flex h-[38px] w-fit items-stretch overflow-hidden rounded-lg border-2 border-brand-blue text-brand-blue'>
+  <div className='flex h-[38px] w-fit items-stretch overflow-hidden rounded-lg border-2 border-brand-teal text-brand-teal'>
     <RemoveButton item={item} />
-    <span className='flex min-w-[46px] items-center justify-center border-x-2 border-brand-blue text-sm font-semibold text-brand-ink'>
+    <span className='flex min-w-[46px] items-center justify-center border-x-2 border-brand-teal text-sm font-semibold text-brand-ink'>
       {item.qty}
     </span>
     <AddButton item={item} />
@@ -139,7 +139,7 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
         </p>
         <Link
           href='/search'
-          className='rounded-full bg-brand-yellow px-6 py-2.5 font-bold text-brand-ink'
+          className='rounded-full bg-brand-teal px-6 py-2.5 font-bold text-white'
         >
           Start shopping
         </Link>
@@ -192,7 +192,7 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
                     className='object-cover'
                   />
                 </div>
-                <span className='hidden text-lg leading-[1.3] text-brand-ink group-hover:text-brand-blue lg:block'>
+                <span className='hidden text-lg leading-[1.3] text-brand-ink group-hover:text-brand-teal lg:block'>
                   {item.name}
                 </span>
               </Link>
@@ -264,7 +264,7 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
             type='button'
             disabled={isPending}
             onClick={checkout}
-            className='hidden h-16 items-center justify-center gap-2 rounded-lg bg-brand-yellow text-lg font-semibold text-brand-ink transition-opacity hover:opacity-90 disabled:opacity-70 md:flex'
+            className='hidden h-16 items-center justify-center gap-2 rounded-lg bg-brand-teal text-lg font-semibold text-white transition-colors hover:bg-brand-teal-deep disabled:opacity-70 md:flex'
           >
             {isPending && <Loader className='size-5 animate-spin' />}
             Proceed to checkout
@@ -285,7 +285,7 @@ const BagTable = ({ bag }: { bag?: Bag }) => {
           type='button'
           disabled={isPending}
           onClick={checkout}
-          className='flex h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-brand-yellow px-6 font-semibold text-brand-ink transition-opacity hover:opacity-90 disabled:opacity-70'
+          className='flex h-12 shrink-0 items-center justify-center gap-2 rounded-lg bg-brand-teal px-6 font-semibold text-white transition-colors hover:bg-brand-teal-deep disabled:opacity-70'
         >
           {isPending && <Loader className='size-5 animate-spin' />}
           Checkout

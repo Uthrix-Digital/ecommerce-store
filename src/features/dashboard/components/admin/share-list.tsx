@@ -28,7 +28,7 @@ const ShareList = ({ rows, empty }: { rows: ShareRow[]; empty: string }) =>
           </div>
           <div className='h-1.5 rounded-full bg-muted' aria-hidden='true'>
             <div
-              className='h-full rounded-full bg-brand-blue'
+              className='h-full rounded-full bg-brand-teal'
               style={{ width: `${Math.max(row.share * 100, 1)}%` }}
             />
           </div>

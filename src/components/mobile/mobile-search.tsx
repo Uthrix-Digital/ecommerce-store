@@ -10,6 +10,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
+import { cn } from '@/lib/utils';
+import { headerIconClass } from '@/components/layout/header/styles';
 
 // Phones only: a search icon in the app bar that drops a search field from
 // the top. The field gets focus (and the keyboard) as soon as it opens.
@@ -19,10 +21,10 @@ const MobileSearch = () => {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
-        className='inline-flex size-10 items-center justify-center rounded-full border-2 border-brand-line md:hidden'
+        className={cn(headerIconClass, 'md:hidden')}
         aria-label='Search products'
       >
-        <SearchIcon className='size-5' />
+        <SearchIcon className='size-5' strokeWidth={1.9} />
       </SheetTrigger>
       <SheetContent
         side='top'

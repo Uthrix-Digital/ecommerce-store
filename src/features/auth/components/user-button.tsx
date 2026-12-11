@@ -43,7 +43,7 @@ const UserButton = async () => {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label='Account menu'
-        className='rounded-full ring-offset-2 ring-offset-background transition hover:ring-2 hover:ring-brand-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue data-[state=open]:ring-2 data-[state=open]:ring-brand-blue'
+        className='rounded-full ring-offset-2 ring-offset-background transition hover:ring-2 hover:ring-brand-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-teal data-[state=open]:ring-2 data-[state=open]:ring-brand-teal'
       >
         <Avatar name={name} image={image} size={32} />
       </DropdownMenuTrigger>
@@ -59,7 +59,7 @@ const UserButton = async () => {
             <div className='flex items-center gap-2'>
               <p className='truncate text-sm font-bold'>{name}</p>
               {isAdmin && (
-                <span className='shrink-0 rounded-full bg-brand-blue/10 px-2 py-0.5 text-[11px] font-bold text-brand-blue'>
+                <span className='shrink-0 rounded-full bg-brand-teal/10 px-2 py-0.5 text-[11px] font-bold text-brand-teal'>
                   Admin
                 </span>
               )}

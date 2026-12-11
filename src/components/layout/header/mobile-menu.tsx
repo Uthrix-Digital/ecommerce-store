@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { MenuIcon } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
+import { headerIconClass } from '@/components/layout/header/styles';
 
 // The mobile / tablet menu: a slide-in sheet whose contents come from the
 // (server) header. It closes as soon as the user picks a link or searches,
@@ -31,7 +32,7 @@ const MobileMenu = ({
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
-        className='inline-flex size-10 items-center justify-center rounded-full border-2 border-brand-line xl:hidden'
+        className={cn(headerIconClass, 'xl:hidden')}
         aria-label='Open menu'
       >
         <MenuIcon className='size-5' />
