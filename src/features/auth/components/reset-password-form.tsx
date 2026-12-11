@@ -1,55 +1,66 @@
 'use client';
 
 import PasswordInput from '@/components/shared/password-input';
-import { useActionState } from 'react';
-import { useFormStatus } from 'react-dom';
+import { startTransition, useActionState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { resetPassword } from '@/features/auth/actions';
-import { PASSWORD_HINT } from '@/features/auth/schemas';
-
-const SubmitButton = () => {
-  const { pending } = useFormStatus();
-
-  return (
-    <Button type='submit' disabled={pending} className='w-full'>
-      {pending ? 'Saving...' : 'Set new password'}
-    </Button>
-  );
-};
+import PasswordRules, {
+  PasswordMatch,
+} from '@/features/auth/components/password-rules';
+import { useNewPassword } from '@/features/auth/use-new-password';
 
 // On success the action redirects to /sign-in?reset=success
 const ResetPasswordForm = ({ token }: { token: string }) => {
-  const [data, action] = useActionState(resetPassword, {
+  const [data, action, pending] = useActionState(resetPassword, {
     success: false,
     message: '',
   });
+  const pw = useNewPassword();
+
+  // Submit through onSubmit rather than <form action>: React resets a form
+  // after its action runs, which would wipe the passwords whenever the server
+  // returns an error.
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!pw.checkBeforeSubmit()) return;
+    const formData = new FormData(e.currentTarget);
+    startTransition(() => action(formData));
+  };
 
   return (
-    <form action={action} className='space-y-6'>
+    <form onSubmit={handleSubmit} noValidate className='space-y-6'>
       <input type='hidden' name='token' value={token} />
       <div>
         <Label htmlFor='password'>New password</Label>
         <PasswordInput
           id='password'
           name='password'
-          required
-          minLength={8}
           maxLength={128}
           autoComplete='new-password'
+          {...pw.passwordProps}
+          aria-describedby='password-rules'
         />
-        <p className='mt-1 text-xs text-muted-foreground'>{PASSWORD_HINT}</p>
+        <PasswordRules id='password-rules' value={pw.password} />
       </div>
       <div>
         <Label htmlFor='confirmPassword'>Confirm new password</Label>
         <PasswordInput
           id='confirmPassword'
           name='confirmPassword'
-          required
           autoComplete='new-password'
+          {...pw.confirmProps}
+          aria-describedby='confirmPassword-status'
+        />
+        <PasswordMatch
+          id='confirmPassword-status'
+          mismatch={pw.mismatch}
+          matched={pw.matched}
         />
       </div>
-      <SubmitButton />
+      <Button type='submit' disabled={pending || !pw.ready} className='w-full'>
+        {pending ? 'Saving...' : 'Set new password'}
+      </Button>
 
       {data.message && (
         <div className='text-center text-destructive'>{data.message}</div>

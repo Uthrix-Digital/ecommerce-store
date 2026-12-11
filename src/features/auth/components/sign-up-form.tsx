@@ -17,10 +17,11 @@ import { signUpUser } from '@/features/auth/actions';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 import { ToastAction } from '@/components/ui/toast';
-import { CheckIcon, MailCheckIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import PasswordRules from '@/features/auth/components/password-rules';
-import { meetsPasswordRules } from '@/features/auth/schemas';
+import { MailCheckIcon } from 'lucide-react';
+import PasswordRules, {
+  PasswordMatch,
+} from '@/features/auth/components/password-rules';
+import { useNewPassword } from '@/features/auth/use-new-password';
 import { z } from 'zod';
 
 // Same rules as signUpFormSchema, worded for the field they sit under
@@ -83,23 +84,7 @@ const SignUpForm = () => {
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
 
-  const [password, setPassword] = useState(signUpDefaultValues.password);
-  const [confirmPassword, setConfirmPassword] = useState(
-    signUpDefaultValues.confirmPassword
-  );
-  // Flag a mismatch as soon as the confirmation can no longer match (it stops
-  // being the start of the password), or once the user leaves the field or
-  // submits. Not while they are still typing a correct confirmation.
-  const [showMismatch, setShowMismatch] = useState(false);
-  const confirmRef = useRef<HTMLInputElement>(null);
-
-  const passwordsMatch = password === confirmPassword;
-  const mismatch =
-    !passwordsMatch &&
-    (showMismatch ||
-      (confirmPassword !== '' && !password.startsWith(confirmPassword)));
-  const matched = passwordsMatch && confirmPassword !== '';
-  const passwordValid = meetsPasswordRules(password);
+  const pw = useNewPassword();
 
   // Submit through onSubmit rather than <form action>: React resets a form
   // after its action runs, which would wipe what the user typed whenever the
@@ -109,11 +94,7 @@ const SignUpForm = () => {
     setTouched({ name: true, email: true });
     if (fieldError.name(name)) return nameRef.current?.focus();
     if (fieldError.email(email)) return emailRef.current?.focus();
-    if (!passwordsMatch) {
-      setShowMismatch(true);
-      confirmRef.current?.focus();
-      return;
-    }
+    if (!pw.checkBeforeSubmit()) return;
     const formData = new FormData(e.currentTarget);
     startTransition(() => action(formData));
   };
@@ -183,47 +164,31 @@ const SignUpForm = () => {
             minLength={8}
             maxLength={128}
             autoComplete='new-password'
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            {...pw.passwordProps}
             aria-describedby='password-rules'
           />
-          <PasswordRules id='password-rules' value={password} />
+          <PasswordRules id='password-rules' value={pw.password} />
         </div>
         <div>
           <Label htmlFor='confirmPassword'>Confirm Password</Label>
           <PasswordInput
-            ref={confirmRef}
             id='confirmPassword'
             name='confirmPassword'
             required
             autoComplete='new-password'
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            onBlur={() => setShowMismatch(confirmPassword !== '')}
-            aria-invalid={mismatch || undefined}
+            {...pw.confirmProps}
             aria-describedby='confirmPassword-status'
           />
-          <p
+          <PasswordMatch
             id='confirmPassword-status'
-            aria-live='polite'
-            className={cn(
-              'mt-1 flex items-center gap-1 text-xs',
-              mismatch ? 'text-destructive' : 'text-brand-teal'
-            )}
-          >
-            {mismatch && "Passwords don't match"}
-            {matched && (
-              <>
-                <CheckIcon className='size-3.5' />
-                Passwords match
-              </>
-            )}
-          </p>
+            mismatch={pw.mismatch}
+            matched={pw.matched}
+          />
         </div>
         <div>
           <Button
             type='submit'
-            disabled={pending || !matched || !passwordValid}
+            disabled={pending || !pw.ready}
             className='w-full'
             variant='default'
           >

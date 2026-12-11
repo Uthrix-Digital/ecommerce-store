@@ -29,3 +29,31 @@ const PasswordRules = ({ value, id }: { value: string; id?: string }) => (
 );
 
 export default PasswordRules;
+
+// Under the confirmation field: red when it can't match, green when it does
+export const PasswordMatch = ({
+  id,
+  mismatch,
+  matched,
+}: {
+  id: string;
+  mismatch: boolean;
+  matched: boolean;
+}) => (
+  <p
+    id={id}
+    aria-live='polite'
+    className={cn(
+      'mt-1 flex items-center gap-1 text-xs',
+      mismatch ? 'text-destructive' : 'text-brand-teal'
+    )}
+  >
+    {mismatch && "Passwords don't match"}
+    {matched && (
+      <>
+        <CheckIcon className='size-3.5' />
+        Passwords match
+      </>
+    )}
+  </p>
+);
