@@ -14,7 +14,7 @@ import DeleteDialog from '@/components/shared/delete-dialog';
 import { requireAdmin } from '@/lib/auth/guards';
 import { getAllCategoriesForAdmin } from '@/features/categories/queries';
 import { deleteCategory } from '@/features/categories/actions';
-import CategoryCloud from '@/features/categories/components/category-cloud';
+import CategoryIcon from '@/features/categories/components/category-icon';
 import CategoryActiveToggle from '@/features/categories/components/admin/category-active-toggle';
 
 export const metadata: Metadata = {
@@ -62,10 +62,12 @@ const AdminCategoriesPage = async () => {
             {categories.map((category, i) => (
               <TableRow key={category.id}>
                 <TableCell>
-                  <CategoryCloud
+                  <CategoryIcon
                     icon={category.icon}
+                    name={category.name}
                     index={i}
-                    className='w-[96px]'
+                    sizes='72px'
+                    className='w-[72px]'
                   />
                 </TableCell>
                 <TableCell className='font-medium'>{category.name}</TableCell>
