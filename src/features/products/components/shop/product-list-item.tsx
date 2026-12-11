@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Product } from '@/features/products/types';
 import { Bag } from '@/features/bag/types';
 import AddToBag from '@/features/bag/components/add-to-bag';
+import WatchlistButton from '@/features/watchlist/components/watchlist-button';
 import { formatCurrency } from '@/lib/utils';
 
 // Row used by the shop's list view
@@ -48,21 +49,28 @@ const ProductListItem = ({ product, bag }: { product: Product; bag?: Bag }) => {
         >
           {formatCurrency(product.price)}
         </p>
-        {inStock && (
-          <div className='w-[170px]'>
-            <AddToBag
-              bag={bag}
-              item={{
-                productId: product.id,
-                name: product.name,
-                slug: product.slug,
-                price: product.price,
-                qty: 1,
-                image: product.images[0],
-              }}
-            />
-          </div>
-        )}
+        <div className='flex items-start gap-3'>
+          {inStock && (
+            <div className='w-[170px]'>
+              <AddToBag
+                bag={bag}
+                item={{
+                  productId: product.id,
+                  name: product.name,
+                  slug: product.slug,
+                  price: product.price,
+                  qty: 1,
+                  image: product.images[0],
+                }}
+              />
+            </div>
+          )}
+          <WatchlistButton
+            productId={product.id}
+            productName={product.name}
+            className='size-10 shrink-0'
+          />
+        </div>
       </div>
     </article>
   );
