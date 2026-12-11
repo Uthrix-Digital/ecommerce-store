@@ -14,9 +14,11 @@ import {
 } from '@/features/auth/schemas';
 import { auth, isGoogleEnabled } from '@/lib/auth';
 import { requireUser } from '@/lib/auth/guards';
+import { prisma } from '@/lib/db/prisma';
 import { formatError, safeRedirectPath } from '@/lib/utils';
 
 type FormState = { success: boolean; message: string };
+type SignUpState = FormState & { emailTaken?: boolean };
 
 // Messages for the Better Auth error codes these forms can hit
 const AUTH_ERROR_MESSAGES: Record<string, string> = {
@@ -86,7 +88,7 @@ export async function signInWithCredentials(
 export async function signUpUser(
   prevState: unknown,
   formData: FormData
-): Promise<FormState> {
+): Promise<SignUpState> {
   try {
     const { name, email, password } = signUpFormSchema.parse({
       name: formData.get('name'),
@@ -95,9 +97,22 @@ export async function signUpUser(
       confirmPassword: formData.get('confirmPassword'),
     });
 
-    // For an email that already has an account Better Auth returns the same
-    // response without creating anything, so this can't reveal who is
-    // registered.
+    // Tell the user when the email is already registered (a store decision:
+    // clearer sign-up over hiding who has an account). Better Auth stores
+    // emails in lower case. On its own it would return the same success
+    // response for a taken email without creating anything.
+    const existing = await prisma.user.findUnique({
+      where: { email: email.toLowerCase() },
+      select: { id: true },
+    });
+    if (existing) {
+      return {
+        success: false,
+        emailTaken: true,
+        message: 'An account with this email already exists.',
+      };
+    }
+
     await auth.api.signUpEmail({
       body: {
         name,

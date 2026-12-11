@@ -5,9 +5,17 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { signUpDefaultValues } from '@/features/auth/defaults';
 import Link from 'next/link';
-import { startTransition, useActionState, useRef, useState } from 'react';
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { signUpUser } from '@/features/auth/actions';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useToast } from '@/hooks/use-toast';
+import { ToastAction } from '@/components/ui/toast';
 import { CheckIcon, MailCheckIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import PasswordRules from '@/features/auth/components/password-rules';
@@ -44,6 +52,25 @@ const SignUpForm = () => {
 
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get('callbackUrl') || '/';
+  const signInHref = `/sign-in?callbackUrl=${encodeURIComponent(callbackUrl)}`;
+  const router = useRouter();
+  const { toast } = useToast();
+
+  // Each submission returns a new state object: toast its error once
+  useEffect(() => {
+    if (data.success || !data.message) return;
+    toast({
+      variant: 'destructive',
+      description: data.emailTaken
+        ? `${data.message} Sign in instead, or use another email.`
+        : data.message,
+      action: data.emailTaken ? (
+        <ToastAction altText='Sign in' onClick={() => router.push(signInHref)}>
+          Sign in
+        </ToastAction>
+      ) : undefined,
+    });
+  }, [data, toast, router, signInHref]);
 
   const [name, setName] = useState(signUpDefaultValues.name);
   const [email, setEmail] = useState(signUpDefaultValues.email);
@@ -205,16 +232,9 @@ const SignUpForm = () => {
           </Button>
         </div>
 
-        {data && !data.success && data.message && (
-          <div className='text-center text-destructive'>{data.message}</div>
-        )}
-
         <div className='text-sm text-center text-muted-foreground'>
           Already have an account?{' '}
-          <Link
-            href={`/sign-in?callbackUrl=${encodeURIComponent(callbackUrl)}`}
-            className='link'
-          >
+          <Link href={signInHref} className='link'>
             Sign In
           </Link>
         </div>
