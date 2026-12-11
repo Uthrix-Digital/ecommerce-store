@@ -1,6 +1,7 @@
 import {
   insertFeaturedBannerSchema,
   insertGalleryPhotoSchema,
+  insertSideBannerSchema,
 } from '@/features/banners/schemas';
 
 describe('insertGalleryPhotoSchema', () => {
@@ -63,5 +64,41 @@ describe('insertFeaturedBannerSchema', () => {
     expect(
       insertFeaturedBannerSchema.safeParse({ ...valid, layout: 'LEFT' }).success
     ).toBe(false);
+  });
+});
+
+describe('insertSideBannerSchema', () => {
+  const valid = {
+    side: 'LEFT',
+    image: '/api/files/banners/side.jpg',
+    alt: 'Christmas gift sale',
+    link: '/search?category=toys',
+    position: '0',
+    isActive: true,
+  };
+
+  it('accepts a left or right card', () => {
+    expect(insertSideBannerSchema.parse(valid).side).toBe('LEFT');
+    expect(insertSideBannerSchema.parse({ ...valid, side: 'RIGHT' }).side).toBe(
+      'RIGHT'
+    );
+  });
+
+  it('rejects any other side', () => {
+    expect(
+      insertSideBannerSchema.safeParse({ ...valid, side: 'TOP' }).success
+    ).toBe(false);
+  });
+
+  it('needs an image and a description, and allows no link', () => {
+    expect(
+      insertSideBannerSchema.safeParse({ ...valid, image: '' }).success
+    ).toBe(false);
+    expect(
+      insertSideBannerSchema.safeParse({ ...valid, alt: ' ' }).success
+    ).toBe(false);
+    expect(
+      insertSideBannerSchema.parse({ ...valid, link: '' }).link
+    ).toBeNull();
   });
 });

@@ -10,9 +10,11 @@ import {
   insertFeaturedBannerSchema,
   insertGalleryPhotoSchema,
   insertHeroSlideSchema,
+  insertSideBannerSchema,
   updateFeaturedBannerSchema,
   updateGalleryPhotoSchema,
   updateHeroSlideSchema,
+  updateSideBannerSchema,
 } from '@/features/banners/schemas';
 import { deleteUnusedBannerImages } from '@/features/banners/service';
 
@@ -29,8 +31,8 @@ export async function uploadBannerImage(formData: FormData) {
   }
 }
 
-// Every page under /admin/banners (main, photoshoots, featured) and the home
-// page, which shows all three
+// Every page under /admin/banners (main, photoshoots, featured, side) and the
+// home page, which shows them all
 function revalidateBannerPages() {
   revalidatePath('/admin/banners', 'layout');
   revalidatePath('/');
@@ -246,6 +248,78 @@ export async function deleteFeaturedBanner(id: string) {
 
     revalidateBannerPages();
     return { success: true, message: 'Banner deleted' };
+  } catch (error) {
+    return { success: false, message: formatError(error) };
+  }
+}
+
+// ---- Side cards beside the hero ----
+
+export async function createSideBanner(
+  data: z.input<typeof insertSideBannerSchema>
+) {
+  await requireAdmin();
+
+  try {
+    const banner = insertSideBannerSchema.parse(data);
+    await prisma.sideBanner.create({ data: banner });
+
+    revalidateBannerPages();
+    return { success: true, message: 'Side card created' };
+  } catch (error) {
+    return { success: false, message: formatError(error) };
+  }
+}
+
+export async function updateSideBanner(
+  data: z.input<typeof updateSideBannerSchema>
+) {
+  await requireAdmin();
+
+  try {
+    const { id, ...banner } = updateSideBannerSchema.parse(data);
+
+    const existing = await prisma.sideBanner.findFirst({ where: { id } });
+    if (!existing) throw new Error('Side card not found');
+
+    await prisma.sideBanner.update({ where: { id }, data: banner });
+    await deleteUnusedBannerImages([existing.image]);
+
+    revalidateBannerPages();
+    return { success: true, message: 'Side card updated' };
+  } catch (error) {
+    return { success: false, message: formatError(error) };
+  }
+}
+
+export async function setSideBannerActive(id: string, isActive: boolean) {
+  await requireAdmin();
+
+  try {
+    await prisma.sideBanner.update({ where: { id }, data: { isActive } });
+
+    revalidateBannerPages();
+    return {
+      success: true,
+      message: isActive ? 'Side card is now live' : 'Side card hidden',
+    };
+  } catch (error) {
+    return { success: false, message: formatError(error) };
+  }
+}
+
+export async function deleteSideBanner(id: string) {
+  await requireAdmin();
+
+  try {
+    const existing = await prisma.sideBanner.findFirst({ where: { id } });
+    if (!existing) throw new Error('Side card not found');
+
+    await prisma.sideBanner.delete({ where: { id } });
+    await deleteUnusedBannerImages([existing.image]);
+
+    revalidateBannerPages();
+    return { success: true, message: 'Side card deleted' };
   } catch (error) {
     return { success: false, message: formatError(error) };
   }

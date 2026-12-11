@@ -44,6 +44,7 @@ const links: (NavLink | NavGroup)[] = [
       { title: 'Main banners', href: '/admin/banners' },
       { title: 'Photoshoots gallery', href: '/admin/banners/photoshoots' },
       { title: 'Featured banners', href: '/admin/banners/featured' },
+      { title: 'Side cards', href: '/admin/banners/side' },
     ],
   },
   { title: 'Bank accounts', href: '/admin/bank-accounts', icon: LandmarkIcon },

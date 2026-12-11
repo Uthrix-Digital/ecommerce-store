@@ -64,6 +64,22 @@ export const insertFeaturedBannerSchema = z.object({
   isActive: z.boolean(),
 });
 
+export const SIDE_BANNER_SIDES = ['LEFT', 'RIGHT'] as const;
+
+// Tall card beside the home hero on very wide screens
+export const insertSideBannerSchema = z.object({
+  side: z.enum(SIDE_BANNER_SIDES),
+  image: z.string().min(1, 'Upload an image'),
+  alt: z.string().trim().min(1, 'Describe the image').max(160),
+  link: bannerLink,
+  position: z.coerce.number().int().min(0, 'Position must be 0 or more'),
+  isActive: z.boolean(),
+});
+
+export const updateSideBannerSchema = insertSideBannerSchema.extend({
+  id: z.string().uuid('Invalid card'),
+});
+
 export const updateFeaturedBannerSchema = insertFeaturedBannerSchema.extend({
   id: z.string().uuid('Invalid banner'),
 });

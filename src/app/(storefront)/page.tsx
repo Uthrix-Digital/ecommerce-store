@@ -15,7 +15,9 @@ import {
   getActiveFeaturedBanners,
   getActiveGalleryPhotos,
   getActiveHeroSlides,
+  getActiveSideBanners,
 } from '@/features/banners/queries';
+import HeroSideBanners from '@/features/banners/components/hero-side-banners';
 import CategoryCollection from '@/features/home/components/category-collection';
 import TopPicks from '@/features/home/components/top-picks';
 import PromoBanners from '@/features/home/components/promo-banners';
@@ -38,6 +40,7 @@ export const metadata: Metadata = {
 const Homepage = async () => {
   const [
     slides,
+    sideBanners,
     promoBanners,
     galleryPhotos,
     categories,
@@ -49,6 +52,7 @@ const Homepage = async () => {
     bag,
   ] = await Promise.all([
     getActiveHeroSlides(),
+    getActiveSideBanners(),
     getActiveFeaturedBanners(),
     getActiveGalleryPhotos(),
     getStoreCategories(),
@@ -75,8 +79,10 @@ const Homepage = async () => {
 
   return (
     <>
-      {slides.length > 0 ? <HeroCarousel slides={slides} /> : <Hero />}
-      <FeatureBoxes />
+      <HeroSideBanners left={sideBanners.left} right={sideBanners.right}>
+        {slides.length > 0 ? <HeroCarousel slides={slides} /> : <Hero />}
+        <FeatureBoxes />
+      </HeroSideBanners>
       <CategoryCollection categories={categories} />
       <TopPicks
         bag={bag}
@@ -98,7 +104,7 @@ const Homepage = async () => {
       </section>
       <OfferBanner />
       <Testimonials reviews={reviews} />
-      <PhotoGallery photos={galleryPhotos} />    
+      <PhotoGallery photos={galleryPhotos} />
       <LatestArticles posts={posts} />
       <Newsletter />
     </>
