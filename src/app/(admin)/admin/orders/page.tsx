@@ -94,8 +94,12 @@ const AdminOrdersPage = async (props: {
     countOrdersAwaitingTransfer(),
   ]);
 
-  // Status tabs keep the search text and go back to page 1
-  const tabHref = (tabStatus?: string, tabSource = source) => {
+  // Tabs keep the search text and go back to page 1. tabSource has no
+  // default: "All channels" passes undefined, which a default would replace.
+  const tabHref = (
+    tabStatus: string | undefined,
+    tabSource: string | undefined
+  ) => {
     const params = new URLSearchParams();
     if (searchText) params.set('query', searchText);
     if (tabStatus) params.set('status', tabStatus);
@@ -125,7 +129,7 @@ const AdminOrdersPage = async (props: {
         {searchText && (
           <div>
             Filtered by <i>&quot;{searchText}&quot;</i>{' '}
-            <Link href={tabHref(activeTab)}>
+            <Link href={tabHref(activeTab, source)}>
               <Button variant='outline' size='sm'>
                 Remove Filter
               </Button>
@@ -140,7 +144,7 @@ const AdminOrdersPage = async (props: {
           return (
             <Link
               key={tab.label}
-              href={tabHref(tab.value)}
+              href={tabHref(tab.value, source)}
               aria-current={active ? 'page' : undefined}
               className={cn(
                 'rounded-full border px-3 py-1 text-sm font-medium transition-colors',
