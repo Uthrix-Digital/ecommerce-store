@@ -5,35 +5,51 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { signUpDefaultValues } from '@/features/auth/defaults';
 import Link from 'next/link';
-import { useActionState } from 'react';
-import { useFormStatus } from 'react-dom';
+import { startTransition, useActionState, useRef, useState } from 'react';
 import { signUpUser } from '@/features/auth/actions';
 import { useSearchParams } from 'next/navigation';
-import { MailCheckIcon } from 'lucide-react';
-
-const SignUpButton = () => {
-  const { pending } = useFormStatus();
-
-  return (
-    <Button
-      type='submit'
-      disabled={pending}
-      className='w-full'
-      variant='default'
-    >
-      {pending ? 'Submitting...' : 'Sign Up'}
-    </Button>
-  );
-};
+import { CheckIcon, MailCheckIcon } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 const SignUpForm = () => {
-  const [data, action] = useActionState(signUpUser, {
+  const [data, action, pending] = useActionState(signUpUser, {
     success: false,
     message: '',
   });
 
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get('callbackUrl') || '/';
+
+  const [password, setPassword] = useState(signUpDefaultValues.password);
+  const [confirmPassword, setConfirmPassword] = useState(
+    signUpDefaultValues.confirmPassword
+  );
+  // Flag a mismatch as soon as the confirmation can no longer match (it stops
+  // being the start of the password), or once the user leaves the field or
+  // submits. Not while they are still typing a correct confirmation.
+  const [showMismatch, setShowMismatch] = useState(false);
+  const confirmRef = useRef<HTMLInputElement>(null);
+
+  const passwordsMatch = password === confirmPassword;
+  const mismatch =
+    !passwordsMatch &&
+    (showMismatch ||
+      (confirmPassword !== '' && !password.startsWith(confirmPassword)));
+  const matched = passwordsMatch && confirmPassword !== '';
+
+  // Submit through onSubmit rather than <form action>: React resets a form
+  // after its action runs, which would wipe what the user typed whenever the
+  // server returns an error.
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!passwordsMatch) {
+      setShowMismatch(true);
+      confirmRef.current?.focus();
+      return;
+    }
+    const formData = new FormData(e.currentTarget);
+    startTransition(() => action(formData));
+  };
 
   // After sign-up the user must verify their email before signing in
   if (data.success) {
@@ -54,7 +70,7 @@ const SignUpForm = () => {
   }
 
   return (
-    <form action={action}>
+    <form onSubmit={handleSubmit}>
       <input type='hidden' name='callbackUrl' value={callbackUrl} />
       <div className='space-y-6'>
         <div>
@@ -64,6 +80,7 @@ const SignUpForm = () => {
             name='name'
             type='text'
             required
+            minLength={3}
             autoComplete='name'
             defaultValue={signUpDefaultValues.name}
           />
@@ -89,7 +106,8 @@ const SignUpForm = () => {
             minLength={8}
             maxLength={128}
             autoComplete='new-password'
-            defaultValue={signUpDefaultValues.password}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
           />
           <p className='mt-1 text-xs text-muted-foreground'>
             At least 8 characters.
@@ -98,16 +116,44 @@ const SignUpForm = () => {
         <div>
           <Label htmlFor='confirmPassword'>Confirm Password</Label>
           <Input
+            ref={confirmRef}
             id='confirmPassword'
             name='confirmPassword'
             type='password'
             required
             autoComplete='new-password'
-            defaultValue={signUpDefaultValues.confirmPassword}
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            onBlur={() => setShowMismatch(confirmPassword !== '')}
+            aria-invalid={mismatch || undefined}
+            aria-describedby='confirmPassword-status'
           />
+          <p
+            id='confirmPassword-status'
+            aria-live='polite'
+            className={cn(
+              'mt-1 flex items-center gap-1 text-xs',
+              mismatch ? 'text-destructive' : 'text-brand-teal'
+            )}
+          >
+            {mismatch && "Passwords don't match"}
+            {matched && (
+              <>
+                <CheckIcon className='size-3.5' />
+                Passwords match
+              </>
+            )}
+          </p>
         </div>
         <div>
-          <SignUpButton />
+          <Button
+            type='submit'
+            disabled={pending || !matched}
+            className='w-full'
+            variant='default'
+          >
+            {pending ? 'Submitting...' : 'Sign Up'}
+          </Button>
         </div>
 
         {data && !data.success && data.message && (
