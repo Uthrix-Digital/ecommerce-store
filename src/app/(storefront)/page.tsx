@@ -98,9 +98,9 @@ const Homepage = async () => {
       </section>
       <OfferBanner />
       <Testimonials reviews={reviews} />
-      <PhotoGallery photos={galleryPhotos} />
-      <Newsletter />
+      <PhotoGallery photos={galleryPhotos} />    
       <LatestArticles posts={posts} />
+      <Newsletter />
     </>
   );
 };
