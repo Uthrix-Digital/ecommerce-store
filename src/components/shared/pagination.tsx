@@ -1,5 +1,5 @@
 'use client';
-import Image from 'next/image';
+import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { formUrlQuery } from '@/lib/utils';
 import { cn } from '@/lib/utils';
@@ -46,20 +46,15 @@ const Pagination = ({
   };
 
   return (
-    <nav aria-label='Pagination' className='flex items-center gap-[13px]'>
+    <nav aria-label='Pagination' className='flex items-center gap-2'>
       <button
         type='button'
         aria-label='Previous page'
         disabled={current <= 1}
         onClick={() => goTo(current - 1)}
-        className='rounded-full transition-opacity disabled:cursor-not-allowed disabled:opacity-40'
+        className='flex size-10 items-center justify-center rounded-full border border-brand-line bg-white text-brand-navy transition-colors hover:border-brand-teal hover:bg-brand-teal hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-brand-line disabled:hover:bg-white disabled:hover:text-brand-navy'
       >
-        <Image
-          src='/images/icons/page-prev.svg'
-          alt=''
-          width={38}
-          height={38}
-        />
+        <ChevronLeftIcon className='size-4' />
       </button>
       {getPages(current, totalPages).map((p, i) =>
         p === '…' ? (
@@ -74,10 +69,10 @@ const Pagination = ({
             aria-current={p === current ? 'page' : undefined}
             onClick={() => p !== current && goTo(p)}
             className={cn(
-              'flex size-[38px] items-center justify-center rounded-full border text-[15px] font-semibold transition-colors',
+              'flex size-10 items-center justify-center rounded-full border text-sm font-bold transition-colors',
               p === current
-                ? 'border-brand-teal bg-brand-teal text-[#f8f6f6]'
-                : 'border-brand-line bg-white text-[#222424] hover:border-brand-teal hover:text-brand-teal'
+                ? 'border-brand-teal bg-brand-teal text-white'
+                : 'border-brand-line bg-white text-brand-navy hover:border-brand-teal hover:text-brand-teal'
             )}
           >
             {p}
@@ -89,14 +84,9 @@ const Pagination = ({
         aria-label='Next page'
         disabled={current >= totalPages}
         onClick={() => goTo(current + 1)}
-        className='rounded-full transition-opacity disabled:cursor-not-allowed disabled:opacity-40'
+        className='flex size-10 items-center justify-center rounded-full border border-brand-line bg-white text-brand-navy transition-colors hover:border-brand-teal hover:bg-brand-teal hover:text-white disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-brand-line disabled:hover:bg-white disabled:hover:text-brand-navy'
       >
-        <Image
-          src='/images/icons/page-next.svg'
-          alt=''
-          width={38}
-          height={38}
-        />
+        <ChevronRightIcon className='size-4' />
       </button>
     </nav>
   );

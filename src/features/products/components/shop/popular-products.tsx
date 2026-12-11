@@ -5,27 +5,27 @@ import { formatCurrency } from '@/lib/utils';
 
 const PopularProducts = ({ products }: { products: Product[] }) => {
   return (
-    <ul className='flex flex-col gap-8'>
+    <ul className='flex flex-col gap-4'>
       {products.map((p) => (
         <li key={p.id}>
           <Link
             href={`/product/${p.slug}`}
-            className='group flex items-center gap-2'
+            className='group flex items-center gap-3'
           >
-            <div className='relative size-[84px] shrink-0 overflow-hidden rounded-lg'>
+            <div className='relative size-[72px] shrink-0 overflow-hidden rounded-xl bg-muted'>
               <Image
                 src={p.images[0]}
                 alt={p.name}
                 fill
-                sizes='84px'
+                sizes='72px'
                 className='object-cover'
               />
             </div>
-            <div className='flex flex-col gap-1.5'>
-              <span className='line-clamp-2 text-lg font-bold leading-[1.2] text-foreground group-hover:text-brand-teal'>
+            <div className='flex flex-col gap-1'>
+              <span className='line-clamp-2 text-[15px] font-bold leading-snug text-brand-navy transition-colors group-hover:text-brand-teal'>
                 {p.name}
               </span>
-              <span className='font-price text-lg font-semibold leading-[1.2] text-foreground'>
+              <span className='text-sm font-bold text-brand-teal'>
                 {formatCurrency(p.price)}
               </span>
             </div>

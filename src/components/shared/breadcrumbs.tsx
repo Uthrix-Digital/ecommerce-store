@@ -1,41 +1,53 @@
 import Link from 'next/link';
 import { Fragment } from 'react';
+import { ChevronRightIcon } from 'lucide-react';
 import JsonLd from '@/components/shared/json-ld';
 import { breadcrumbJsonLd } from '@/lib/structured-data';
+import { cn } from '@/lib/utils';
 
 export type Crumb = { label: string; href?: string };
 
-// "Home / Products" trail from the design; the last crumb is the current page.
-// Also published as a schema.org BreadcrumbList for search results.
-const Breadcrumbs = ({ items }: { items: Crumb[] }) => {
+// "Home > Products" trail; the last crumb is the current page. Also
+// published as a schema.org BreadcrumbList for search results. On its own it
+// sits in the page width; PageBanner passes `className` to place it inline.
+const Breadcrumbs = ({
+  items,
+  className,
+}: {
+  items: Crumb[];
+  className?: string;
+}) => {
   return (
-    <nav aria-label='Breadcrumb' className='wrapper !py-2.5'>
+    <nav aria-label='Breadcrumb' className={cn('wrapper !py-3', className)}>
       <JsonLd data={breadcrumbJsonLd(items)} />
-      <ol className='flex flex-wrap items-center gap-x-1.5 font-heading text-lg leading-[1.4] md:text-[22px]'>
+      <ol className='flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm font-semibold leading-snug'>
         {items.map((item, i) => {
           const isLast = i === items.length - 1;
           return (
             <Fragment key={item.label + i}>
-              <li>
+              <li className='min-w-0'>
                 {isLast || !item.href ? (
                   <span
                     aria-current={isLast ? 'page' : undefined}
-                    className={isLast ? 'text-[#0f749d]' : 'text-foreground'}
+                    className={cn(
+                      'line-clamp-1',
+                      isLast ? 'text-brand-teal' : 'text-brand-navy'
+                    )}
                   >
                     {item.label}
                   </span>
                 ) : (
                   <Link
                     href={item.href}
-                    className='text-foreground hover:text-[#0f749d]'
+                    className='text-brand-navy transition-colors hover:text-brand-teal'
                   >
                     {item.label}
                   </Link>
                 )}
               </li>
               {!isLast && (
-                <li aria-hidden className='text-foreground'>
-                  /
+                <li aria-hidden className='text-brand-gray'>
+                  <ChevronRightIcon className='size-3.5' />
                 </li>
               )}
             </Fragment>

@@ -23,9 +23,9 @@ const ProductTabs = ({
   return (
     <section
       id='reviews'
-      className='flex flex-col gap-8 rounded-[15px] border border-brand-line px-5 py-8 md:px-[72px] md:py-10'
+      className='flex scroll-mt-24 flex-col gap-8'
     >
-      <div role='tablist' className='flex justify-center gap-10'>
+      <div role='tablist' className='flex justify-center gap-8 border-b border-brand-line md:gap-12'>
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -33,10 +33,10 @@ const ProductTabs = ({
             aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
             className={cn(
-              'border-b-[3px] pb-1.5 text-lg font-medium leading-[1.4] transition-colors md:text-xl',
+              '-mb-px border-b-2 pb-3 text-lg font-bold transition-colors md:text-xl',
               tab === t.id
-                ? 'border-brand-teal text-brand-ink'
-                : 'border-transparent text-brand-ink hover:text-brand-teal'
+                ? 'border-brand-teal text-brand-teal'
+                : 'border-transparent text-brand-navy hover:text-brand-teal'
             )}
           >
             {t.label}
@@ -45,7 +45,7 @@ const ProductTabs = ({
       </div>
       <div role='tabpanel'>
         {tab === 'description' ? (
-          <p className='whitespace-pre-line leading-[1.4] text-brand-ink2'>
+          <p className='whitespace-pre-line text-[15px] leading-relaxed text-brand-body'>
             {description}
           </p>
         ) : (

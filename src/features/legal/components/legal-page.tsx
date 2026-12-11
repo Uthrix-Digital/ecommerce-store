@@ -1,4 +1,4 @@
-import Breadcrumbs from '@/components/shared/breadcrumbs';
+import PageBanner from '@/components/shared/page-banner';
 
 export type LegalSection = {
   id: string;
@@ -20,19 +20,21 @@ const LegalPage = ({
 }) => {
   return (
     <>
-      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: title }]} />
-      <div className='wrapper flex flex-col gap-10 !pb-24 !pt-10'>
-        <div className='flex flex-col gap-3'>
-          <h1 className='section-title'>{title}</h1>
-          <p className='text-sm text-brand-gray'>Last updated: {updated}</p>
-        </div>
+      <PageBanner
+        title={title}
+        crumbs={[{ label: 'Home', href: '/' }, { label: title }]}
+      />
+      <div className='wrapper flex flex-col gap-8 !pb-24 !pt-8 md:!pt-14'>
+        <p className='w-fit rounded-full bg-brand-teal-soft px-4 py-1.5 text-sm font-semibold text-brand-navy'>
+          Last updated: {updated}
+        </p>
 
         <div className='grid grid-cols-1 items-start gap-10 lg:grid-cols-[260px_minmax(0,1fr)]'>
           <nav
             aria-label='On this page'
-            className='rounded-[10px] border border-brand-line p-5 lg:sticky lg:top-6'
+            className='rounded-2xl border border-brand-line bg-white p-6 lg:sticky lg:top-6'
           >
-            <p className='mb-4 font-heading text-lg font-bold text-brand-ink'>
+            <p className='mb-4 text-lg font-bold text-brand-navy'>
               On this page
             </p>
             <ol className='flex flex-col gap-2.5 text-sm'>
@@ -40,7 +42,7 @@ const LegalPage = ({
                 <li key={s.id}>
                   <a
                     href={`#${s.id}`}
-                    className='flex gap-2 text-brand-ink2 hover:text-brand-teal'
+                    className='flex gap-2 font-medium text-brand-body transition-colors hover:text-brand-teal'
                   >
                     <span className='w-5 shrink-0 text-brand-gray'>
                       {i + 1}.
@@ -52,7 +54,7 @@ const LegalPage = ({
             </ol>
           </nav>
 
-          <article className='flex max-w-[800px] flex-col gap-10 leading-[1.7] text-brand-ink2'>
+          <article className='flex max-w-[800px] flex-col gap-10 leading-[1.8] text-brand-body'>
             <div className='flex flex-col gap-4'>{intro}</div>
             {sections.map((s, i) => (
               <section

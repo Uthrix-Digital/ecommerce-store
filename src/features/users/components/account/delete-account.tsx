@@ -17,7 +17,7 @@ import { deleteMyAccount } from '@/features/users/actions';
 import { checkoutInputClass } from '@/features/checkout/components/shipping-address-form';
 
 const dangerButtonClass =
-  'inline-flex h-[38px] items-center justify-center gap-2 rounded-lg bg-destructive px-5 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60';
+  'inline-flex h-10 items-center justify-center gap-2 rounded-full bg-destructive px-5 text-sm font-bold text-white transition-opacity hover:opacity-90 disabled:opacity-60';
 
 const ConfirmButton = ({ disabled }: { disabled: boolean }) => {
   const { pending } = useFormStatus();

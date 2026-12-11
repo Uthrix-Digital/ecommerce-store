@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { CalendarDays } from 'lucide-react';
+import { ArrowRightIcon, CalendarDays } from 'lucide-react';
 import { formatPostDate } from '@/features/blog/content';
 import { BlogPostSummary } from '@/features/blog/types';
 
@@ -11,35 +11,52 @@ const BlogCard = ({
   post: BlogPostSummary;
   priority?: boolean;
 }) => {
+  const href = `/blog/${post.slug}`;
+
   return (
-    <article className='group flex flex-col gap-4 rounded-[10px] border border-brand-line p-3 md:gap-5 md:p-[10px] md:pb-6'>
-      <Link
-        href={`/blog/${post.slug}`}
-        className='relative block aspect-[594/320] overflow-hidden rounded-[5px]'
-      >
-        <Image
-          src={post.image}
-          alt={post.title}
-          fill
-          priority={priority}
-          sizes='(min-width: 1024px) 594px, 100vw'
-          className='object-cover transition-transform duration-500 group-hover:scale-105'
-        />
-      </Link>
-      <div className='flex flex-col gap-3 px-1'>
+    <article className='group flex flex-col gap-5 rounded-2xl border border-brand-line bg-white p-3 transition-shadow hover:shadow-card md:p-4 md:pb-6'>
+      <div className='relative'>
+        <Link
+          href={href}
+          className='relative block aspect-[594/320] overflow-hidden rounded-xl bg-muted'
+        >
+          <Image
+            src={post.image}
+            alt={post.title}
+            fill
+            priority={priority}
+            sizes='(min-width: 1024px) 860px, 100vw'
+            className='object-cover transition-transform duration-500 group-hover:scale-105'
+          />
+        </Link>
+        <span className='pointer-events-none absolute left-3 top-3 rounded-md bg-brand-teal px-2.5 py-1 text-xs font-bold text-white'>
+          {post.category}
+        </span>
+      </div>
+      <div className='flex flex-col gap-3 px-1 md:px-2'>
         <time
           dateTime={post.date}
-          className='flex w-fit items-center gap-2 rounded-md border border-brand-line px-2.5 py-1.5 text-xs text-brand-ink2'
+          className='flex w-fit items-center gap-1.5 text-xs font-semibold text-brand-gray'
         >
           <CalendarDays className='size-4 text-brand-teal' />
           {formatPostDate(post.date)}
         </time>
-        <Link href={`/blog/${post.slug}`}>
-          <h2 className='text-lg font-medium leading-[1.3] text-brand-ink group-hover:text-brand-teal'>
+        <Link href={href}>
+          <h2 className='text-xl font-bold leading-snug text-brand-navy transition-colors group-hover:text-brand-teal md:text-2xl'>
             {post.title}
           </h2>
         </Link>
-        <p className='text-sm leading-[1.4] text-brand-ink2'>{post.excerpt}</p>
+        <p className='text-[15px] leading-relaxed text-brand-body'>
+          {post.excerpt}
+        </p>
+        <Link
+          href={href}
+          className='mt-1 inline-flex w-fit items-center gap-1.5 text-sm font-bold text-brand-navy transition-colors hover:text-brand-teal'
+        >
+          Read more
+          <ArrowRightIcon className='size-4' aria-hidden='true' />
+          <span className='sr-only'>: {post.title}</span>
+        </Link>
       </div>
     </article>
   );

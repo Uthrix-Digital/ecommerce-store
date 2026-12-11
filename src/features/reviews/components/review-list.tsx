@@ -69,13 +69,13 @@ const ReviewList = ({
         {reviews.map((review) => (
           <li
             key={review.id}
-            className='flex flex-col gap-3 rounded-[10px] bg-brand-blush px-6 py-5'
+            className='flex flex-col gap-3 rounded-2xl border border-brand-line bg-white px-6 py-5'
           >
             <div className='flex flex-wrap items-center justify-between gap-2'>
-              <h3 className='font-bold text-brand-body'>{review.title}</h3>
+              <h3 className='font-bold text-brand-navy'>{review.title}</h3>
               <Rating value={review.rating} />
             </div>
-            <p className='leading-[1.3] text-brand-body'>
+            <p className='text-[15px] leading-relaxed text-brand-body'>
               {review.description}
             </p>
             <div className='flex flex-wrap gap-4 text-sm text-brand-gray'>

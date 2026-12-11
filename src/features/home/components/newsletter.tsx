@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { SendIcon } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { Sparkle } from '@/features/home/components/decorations';
+import { Sparkle } from '@/components/shared/decorations';
 
 // UI only: there is no newsletter backend yet
 const Newsletter = () => {

@@ -25,18 +25,15 @@ const WatchlistTable = ({
 
   if (items.length === 0) {
     return (
-      <div className='flex flex-col items-center gap-4 rounded-[20px] border border-dashed border-brand-line py-16 text-center'>
-        <Heart className='size-12 text-brand-gray' strokeWidth={1.25} />
-        <p className='font-heading text-2xl font-bold'>
+      <div className='flex flex-col items-center gap-4 rounded-2xl border border-dashed border-brand-line bg-muted/50 px-6 py-16 text-center'>
+        <Heart className='size-12 text-brand-rose' strokeWidth={1.25} />
+        <p className='text-2xl font-bold text-brand-navy'>
           Your watchlist is empty
         </p>
         <p className='text-brand-gray'>
           Tap the heart on any toy to save it here for later.
         </p>
-        <Link
-          href='/search'
-          className='rounded-full bg-brand-teal px-6 py-2.5 font-bold text-white'
-        >
+        <Link href='/search' className='btn-pill'>
           Start shopping
         </Link>
       </div>
@@ -44,43 +41,43 @@ const WatchlistTable = ({
   }
 
   return (
-    <div>
-      <div className='hidden grid-cols-[minmax(0,1fr)_140px_120px_200px_80px] items-center bg-[#ececec] px-4 py-4 text-lg font-medium text-brand-ink lg:grid'>
+    <div className='flex flex-col gap-4'>
+      <div className='hidden grid-cols-[minmax(0,1fr)_140px_120px_200px_80px] items-center rounded-full border border-brand-line px-5 py-3 text-sm font-bold text-brand-navy lg:grid'>
         <span>Product</span>
         <span>Price</span>
         <span>Stock</span>
         <span>Bag</span>
         <span className='text-center'>Remove</span>
       </div>
-      <ul>
+      <ul className='flex flex-col gap-3 lg:gap-4'>
         {items.map((product) => {
           const inStock = product.stock > 0;
           return (
             <li
               key={product.id}
-              className='grid grid-cols-[88px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-brand-line py-6 lg:grid-cols-[minmax(0,1fr)_140px_120px_200px_80px] lg:gap-x-0 lg:px-2 lg:py-8'
+              className='grid grid-cols-[80px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 rounded-2xl border border-brand-line bg-white p-3 lg:grid-cols-[minmax(0,1fr)_140px_120px_200px_80px] lg:gap-x-0 lg:px-5 lg:py-4'
             >
               <Link
                 href={`/product/${product.slug}`}
-                className='group row-span-4 flex items-center gap-6 lg:row-span-1 lg:pr-6'
+                className='group row-span-4 flex items-center gap-4 lg:row-span-1 lg:pr-6'
               >
-                <div className='relative size-[88px] shrink-0 overflow-hidden rounded-[10px] border border-brand-line bg-white lg:size-[152px]'>
+                <div className='relative size-20 shrink-0 overflow-hidden rounded-xl bg-muted lg:size-[84px]'>
                   <Image
                     src={product.images[0]}
                     alt={product.name}
                     fill
-                    sizes='152px'
+                    sizes='84px'
                     className='object-cover'
                   />
                 </div>
-                <span className='hidden text-lg leading-[1.3] text-brand-ink group-hover:text-brand-teal lg:block'>
+                <span className='hidden font-bold leading-snug text-brand-navy transition-colors group-hover:text-brand-teal lg:block'>
                   {product.name}
                 </span>
               </Link>
               {/* Mobile name */}
               <Link
                 href={`/product/${product.slug}`}
-                className='line-clamp-2 font-semibold leading-[1.3] text-brand-ink lg:hidden'
+                className='line-clamp-2 font-bold leading-tight text-brand-navy lg:hidden'
               >
                 {product.name}
               </Link>
@@ -90,18 +87,20 @@ const WatchlistTable = ({
                   type='button'
                   onClick={() => watchlist?.toggle(product.id)}
                   aria-label={`Remove ${product.name} from watchlist`}
-                  className='flex size-9 items-center justify-center rounded-full text-brand-ink transition-colors hover:bg-brand-red/10 hover:text-brand-red'
+                  className='flex size-9 items-center justify-center rounded-full text-brand-gray transition-colors hover:bg-brand-rose/10 hover:text-brand-rose'
                 >
-                  <X className='size-6' strokeWidth={1.5} />
+                  <X className='size-5' strokeWidth={2} />
                 </button>
               </div>
-              <p className='col-start-2 font-price text-lg font-semibold text-brand-ink lg:col-start-auto'>
+              <p className='col-start-2 font-bold text-brand-teal lg:col-start-auto'>
                 {formatCurrency(product.price)}
               </p>
               <p
                 className={cn(
-                  'col-start-2 text-sm font-semibold lg:col-start-auto lg:text-base',
-                  inStock ? 'text-brand-green' : 'text-brand-red'
+                  'col-start-2 w-fit rounded-full px-2.5 py-1 text-xs font-bold lg:col-start-auto',
+                  inStock
+                    ? 'bg-brand-mint text-brand-green'
+                    : 'bg-brand-rose/10 text-brand-rose'
                 )}
               >
                 {inStock ? 'In stock' : 'Sold out'}
