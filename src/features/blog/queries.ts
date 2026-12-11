@@ -12,13 +12,14 @@ import {
   BLOG_CACHE_TAG,
   BLOG_PAGE_SIZE,
   BLOG_RECENT_LIMIT,
+  HOME_BLOG_LIMIT,
 } from '@/features/blog/constants';
 import { BlogFilters, BlogPost, BlogPostSummary } from '@/features/blog/types';
 
 // Storefront reads only ever see published posts, and are cached across
 // requests under BLOG_CACHE_TAG: the blog costs no database round trip until
-// an admin changes a post. Nothing here runs outside the /blog pages and the
-// sitemap, so the rest of the store never loads blog data.
+// an admin changes a post. Outside the /blog pages and the sitemap, only the
+// home page's "Latest articles" reads it (a few list fields, cached).
 const cached = <A extends unknown[], R>(
   fn: (...args: A) => Promise<R>,
   key: string
@@ -134,6 +135,18 @@ export const getBlogSidebar = cached(async () => {
     tags: countBy(facets.flatMap((post) => post.tags)).slice(0, 15),
   };
 }, 'sidebar');
+
+// The home page's "Latest articles": the newest published posts, list fields
+// only
+export const getLatestPosts = cached(async () => {
+  const posts = await prisma.blogPost.findMany({
+    where: { isPublished: true },
+    orderBy: newestFirst,
+    select: summarySelect,
+    take: HOME_BLOG_LIMIT,
+  });
+  return posts.map(toSummary);
+}, 'latest');
 
 // A published post by its slug, with its content (null for drafts)
 export const getPublishedPost = cached(

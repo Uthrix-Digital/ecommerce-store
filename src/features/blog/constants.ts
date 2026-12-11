@@ -4,6 +4,9 @@ export const BLOG_PAGE_SIZE = 4;
 // Posts in the sidebar's "Recent Posts"
 export const BLOG_RECENT_LIMIT = 3;
 
+// Posts in the home page's "Latest articles" section
+export const HOME_BLOG_LIMIT = 4;
+
 // Storefront blog reads are cached under this tag (features/blog/queries.ts)
 // and refreshed at once by every admin change (features/blog/actions.ts).
 // The time limit is only a safety net.
