@@ -36,7 +36,7 @@ export const siteConfig = {
     phone: '0725480084',
     hours: {
       days: 'Monday to Sunday',
-      time: '10am - 6pm',
+      time: '8.00am - 6.00pm',
     },
   },
   socials: {
