@@ -8,6 +8,7 @@ import {
 import { FREE_SHIPPING_THRESHOLD } from '@/features/bag/pricing';
 import { RETURN_WINDOW_DAYS } from '@/lib/structured-data';
 import { formatCurrency } from '@/lib/utils';
+import { siteConfig } from '@/config/site';
 
 const FEATURES: {
   icon: LucideIcon;
@@ -49,7 +50,14 @@ const FEATURES: {
 // Store promises, in pastel tiles under the hero
 const FeatureBoxes = () => {
   return (
-    <section className='wrapper !pb-0 !pt-6 md:!pt-10'>
+    <section
+      aria-labelledby='store-promises'
+      className='wrapper !pb-0 !pt-6 md:!pt-10'
+    >
+      {/* Keeps the outline H1 > H2 > H3: the tiles' titles are H3s */}
+      <h2 id='store-promises' className='sr-only'>
+        Why parents shop with {siteConfig.name}
+      </h2>
       <ul className='grid grid-cols-2 gap-3 md:gap-5 lg:grid-cols-4'>
         {FEATURES.map((f) => {
           const Icon = f.icon;

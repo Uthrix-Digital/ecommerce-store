@@ -1,10 +1,6 @@
 import Image from 'next/image';
 import PillButton from '@/features/home/components/pill-button';
-import {
-  DashedSwirl,
-  Ring,
-  Sparkle,
-} from '@/components/shared/decorations';
+import { DashedSwirl, Ring, Sparkle } from '@/components/shared/decorations';
 import { FREE_SHIPPING_THRESHOLD } from '@/features/bag/pricing';
 import { formatCurrency } from '@/lib/utils';
 
@@ -31,8 +27,8 @@ const OfferBanner = () => {
               </span>
             </h2>
             <p className='max-w-md text-base font-medium text-white/90'>
-              Pay cash when it arrives, or by bank transfer. Easy, safe and
-              made for busy parents.
+              Pay cash when it arrives, or by bank transfer. Easy, safe and made
+              for busy parents.
             </p>
             <PillButton href='/search' light className='mt-1'>
               Shop now
@@ -42,7 +38,7 @@ const OfferBanner = () => {
             <div className='absolute inset-y-8 right-10 aspect-square overflow-hidden rounded-full border-[6px] border-white/70 lg:right-16'>
               <Image
                 src='/images/home/photo-4.jpg'
-                alt=''
+                alt='Two toddlers playing with musical toys'
                 fill
                 sizes='300px'
                 className='object-cover object-[79%_center]'

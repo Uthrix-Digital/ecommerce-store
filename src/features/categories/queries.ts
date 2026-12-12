@@ -1,34 +1,46 @@
 import 'server-only';
 
 import { cache } from 'react';
+import { unstable_cache } from 'next/cache';
 import { z } from 'zod';
 import { prisma } from '@/lib/db/prisma';
 import { convertToPlainObject } from '@/lib/utils';
 import { StoreCategory } from '@/features/categories/types';
+import {
+  CATEGORIES_CACHE_SECONDS,
+  CATEGORIES_CACHE_TAG,
+} from '@/features/categories/constants';
 
 const categoryOrder = [{ position: 'asc' as const }, { name: 'asc' as const }];
 
 // Categories the store lists (home "Shop by category", the categories drawer,
 // the /search sidebar): active ones with at least one product, in position
-// order. Cached per request: the header and the page both ask for it.
-export const getStoreCategories = cache(async (): Promise<StoreCategory[]> => {
-  const data = await prisma.category.findMany({
-    where: { isActive: true, products: { some: {} } },
-    orderBy: categoryOrder,
-    select: {
-      id: true,
-      name: true,
-      slug: true,
-      icon: true,
-      _count: { select: { products: true } },
-    },
-  });
+// order. Cached per request (the header and the page both ask for it) and
+// across requests under CATEGORIES_CACHE_TAG.
+export const getStoreCategories = cache(
+  unstable_cache(
+    async (): Promise<StoreCategory[]> => {
+      const data = await prisma.category.findMany({
+        where: { isActive: true, products: { some: {} } },
+        orderBy: categoryOrder,
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          icon: true,
+          _count: { select: { products: true } },
+        },
+      });
 
-  return data.map(({ _count, ...category }) => ({
-    ...category,
-    productCount: _count.products,
-  }));
-});
+      return data.map(({ _count, ...category }) => ({
+        ...category,
+        productCount: _count.products,
+      }));
+    },
+    ['store-categories'],
+    { tags: [CATEGORIES_CACHE_TAG], revalidate: CATEGORIES_CACHE_SECONDS }
+  )
+);
 
 // The category behind a /search?category= value: its slug, or (for links
 // from before categories had slugs) its exact name, ignoring case.

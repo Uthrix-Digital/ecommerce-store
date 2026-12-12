@@ -29,7 +29,13 @@ const CategoryIcon = ({
 }) => (
   <div className={cn('relative aspect-square w-full', className)}>
     {icon ? (
-      <Image src={icon} alt='' fill sizes={sizes} className='object-contain' />
+      <Image
+        src={icon}
+        alt={`${name} category`}
+        fill
+        sizes={sizes}
+        className='object-contain'
+      />
     ) : (
       <div
         aria-hidden='true'

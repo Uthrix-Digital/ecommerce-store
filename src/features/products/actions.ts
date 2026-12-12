@@ -2,7 +2,8 @@
 
 import { prisma } from '@/lib/db/prisma';
 import { formatError } from '@/lib/utils';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
+import { CATEGORIES_CACHE_TAG } from '@/features/categories/constants';
 import { after } from 'next/server';
 import { notifyIndexNow } from '@/lib/indexnow';
 import {
@@ -36,6 +37,8 @@ export async function uploadProductImage(formData: FormData) {
 // llms.txt) refresh too, and IndexNow tells Bing and others after the
 // response is sent, so the admin never waits on it.
 function revalidateProductPages(...slugs: string[]) {
+  // Which categories the store lists depends on their products
+  updateTag(CATEGORIES_CACHE_TAG);
   revalidatePath('/admin/products');
   revalidatePath('/');
   revalidatePath('/search');

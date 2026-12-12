@@ -9,7 +9,8 @@ import { syncProductRating } from '@/features/reviews/service';
 import { formatError } from '@/lib/utils';
 import { getSession, requireAdmin, requireUser } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db/prisma';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
+import { FEATURED_REVIEWS_CACHE_TAG } from '@/features/reviews/constants';
 
 // Create & Update Reviews
 export async function createUpdateReview(
@@ -59,7 +60,10 @@ export async function createUpdateReview(
     revalidatePath(`/product/${product.slug}`);
     revalidatePath('/admin/reviews');
     // A featured review's new words show on the home page
-    if (reviewExists?.isFeatured) revalidatePath('/');
+    if (reviewExists?.isFeatured) {
+      updateTag(FEATURED_REVIEWS_CACHE_TAG);
+      revalidatePath('/');
+    }
 
     return {
       success: true,
@@ -112,6 +116,7 @@ export async function getReviewByProductId({
 
 // Refresh admin and the storefront pages that show a review
 function revalidateReviewPages(productSlug: string, id?: string) {
+  updateTag(FEATURED_REVIEWS_CACHE_TAG);
   revalidatePath('/admin/reviews');
   if (id) revalidatePath(`/admin/reviews/${id}`);
   revalidatePath('/');

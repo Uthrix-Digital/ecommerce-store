@@ -25,7 +25,11 @@ import { paymentMethodLabel } from '@/features/checkout/payment-methods';
 import { getAvailablePaymentMethods } from '@/features/checkout/queries';
 import { siteConfig } from '@/config/site';
 import { currencyConfig } from '@/config/currency';
-import { baseOpenGraph, toMetaDescription } from '@/lib/metadata';
+import {
+  baseOpenGraph,
+  pageAlternates,
+  toMetaDescription,
+} from '@/lib/metadata';
 import TrackEvent from '@/features/analytics/components/track-event';
 import JsonLd from '@/components/shared/json-ld';
 import { socialIcons, type SocialName } from '@/components/shared/social-icons';
@@ -40,12 +44,18 @@ export async function generateMetadata(props: {
   if (!product) return { title: 'Product not found' };
 
   const url = `/product/${product.slug}`;
-  const description = toMetaDescription(product.description);
+  // Short product texts make thin search snippets: add what the store
+  // offers so the description reaches a useful length (cut at 160).
+  const description = toMetaDescription(
+    product.description.trim().length >= 120
+      ? product.description
+      : `${product.description.trim().replace(/([^.!?])$/, '$1.')} Buy ${product.name} online at ${siteConfig.name}, with island-wide delivery across ${siteConfig.country.name} and cash on delivery or bank transfer.`
+  );
 
   return {
     title: product.name,
     description,
-    alternates: { canonical: url },
+    alternates: pageAlternates(url),
     openGraph: {
       ...baseOpenGraph,
       url,

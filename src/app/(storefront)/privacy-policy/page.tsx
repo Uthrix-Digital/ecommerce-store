@@ -5,11 +5,12 @@ import LegalPage, {
 } from '@/features/legal/components/legal-page';
 import { emailHref, siteConfig } from '@/config/site';
 import CookieSettingsButton from '@/features/analytics/components/cookie-settings-button';
+import { pageAlternates } from '@/lib/metadata';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy',
-  description: `How ${siteConfig.name} collects, uses and protects your personal information.`,
-  alternates: { canonical: '/privacy-policy' },
+  title: 'Privacy policy: how we protect your information',
+  description: `How ${siteConfig.name} collects, uses and protects your personal information when you shop for toys and gifts online, including cookies and your choices.`,
+  alternates: pageAlternates('/privacy-policy'),
 };
 
 // Keep this in sync with what the app actually stores and the services it

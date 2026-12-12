@@ -1,8 +1,22 @@
 import 'server-only';
 
+import { unstable_cache } from 'next/cache';
 import { z } from 'zod';
 import { prisma } from '@/lib/db/prisma';
 import { convertToPlainObject } from '@/lib/utils';
+import {
+  BANNERS_CACHE_SECONDS,
+  BANNERS_CACHE_TAG,
+} from '@/features/banners/constants';
+
+// The home page's banner reads, cached across requests (BANNERS_CACHE_TAG):
+// the home page then costs no database round trip for them until an admin
+// changes a banner. Admin reads are never cached.
+const cached = <R>(fn: () => Promise<R>, key: string) =>
+  unstable_cache(fn, ['banners', key], {
+    tags: [BANNERS_CACHE_TAG],
+    revalidate: BANNERS_CACHE_SECONDS,
+  });
 
 const slideOrder = [
   { position: 'asc' as const },
@@ -10,7 +24,7 @@ const slideOrder = [
 ];
 
 // Slides shown in the home page hero carousel
-export async function getActiveHeroSlides() {
+export const getActiveHeroSlides = cached(async () => {
   const data = await prisma.heroSlide.findMany({
     where: { isActive: true },
     orderBy: slideOrder,
@@ -24,7 +38,7 @@ export async function getActiveHeroSlides() {
   });
 
   return convertToPlainObject(data);
-}
+}, 'getActiveHeroSlides');
 
 // Every slide, for /admin/banners
 export async function getAllHeroSlides() {
@@ -41,7 +55,7 @@ export async function getHeroSlideById(id: string) {
 }
 
 // Photos in the home page "Recent photoshoots" gallery
-export async function getActiveGalleryPhotos() {
+export const getActiveGalleryPhotos = cached(async () => {
   const data = await prisma.galleryPhoto.findMany({
     where: { isActive: true },
     orderBy: slideOrder,
@@ -49,7 +63,7 @@ export async function getActiveGalleryPhotos() {
   });
 
   return convertToPlainObject(data);
-}
+}, 'getActiveGalleryPhotos');
 
 // Every photo, for /admin/banners/photoshoots
 export async function getAllGalleryPhotos() {
@@ -65,7 +79,7 @@ export async function getGalleryPhotoById(id: string) {
 }
 
 // Promo banners on the home page, under "Top picks"
-export async function getActiveFeaturedBanners() {
+export const getActiveFeaturedBanners = cached(async () => {
   const data = await prisma.featuredBanner.findMany({
     where: { isActive: true },
     orderBy: slideOrder,
@@ -81,7 +95,7 @@ export async function getActiveFeaturedBanners() {
   });
 
   return convertToPlainObject(data);
-}
+}, 'getActiveFeaturedBanners');
 
 // Every featured banner, for /admin/banners/featured
 export async function getAllFeaturedBanners() {

@@ -17,3 +17,9 @@ export const FEATURED_BANNER_LAYOUT_LABELS = {
   CLOUD: 'Title in a cloud (whole banner is the link)',
   TEXT_RIGHT: 'Text and button on the right',
 } as const;
+
+// Home page banner reads (hero slides, photoshoots, featured banners) are
+// cached across requests under this tag; every banner admin action clears
+// it, so changes show at once. The time limit is only a safety net.
+export const BANNERS_CACHE_TAG = 'banners';
+export const BANNERS_CACHE_SECONDS = 3600;

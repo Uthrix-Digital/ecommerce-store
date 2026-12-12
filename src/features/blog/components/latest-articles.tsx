@@ -42,7 +42,7 @@ const ArticleCard = ({ post }: { post: BlogPostSummary }) => {
         >
           <Image
             src={post.image}
-            alt=''
+            alt={post.title}
             fill
             sizes='(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw'
             className='object-cover transition-transform duration-500 group-hover:scale-105'

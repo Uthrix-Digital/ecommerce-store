@@ -1,7 +1,8 @@
 'use server';
 
 import { after } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
+import { CATEGORIES_CACHE_TAG } from '@/features/categories/constants';
 import { z } from 'zod';
 import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/db/prisma';
@@ -30,6 +31,7 @@ export async function uploadCategoryIcon(formData: FormData) {
 // Category names and slugs show on every storefront page (header drawer),
 // on product pages, in the sitemap and in llms.txt.
 function revalidateCategoryPages() {
+  updateTag(CATEGORIES_CACHE_TAG);
   revalidatePath('/admin/categories');
   revalidatePath('/admin/products');
   revalidatePath('/', 'layout');

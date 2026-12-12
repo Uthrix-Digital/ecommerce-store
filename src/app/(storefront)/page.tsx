@@ -28,11 +28,17 @@ import FeatureBoxes from '@/features/home/components/feature-boxes';
 import Newsletter from '@/features/home/components/newsletter';
 import OfferBanner from '@/features/home/components/offer-banner';
 import LatestArticles from '@/features/blog/components/latest-articles';
+import AboutStore from '@/features/home/components/about-store';
 import { getLatestPosts } from '@/features/blog/queries';
+import { pageAlternates } from '@/lib/metadata';
 
 export const metadata: Metadata = {
-  title: { absolute: `${siteConfig.name}: ${siteConfig.tagline}` },
-  alternates: { canonical: '/' },
+  // 50-60 characters, with what the store sells and where. The description
+  // is the site default (config/site.ts).
+  title: {
+    absolute: `${siteConfig.name} | Toys & Thoughtful Gifts for Kids in ${siteConfig.country.name}`,
+  },
+  alternates: pageAlternates('/'),
 };
 
 const Homepage = async () => {
@@ -98,9 +104,10 @@ const Homepage = async () => {
       </section>
       <OfferBanner />
       <Testimonials reviews={reviews} />
-      <PhotoGallery photos={galleryPhotos} />    
+      <PhotoGallery photos={galleryPhotos} />
       <LatestArticles posts={posts} />
       <Newsletter />
+      <AboutStore />
     </>
   );
 };
