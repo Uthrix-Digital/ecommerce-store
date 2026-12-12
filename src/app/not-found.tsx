@@ -32,7 +32,7 @@ const NotFoundPage = () => {
           width={792}
           height={201}
           alt={`${siteConfig.name} logo`}
-          priority
+          preload
           className='h-10 w-auto md:h-12'
         />
       </Link>

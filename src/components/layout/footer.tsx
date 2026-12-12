@@ -208,7 +208,7 @@ const Footer = () => {
             <span>
               &copy; {currentYear} {siteConfig.name}. All rights reserved.
             </span>
-            <span className='text-xs text-white/80'>
+            <span className='text-xs text-white'>
               Designed and developed by{' '}
               <a
                 href='https://uthrix.com/'
@@ -224,10 +224,10 @@ const Footer = () => {
             aria-label='Ways to pay'
             className='flex flex-wrap justify-center gap-2 text-xs font-bold'
           >
-            <li className='rounded-md bg-white/15 px-2.5 py-1'>
+            <li className='rounded-md bg-brand-teal-deep px-2.5 py-1'>
               Cash on delivery
             </li>
-            <li className='rounded-md bg-white/15 px-2.5 py-1'>
+            <li className='rounded-md bg-brand-teal-deep px-2.5 py-1'>
               Bank transfer
             </li>
           </ul>

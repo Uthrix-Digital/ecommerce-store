@@ -51,8 +51,11 @@ const ProductCard = ({
         {(!inStock || product.isFeatured) && (
           <span
             className={cn(
-              'pointer-events-none absolute left-3 top-3 rounded-full px-2 py-1 text-[10px] font-bold uppercase leading-none tracking-wide text-white sm:left-4 sm:top-4 sm:text-[11px]',
-              inStock ? 'bg-brand-orange' : 'bg-brand-rose'
+              'pointer-events-none absolute left-3 top-3 rounded-full px-2 py-1 text-[10px] font-bold uppercase leading-none tracking-wide sm:left-4 sm:top-4 sm:text-[11px]',
+              // Both pairs pass WCAG AA contrast at this small size
+              inStock
+                ? 'bg-brand-orange text-brand-navy'
+                : 'bg-brand-navy text-white'
             )}
           >
             {inStock ? 'Top pick' : 'Sold out'}

@@ -234,7 +234,7 @@ const ProductDetailsPage = async (props: {
                     <ProductAddToBag bag={bag} item={bagItem} />
                   </div>
                 ) : (
-                  <span className='w-fit rounded-full bg-brand-rose px-4 py-1.5 text-sm font-bold text-white'>
+                  <span className='w-fit rounded-full bg-brand-navy px-4 py-1.5 text-sm font-bold text-white'>
                     Out of stock
                   </span>
                 )}
@@ -343,7 +343,7 @@ const ProductDetailsPage = async (props: {
               <ProductAddToBag bag={bag} item={bagItem} size='lg' />
             </div>
           ) : (
-            <span className='shrink-0 rounded-full bg-brand-rose px-4 py-1.5 text-sm font-bold text-white'>
+            <span className='shrink-0 rounded-full bg-brand-navy px-4 py-1.5 text-sm font-bold text-white'>
               Out of stock
             </span>
           )}

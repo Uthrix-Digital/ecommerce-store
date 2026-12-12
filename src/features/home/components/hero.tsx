@@ -1,10 +1,6 @@
 import Image from 'next/image';
 import PillButton from '@/features/home/components/pill-button';
-import {
-  DashedSwirl,
-  Ring,
-  Sparkle,
-} from '@/components/shared/decorations';
+import { DashedSwirl, Ring, Sparkle } from '@/components/shared/decorations';
 
 // Static hero, shown until an admin makes a slide live (/admin/banners)
 const Hero = () => {
@@ -51,7 +47,8 @@ const Hero = () => {
                 src='/images/home/hero.jpg'
                 alt='Smiling baby playing with a wooden activity board'
                 fill
-                priority
+                loading='eager'
+                fetchPriority='high'
                 sizes='(min-width: 768px) 45vw, 90vw'
                 className='object-cover object-[30%_center]'
               />

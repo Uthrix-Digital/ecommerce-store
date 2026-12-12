@@ -21,7 +21,7 @@ const OfflinePage = () => {
         alt={`${siteConfig.name} logo`}
         width={792}
         height={201}
-        priority
+        preload
         unoptimized
         className='h-12 w-auto'
       />
@@ -33,8 +33,8 @@ const OfflinePage = () => {
           You&apos;re offline
         </h1>
         <p className='leading-relaxed text-brand-body'>
-          We can&apos;t reach the store right now. Check your connection and
-          try again. Your bag is saved.
+          We can&apos;t reach the store right now. Check your connection and try
+          again. Your bag is saved.
         </p>
       </div>
       <RetryButton />

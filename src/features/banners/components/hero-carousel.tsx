@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import Image from 'next/image';
+import { getImageProps } from 'next/image';
 import Link from 'next/link';
 import Autoplay from 'embla-carousel-autoplay';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -23,35 +23,41 @@ type Slide = {
   link: string | null;
 };
 
-const SlideImages = ({ slide, eager }: { slide: Slide; eager: boolean }) => (
-  // Phones get the mobile image (4:3) when there is one; otherwise every
-  // screen shows the desktop image in its wide frame.
-  <div
-    className={cn(
-      'relative w-full md:aspect-[1920/600]',
-      slide.mobileImage ? 'aspect-[4/3]' : 'aspect-[1920/600]'
-    )}
-  >
-    <Image
-      src={slide.image}
-      alt={slide.title}
-      fill
-      priority={eager}
-      sizes='100vw'
-      className={cn('object-cover', slide.mobileImage && 'hidden md:block')}
-    />
-    {slide.mobileImage && (
-      <Image
-        src={slide.mobileImage}
-        alt={slide.title}
-        fill
-        priority={eager}
-        sizes='100vw'
-        className='object-cover md:hidden'
-      />
-    )}
-  </div>
-);
+// Phones get the mobile image (4:3) when there is one; otherwise every
+// screen shows the desktop image in its wide frame. One <picture>, so the
+// browser downloads only the image for the current screen. The first
+// slide is the page's LCP image: fetched eagerly at high priority.
+const SlideImages = ({ slide, eager }: { slide: Slide; eager: boolean }) => {
+  const common = {
+    alt: slide.title,
+    fill: true,
+    sizes: '100vw',
+    ...(eager
+      ? { loading: 'eager' as const, fetchPriority: 'high' as const }
+      : {}),
+  };
+  const { props: img } = getImageProps({ ...common, src: slide.image });
+  const mobile = slide.mobileImage
+    ? getImageProps({ ...common, src: slide.mobileImage }).props.srcSet
+    : undefined;
+
+  return (
+    <div
+      className={cn(
+        'relative w-full md:aspect-[1920/600]',
+        slide.mobileImage ? 'aspect-[4/3]' : 'aspect-[1920/600]'
+      )}
+    >
+      <picture>
+        {mobile && (
+          <source media='(max-width: 767px)' srcSet={mobile} sizes='100vw' />
+        )}
+        {/* eslint-disable-next-line @next/next/no-img-element -- props come from getImageProps */}
+        <img {...img} alt={slide.title} className='object-cover' />
+      </picture>
+    </div>
+  );
+};
 
 const SlideLink = ({ slide, eager }: { slide: Slide; eager: boolean }) => {
   const images = <SlideImages slide={slide} eager={eager} />;
