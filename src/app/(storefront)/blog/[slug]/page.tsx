@@ -95,7 +95,7 @@ const BlogPostPage = async (props: { params: Promise<{ slug: string }> }) => {
               src={post.image}
               alt={post.title}
               fill
-              priority
+              preload
               sizes='(min-width: 1024px) 760px, 100vw'
               className='object-cover'
             />

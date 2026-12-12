@@ -24,7 +24,7 @@ const BlogCard = ({
             src={post.image}
             alt={post.title}
             fill
-            priority={priority}
+            preload={priority}
             sizes='(min-width: 1024px) 860px, 100vw'
             className='object-cover transition-transform duration-500 group-hover:scale-105'
           />

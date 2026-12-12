@@ -86,7 +86,7 @@ const ProductImages = ({
                 src={image}
                 alt={alt(i)}
                 fill
-                priority={i === 0}
+                preload={i === 0}
                 sizes='100vw'
                 className='object-cover'
               />
@@ -118,7 +118,7 @@ const ProductImages = ({
             src={images[current]}
             alt={alt(current)}
             fill
-            priority
+            preload
             sizes='(min-width: 1024px) 610px, 100vw'
             className='object-cover'
           />

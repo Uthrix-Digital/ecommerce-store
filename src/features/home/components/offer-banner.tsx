@@ -22,7 +22,7 @@ const OfferBanner = () => {
           <div className='flex flex-col items-start gap-5 px-6 py-10 md:px-14 md:py-14 lg:px-20'>
             <h2 className='text-[28px] font-bold leading-tight tracking-tight md:text-4xl'>
               Free island-wide delivery on orders over{' '}
-              <span className='text-brand-yellow'>
+              <span className='text-brand-yellow-light'>
                 {formatCurrency(FREE_SHIPPING_THRESHOLD, { cents: false })}
               </span>
             </h2>

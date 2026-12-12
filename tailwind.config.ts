@@ -27,15 +27,20 @@ export default {
   					soft: '#E6F7F5'
   				},
   				navy: '#113742',
-  				yellow: '#F0CD08',
+  				// light: large text on teal (AA large, 3.65:1); DEFAULT fails there
+  				yellow: {
+  					DEFAULT: '#F0CD08',
+  					light: '#FFE926'
+  				},
   				orange: '#FD800A',
   				rose: '#FD5A85',
   				red: '#E5484D',
   				green: '#1F9D3A',
   				ink: '#113742',
   				ink2: '#1E4752',
-  				body: '#5A6F75',
-  				gray: '#7A8C91',
+  				// body/gray darkened Dec 2026 to pass WCAG AA (4.5:1) on white and the pastel tiles
+  				body: '#52666C',
+  				gray: '#5E7176',
   				line: '#E3EBED',
   				blush: '#FFF1F4',
   				// Pastel tiles (feature boxes, categories, promo cards)

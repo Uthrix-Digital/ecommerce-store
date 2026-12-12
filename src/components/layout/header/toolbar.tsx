@@ -40,13 +40,16 @@ const Toolbar = async () => {
           <TruckIcon className='size-4' aria-hidden='true' />
           <span>
             Free shipping on orders over{' '}
-            <strong className='font-bold text-brand-yellow'>
+            <strong className='font-bold text-white underline decoration-brand-yellow decoration-2 underline-offset-4'>
               {formatCurrency(FREE_SHIPPING_THRESHOLD, { cents: false })}
             </strong>
           </span>
         </p>
         <div className='hidden items-center gap-5 md:flex'>
-          <Link href='/faq' className='flex items-center gap-1.5 hover:underline'>
+          <Link
+            href='/faq'
+            className='flex items-center gap-1.5 hover:underline'
+          >
             <CircleHelpIcon className='size-3.5' aria-hidden='true' />
             Help
           </Link>
