@@ -17,3 +17,13 @@ export const FEATURED_BANNER_LAYOUT_LABELS = {
   CLOUD: 'Title in a cloud (whole banner is the link)',
   TEXT_RIGHT: 'Text and button on the right',
 } as const;
+
+// Side cards fill the space beside the hero and the service tiles: about
+// 280 × 520 on a 1920px screen, narrower on smaller wide screens (the sides
+// are cropped). Upload at twice that so they stay sharp.
+export const SIDE_BANNER_SIZE = { width: 560, height: 1040 };
+
+export const SIDE_BANNER_SIDE_LABELS = {
+  LEFT: 'Left of the hero',
+  RIGHT: 'Right of the hero',
+} as const;

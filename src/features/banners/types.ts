@@ -3,6 +3,7 @@ import {
   insertFeaturedBannerSchema,
   insertGalleryPhotoSchema,
   insertHeroSlideSchema,
+  insertSideBannerSchema,
 } from '@/features/banners/schemas';
 
 export type HeroSlideInput = z.input<typeof insertHeroSlideSchema>;
@@ -29,6 +30,17 @@ export type FeaturedBannerView = {
 };
 
 export type GalleryPhotoView = {
+  id: string;
+  image: string;
+  alt: string;
+  link: string | null;
+};
+
+export type SideBannerInput = z.input<typeof insertSideBannerSchema>;
+export type SideBannerSide = SideBannerInput['side'];
+
+// What the home page needs to draw a side card
+export type SideBannerView = {
   id: string;
   image: string;
   alt: string;

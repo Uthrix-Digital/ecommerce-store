@@ -2,6 +2,7 @@ import {
   FeaturedBannerInput,
   GalleryPhotoInput,
   HeroSlideInput,
+  SideBannerInput,
 } from '@/features/banners/types';
 
 export const heroSlideDefaultValues: HeroSlideInput = {
@@ -28,6 +29,15 @@ export const featuredBannerDefaultValues: FeaturedBannerInput = {
   layout: 'TEXT_RIGHT',
   buttonLabel: 'Shop now',
   link: '/search',
+  position: 0,
+  isActive: true,
+};
+
+export const sideBannerDefaultValues: SideBannerInput = {
+  side: 'LEFT',
+  image: '',
+  alt: '',
+  link: '',
   position: 0,
   isActive: true,
 };

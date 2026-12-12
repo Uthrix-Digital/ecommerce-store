@@ -4,8 +4,8 @@ import { useTransition } from 'react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 
-// Shows or hides a hero slide, gallery photo or featured banner on the home
-// page straight from its admin list
+// Shows or hides a hero slide, gallery photo, featured banner or side card on
+// the home page straight from its admin list
 const ActiveToggle = ({
   id,
   isActive,

@@ -416,6 +416,26 @@ model FeaturedBanner {
   @@index([isActive, position])
 }
 
+enum SideBannerSide {
+  LEFT
+  RIGHT
+}
+
+// Tall featured cards in the empty space left and right of the home hero on
+// very wide screens (/admin/banners/side). The first live card per side shows.
+model SideBanner {
+  id        String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  side      SideBannerSide
+  image     String
+  alt       String
+  link      String?
+  position  Int            @default(0)
+  isActive  Boolean        @default(true)
+  createdAt DateTime       @default(now()) @db.Timestamp(6)
+
+  @@index([side, isActive, position])
+}
+
 enum ExpenseCategory {
   META_ADS
   MATERIALS

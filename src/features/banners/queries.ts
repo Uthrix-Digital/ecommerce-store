@@ -95,3 +95,41 @@ export async function getFeaturedBannerById(id: string) {
   const data = await prisma.featuredBanner.findFirst({ where: { id } });
   return data ? convertToPlainObject(data) : null;
 }
+
+// The side cards beside the home hero: the first live card on each side
+export async function getActiveSideBanners() {
+  const data = await prisma.sideBanner.findMany({
+    where: { isActive: true },
+    orderBy: slideOrder,
+    select: { id: true, side: true, image: true, alt: true, link: true },
+  });
+
+  const first = (side: 'LEFT' | 'RIGHT') => {
+    const banner = data.find((b) => b.side === side);
+    return banner
+      ? convertToPlainObject({
+          id: banner.id,
+          image: banner.image,
+          alt: banner.alt,
+          link: banner.link,
+        })
+      : null;
+  };
+
+  return { left: first('LEFT'), right: first('RIGHT') };
+}
+
+// Every side card, for /admin/banners/side
+export async function getAllSideBanners() {
+  const data = await prisma.sideBanner.findMany({
+    orderBy: [{ side: 'asc' }, ...slideOrder],
+  });
+  return convertToPlainObject(data);
+}
+
+export async function getSideBannerById(id: string) {
+  if (!z.string().uuid().safeParse(id).success) return null;
+
+  const data = await prisma.sideBanner.findFirst({ where: { id } });
+  return data ? convertToPlainObject(data) : null;
+}
