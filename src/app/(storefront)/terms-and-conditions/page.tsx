@@ -4,16 +4,14 @@ import LegalPage, {
   LegalSection,
 } from '@/features/legal/components/legal-page';
 import { emailHref, siteConfig } from '@/config/site';
-import {
-  FREE_SHIPPING_THRESHOLD,
-  SHIPPING_FEE,
-} from '@/features/bag/pricing';
+import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from '@/features/bag/pricing';
 import { formatCurrency } from '@/lib/utils';
+import { pageAlternates } from '@/lib/metadata';
 
 export const metadata: Metadata = {
-  title: 'Terms & Conditions',
-  description: `The terms that apply when you shop with ${siteConfig.name}.`,
-  alternates: { canonical: '/terms-and-conditions' },
+  title: 'Terms and conditions for orders and returns',
+  description: `The terms that apply when you shop with ${siteConfig.name}: ordering, prices, island-wide delivery in ${siteConfig.country.name}, payment, returns and refunds.`,
+  alternates: pageAlternates('/terms-and-conditions'),
 };
 
 // Prices, shipping and payment methods below mirror
@@ -69,9 +67,9 @@ const SECTIONS: LegalSection[] = [
         </p>
         <p>
           Prices are shown in Sri Lankan rupees (LKR). No tax is added at
-          checkout: you pay the product prices plus shipping.
-          If a product is listed at an obviously wrong price, we may cancel the
-          order and refund you in full.
+          checkout: you pay the product prices plus shipping. If a product is
+          listed at an obviously wrong price, we may cancel the order and refund
+          you in full.
         </p>
       </>
     ),

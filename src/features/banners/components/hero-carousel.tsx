@@ -13,6 +13,7 @@ import {
 } from '@/components/ui/carousel';
 import { cn } from '@/lib/utils';
 import { HERO_AUTOPLAY_MS } from '@/features/banners/constants';
+import { siteConfig } from '@/config/site';
 
 type Slide = {
   id: string;
@@ -107,6 +108,12 @@ const HeroCarousel = ({ slides }: { slides: Slide[] }) => {
       aria-label='Featured offers'
       className='wrapper !pb-0 !pt-4 md:!pt-8'
     >
+      {/* Slides are images, so the page's one H1 names the store for search
+          engines and screen readers (the static Hero shows its own). */}
+      <h1 className='sr-only'>
+        {siteConfig.name}: toys and thoughtful gifts for little ones in{' '}
+        {siteConfig.country.name}
+      </h1>
       <Carousel
         setApi={setApi}
         opts={{ loop: multiple, active: multiple }}

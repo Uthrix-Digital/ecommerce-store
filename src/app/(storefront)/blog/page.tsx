@@ -6,11 +6,13 @@ import Pagination from '@/components/shared/pagination';
 import BlogCard from '@/features/blog/components/blog-card';
 import BlogSidebar from '@/features/blog/components/blog-sidebar';
 import { getBlogPage } from '@/features/blog/queries';
+import { pageAlternates } from '@/lib/metadata';
+import { siteConfig } from '@/config/site';
 
 export const metadata: Metadata = {
-  title: 'Blog',
-  description: 'Play ideas, toy tips and stories from our little explorers.',
-  alternates: { canonical: '/blog' },
+  title: 'Blog: play ideas and toy tips for parents',
+  description: `Play ideas, toy safety tips and parenting stories from the ${siteConfig.name} family, to help little ones learn, grow and have fun with the right toys.`,
+  alternates: pageAlternates('/blog'),
 };
 
 const BlogPage = async (props: {
@@ -69,7 +71,9 @@ const BlogPage = async (props: {
 
           {pagePosts.length === 0 ? (
             <div className='flex flex-col items-center gap-4 rounded-2xl border border-dashed border-brand-line bg-muted/50 px-6 py-16 text-center'>
-              <p className='text-2xl font-bold text-brand-navy'>No posts found</p>
+              <p className='text-2xl font-bold text-brand-navy'>
+                No posts found
+              </p>
               <Link href='/blog' className='btn-pill'>
                 See all posts
               </Link>

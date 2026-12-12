@@ -4,11 +4,12 @@ import { Clock, Mail, PhoneCall } from 'lucide-react';
 import PageBanner from '@/components/shared/page-banner';
 import ContactForm from '@/features/contact/components/contact-form';
 import { emailHref, phoneHref, siteConfig } from '@/config/site';
+import { pageAlternates } from '@/lib/metadata';
 
 export const metadata: Metadata = {
-  title: 'Contact',
-  description: 'Questions about an order or a toy? Get in touch with us.',
-  alternates: { canonical: '/contact' },
+  title: 'Contact us about orders, delivery and toys',
+  description: `Questions about an order, delivery or a toy? Call, WhatsApp or email the ${siteConfig.name} team, ${siteConfig.contact.hours.days}, ${siteConfig.contact.hours.time}, anywhere in ${siteConfig.country.name}.`,
+  alternates: pageAlternates('/contact'),
 };
 
 const CARDS = [
@@ -66,7 +67,10 @@ const ContactPage = () => {
               return (
                 <li key={card.title}>
                   {card.href ? (
-                    <a href={card.href} className='group flex items-center gap-4'>
+                    <a
+                      href={card.href}
+                      className='group flex items-center gap-4'
+                    >
                       {content}
                     </a>
                   ) : (
@@ -91,19 +95,13 @@ const ContactPage = () => {
         <div className='relative flex min-h-[280px] items-center justify-center overflow-hidden rounded-[24px] md:min-h-[360px] md:rounded-[32px]'>
           <Image
             src='/images/home/banner-joy.jpg'
-            alt=''
+            alt='Illustrated toys: a rocket, teddy bear, kite, rubber duck and rainbow'
             fill
             sizes='(min-width: 1280px) 1200px, 100vw'
             className='object-cover'
           />
-          <div className='relative flex h-[190px] w-[340px] items-center justify-center md:h-[230px] md:w-[420px]'>
-            <Image
-              src='/images/home/banner-joy-cloud.svg'
-              alt=''
-              width={331}
-              height={178}
-              className='absolute inset-0 size-full'
-            />
+          {/* The cloud is decoration: a CSS background, not an <img> */}
+          <div className='relative flex h-[190px] w-[340px] items-center justify-center bg-[url(/images/home/banner-joy-cloud.svg)] bg-[length:100%_100%] bg-no-repeat md:h-[230px] md:w-[420px]'>
             <div className='relative flex w-[240px] flex-col items-center gap-2 text-center md:w-[290px]'>
               <p className='text-[26px] font-bold leading-tight text-brand-navy md:text-[30px]'>
                 We&apos;re here to help

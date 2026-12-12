@@ -44,3 +44,13 @@ export const isIndexableDeploy =
 export function absoluteUrl(path: string) {
   return new URL(path, siteConfig.url).toString();
 }
+
+// A page's canonical URL plus hreflang links. The store has one language
+// (English, for Sri Lanka), so each page lists itself as the en-LK version
+// and as the x-default: search engines then know who the page is for.
+export function pageAlternates(path: string) {
+  return {
+    canonical: path,
+    languages: { 'en-LK': path, 'x-default': path },
+  } satisfies Metadata['alternates'];
+}

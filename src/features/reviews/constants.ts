@@ -8,3 +8,9 @@ export const DISPLAY_NAME_MAX = 40;
 // Filters on /admin/reviews (?show=)
 export const ADMIN_REVIEW_FILTERS = ['all', 'featured'] as const;
 export type AdminReviewFilter = (typeof ADMIN_REVIEW_FILTERS)[number];
+
+// The home page's featured reviews are cached across requests under this
+// tag; review actions that can change them clear it. Expires after a few
+// minutes too (a customer can change their name or photo).
+export const FEATURED_REVIEWS_CACHE_TAG = 'featured-reviews';
+export const FEATURED_REVIEWS_CACHE_SECONDS = 300;

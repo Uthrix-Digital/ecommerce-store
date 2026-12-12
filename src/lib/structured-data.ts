@@ -19,7 +19,7 @@ const WEBSITE_ID = absoluteUrl('/#website');
 // Profile links only: a bare network home page (https://pinterest.com) says
 // nothing about the store
 const sameAs = Object.values(siteConfig.socials).filter(
-  (url) => new URL(url).pathname.replace(/\/+$/, '') !== ''
+  (url: string) => url && new URL(url).pathname.replace(/\/+$/, '') !== ''
 );
 
 const returnPolicy = {

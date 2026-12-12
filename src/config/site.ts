@@ -22,11 +22,12 @@ function resolveSiteUrl() {
 // overridden per environment with the NEXT_PUBLIC_* env vars.
 export const siteConfig = {
   name: process.env.NEXT_PUBLIC_APP_NAME || 'kokokids',
+  // Meta description for pages without their own: 120-160 characters,
+  // naming what the store sells and where (search snippets, share cards).
   description:
     process.env.NEXT_PUBLIC_APP_DESCRIPTION ||
-    'Kids-Freindly Marketplace',
-  tagline:
-    'Little things, big joy.',
+    'Shop toys and thoughtful gifts for babies and kids online at kokokids. Island-wide delivery across Sri Lanka, cash on delivery or bank transfer, easy returns.',
+  tagline: 'Little things, big joy.',
   url: resolveSiteUrl(),
   // Where the store delivers (SEO copy, structured data, llms.txt)
   country: { name: 'Sri Lanka', code: 'LK' },
@@ -39,10 +40,13 @@ export const siteConfig = {
       time: '8.00am - 6.00pm',
     },
   },
+  // Profile URLs only (footer icons and the store's sameAs in JSON-LD).
+  // Leave a network empty ('') to hide it: a link to a network's home page
+  // says nothing about the store. No tracking parameters.
   socials: {
-    instagram: 'https://www.instagram.com/tinyfelts.lk?jplx=MXZpcmVudW40YTVncw%3D%3D&utm_source=qr',
-    facebook: 'https://www.facebook.com/share/1A5UKnDeA8/?mibextid=wwXIfr',
-    pinterest: 'https://pinterest.com',
+    instagram: 'https://www.instagram.com/tinyfelts.lk/',
+    facebook: 'https://www.facebook.com/share/1A5UKnDeA8/',
+    pinterest: '',
   },
 } as const;
 

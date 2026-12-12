@@ -46,11 +46,13 @@ const columns: { title: string; links: FooterLink[] }[] = [
   },
 ];
 
-const socials = [
-  { name: 'Instagram', href: siteConfig.socials.instagram },
-  { name: 'Facebook', href: siteConfig.socials.facebook },
-  { name: 'Pinterest', href: siteConfig.socials.pinterest },
-] satisfies { name: SocialName; href: string }[];
+const socials = (
+  [
+    { name: 'Instagram', href: siteConfig.socials.instagram },
+    { name: 'Facebook', href: siteConfig.socials.facebook },
+    { name: 'Pinterest', href: siteConfig.socials.pinterest },
+  ] satisfies { name: SocialName; href: string }[]
+).filter((s) => s.href); // networks left empty in config/site.ts are hidden
 
 const contacts: {
   icon: LucideIcon;
@@ -132,7 +134,11 @@ const Footer = () => {
       {/* Brand + link columns */}
       <div className='wrapper grid grid-cols-2 gap-x-6 gap-y-10 !pb-14 !pt-12 md:grid-cols-4 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-12'>
         <div className='col-span-2 flex flex-col gap-5 md:col-span-4 lg:col-span-1'>
-          <Link href='/' aria-label={`${siteConfig.name} home`} className='w-fit'>
+          <Link
+            href='/'
+            aria-label={`${siteConfig.name} home`}
+            className='w-fit'
+          >
             {/* White version of the logo for the dark background */}
             <Image
               src='/images/brand/logo.svg'
@@ -171,9 +177,9 @@ const Footer = () => {
             aria-label={col.title}
             className='flex flex-col gap-5'
           >
-            <h3 className='relative pb-3 text-lg font-bold text-white after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-10 after:rounded-full after:bg-brand-teal-bright'>
+            <h2 className='relative pb-3 text-lg font-bold text-white after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-10 after:rounded-full after:bg-brand-teal-bright'>
               {col.title}
-            </h3>
+            </h2>
             <ul className='flex flex-col gap-3 text-sm'>
               {col.links.map((link) => (
                 <li key={link.href}>

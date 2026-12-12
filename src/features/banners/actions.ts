@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { z } from 'zod';
 import { prisma } from '@/lib/db/prisma';
 import { formatError } from '@/lib/utils';
@@ -15,6 +15,7 @@ import {
   updateHeroSlideSchema,
 } from '@/features/banners/schemas';
 import { deleteUnusedBannerImages } from '@/features/banners/service';
+import { BANNERS_CACHE_TAG } from '@/features/banners/constants';
 
 // Upload a hero slide, gallery photo or featured banner image to Neon Object
 // Storage (banners/ prefix)
@@ -32,6 +33,7 @@ export async function uploadBannerImage(formData: FormData) {
 // Every page under /admin/banners (main, photoshoots, featured) and the home
 // page, which shows all three
 function revalidateBannerPages() {
+  updateTag(BANNERS_CACHE_TAG);
   revalidatePath('/admin/banners', 'layout');
   revalidatePath('/');
 }

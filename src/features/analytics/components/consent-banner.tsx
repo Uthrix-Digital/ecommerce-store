@@ -54,7 +54,7 @@ const ConsentBanner = () => {
               href='/privacy-policy#cookies'
               className='font-semibold text-brand-teal hover:underline'
             >
-              Learn more
+              Read our cookie policy
             </Link>
           </p>
         </div>

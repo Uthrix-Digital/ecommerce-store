@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
-import { baseOpenGraph } from '@/lib/metadata';
+import { baseOpenGraph, pageAlternates } from '@/lib/metadata';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft, CalendarDays } from 'lucide-react';
@@ -26,7 +26,7 @@ export async function generateMetadata(props: {
   return {
     title: post.title,
     description: post.excerpt,
-    alternates: { canonical: url },
+    alternates: pageAlternates(url),
     openGraph: {
       ...baseOpenGraph,
       type: 'article',

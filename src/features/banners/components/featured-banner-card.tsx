@@ -23,20 +23,14 @@ const FeaturedBannerCard = ({
       <>
         <Image
           src={image}
-          alt=''
+          alt={title}
           fill
           priority={eager}
           sizes='(min-width: 1024px) 50vw, 100vw'
           className='object-cover transition-transform duration-500 group-hover:scale-105'
         />
-        <div className='relative flex h-[150px] w-[280px] items-center justify-center md:h-[178px] md:w-[331px]'>
-          <Image
-            src='/images/home/banner-joy-cloud.svg'
-            alt=''
-            width={331}
-            height={178}
-            className='absolute inset-0 size-full'
-          />
+        {/* The cloud is decoration: a CSS background, not an <img> */}
+        <div className='relative flex h-[150px] w-[280px] items-center justify-center bg-[url(/images/home/banner-joy-cloud.svg)] bg-[length:100%_100%] bg-no-repeat md:h-[178px] md:w-[331px]'>
           <p className='relative w-[216px] text-center text-[28px] font-bold leading-[1.25] text-brand-navy md:text-[32px]'>
             {title}
           </p>
@@ -57,7 +51,7 @@ const FeaturedBannerCard = ({
     <div className={frame}>
       <Image
         src={image}
-        alt=''
+        alt={title}
         fill
         priority={eager}
         sizes='(min-width: 1024px) 50vw, 100vw'

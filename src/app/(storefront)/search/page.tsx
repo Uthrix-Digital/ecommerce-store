@@ -25,7 +25,7 @@ import {
   NEW_ARRIVALS_CATEGORY,
   NEW_ARRIVALS_LABEL,
 } from '@/features/products/constants';
-import { noIndex, noIndexFollow } from '@/lib/metadata';
+import { noIndex, noIndexFollow, pageAlternates } from '@/lib/metadata';
 import { categoryPath } from '@/lib/sitemap';
 import { PAGE_SIZE } from '@/config/pagination';
 import { itemListJsonLd } from '@/lib/structured-data';
@@ -86,17 +86,17 @@ export async function generateMetadata(props: {
     const known = categories.find((c) => c.slug === category);
     const name = known?.name ?? category;
     return {
-      title: name,
-      description: `Shop ${name} at ${siteConfig.name}. ${siteConfig.tagline} Cash on delivery and bank transfer across ${siteConfig.country.name}.`,
-      alternates: { canonical: categoryPath(known?.slug ?? category) },
+      title: `${name} for kids in ${siteConfig.country.name}`,
+      description: `Shop ${name} for babies and kids at ${siteConfig.name}. ${siteConfig.tagline} Island-wide delivery across ${siteConfig.country.name}, cash on delivery or bank transfer.`,
+      alternates: pageAlternates(categoryPath(known?.slug ?? category)),
       ...listingRobots(known ? isFirstPage : null),
     };
   }
 
   return {
-    title: 'Shop all toys',
-    description: `Browse every toy at ${siteConfig.name}. ${siteConfig.tagline} Cash on delivery and bank transfer across ${siteConfig.country.name}.`,
-    alternates: { canonical: '/search' },
+    title: `Shop all toys and gifts for kids in ${siteConfig.country.name}`,
+    description: `Browse every toy and gift for babies and kids at ${siteConfig.name}. ${siteConfig.tagline} Island-wide delivery across ${siteConfig.country.name}, cash on delivery or bank transfer.`,
+    alternates: pageAlternates('/search'),
     ...listingRobots(isFirstPage),
   };
 }
@@ -263,7 +263,9 @@ const SearchPage = async (props: {
                           : 'border-brand-line bg-white group-hover:border-brand-teal'
                       )}
                     >
-                      {active && <CheckIcon className='size-3' strokeWidth={3} />}
+                      {active && (
+                        <CheckIcon className='size-3' strokeWidth={3} />
+                      )}
                     </span>
                     {x.label}
                   </Link>
@@ -316,7 +318,9 @@ const SearchPage = async (props: {
                 : 'No results'}
             </p>
             <div className='flex shrink-0 items-center gap-1.5 max-sm:w-full max-sm:justify-between sm:gap-3'>
-              <MobileFilters activeCount={chips.length}>{filters}</MobileFilters>
+              <MobileFilters activeCount={chips.length}>
+                {filters}
+              </MobileFilters>
               <SortSelect sort={sort} />
               <div className='hidden items-center gap-1 sm:flex'>
                 <Link
@@ -372,14 +376,13 @@ const SearchPage = async (props: {
 
           {items.length === 0 ? (
             <div className='flex flex-col items-center gap-4 rounded-2xl border border-dashed border-brand-line bg-muted/50 px-6 py-16 text-center'>
-              <p className='text-2xl font-bold text-brand-navy'>No toys found</p>
+              <p className='text-2xl font-bold text-brand-navy'>
+                No toys found
+              </p>
               <p className='text-brand-gray'>
                 Try another category or widen the price range.
               </p>
-              <Link
-                href='/search'
-                className='btn-pill'
-              >
+              <Link href='/search' className='btn-pill'>
                 Show all toys
               </Link>
             </div>
