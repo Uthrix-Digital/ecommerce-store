@@ -32,6 +32,11 @@ const nextConfig: NextConfig = {
     useOffline: true,
   },
   images: {
+    // TEMPORARY: Vercel's Hobby plan Image Optimization quota ran out, and
+    // /_next/image answered 402 so images didn't show. Images now load
+    // straight from their URL at full size. Remove this line once there is a
+    // custom loader or a Pro plan.
+    unoptimized: true,
     remotePatterns: [
       {
         // Legacy UploadThing images. Remove once scripts/migrate-uploadthing.mjs
