@@ -1,6 +1,7 @@
 # Deployment
 
-Two long-lived environments on Vercel, each with its own Neon database branch.
+Two long-lived environments on Vercel, each with its own Neon database branch. To host on AWS Amplify
+instead, see [AMPLIFY.md](AMPLIFY.md).
 
 | | Production | Development (staging) | Local |
 |---|---|---|---|
