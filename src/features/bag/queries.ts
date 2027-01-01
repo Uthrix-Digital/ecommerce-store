@@ -11,18 +11,24 @@ import { prisma } from '@/lib/db/prisma';
 
 // The UI calls it a "bag"; the database keeps the original names (the Cart
 // model and the sessionCartId cookie), so no migration was needed.
+//
+// undefined when there is no bag yet. On a first visit that includes having no
+// cookie: the proxy sets it on the response, and only Vercel and `next start`
+// also show it to the page in that same request (AWS Amplify doesn't).
 export async function getMyBag() {
-  // Check for bag cookie
   const sessionCartId = (await cookies()).get('sessionCartId')?.value;
-  if (!sessionCartId) throw new Error('Bag session not found');
 
   // Get session and user ID
   const session = await getSession();
   const userId = session?.user?.id ? (session.user.id as string) : undefined;
 
+  // Without either key there is nothing to look up. Never query with an
+  // undefined id: Prisma ignores it and would return someone else's bag.
+  if (!userId && !sessionCartId) return undefined;
+
   // Get user bag from database
   const bag = await prisma.cart.findFirst({
-    where: userId ? { userId: userId } : { sessionCartId: sessionCartId },
+    where: userId ? { userId } : { sessionCartId },
   });
 
   if (!bag) return undefined;
