@@ -30,6 +30,21 @@ describe('withClientIp', () => {
     expect(await result.text()).toBe('{"email":"a@b.lk"}');
   });
 
+  it('copies the proxied request Next passes to route handlers', async () => {
+    const proxied = new Proxy(request(forged), {
+      get(target, key) {
+        // Node 24 keeps a Request's state in private fields, so copying the
+        // proxy fails there. Node 22 uses symbols: fail on those to match.
+        if (typeof key === 'symbol') throw new TypeError('private state');
+        const value = Reflect.get(target, key, target);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
+    const result = withClientIp(proxied, true);
+    expect(result.headers.get('x-forwarded-for')).toBe('203.0.113.7');
+    expect(await result.text()).toBe('{"email":"a@b.lk"}');
+  });
+
   it('ignores the header elsewhere, where a visitor can send it', () => {
     const original = request(forged);
     expect(withClientIp(original, false)).toBe(original);

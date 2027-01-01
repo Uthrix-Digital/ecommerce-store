@@ -25,5 +25,14 @@ export function withClientIp(
 
   const headers = new Headers(request.headers);
   headers.set('x-forwarded-for', ip);
-  return new Request(request, { headers });
+  // Built field by field: Next passes route handlers a proxied request, which
+  // the Request constructor can't copy
+  const init: RequestInit & { duplex: 'half' } = {
+    method: request.method,
+    headers,
+    body: request.body,
+    signal: request.signal,
+    duplex: 'half', // required when the body is a stream
+  };
+  return new Request(request.url, init);
 }
