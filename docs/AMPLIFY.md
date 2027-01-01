@@ -135,6 +135,9 @@ aws amplifygen3 env edit --env production --deploy-on-push disable   # until pro
 aws amplifygen3 env edit --env preview --git-branch development --deploy-on-push enable --deploy-on-pull-request disable --deploy-on-fork-pull-request disable
 ```
 
+Connecting doesn't build anything by itself: the first build starts with the next push to a branch that
+`preview` tracks.
+
 The last command matters: by default `preview` builds every branch and pull request, which uses up the
 build allowance.
 
