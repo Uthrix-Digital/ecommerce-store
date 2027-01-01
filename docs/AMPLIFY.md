@@ -43,7 +43,8 @@ aws sts get-caller-identity   # prints your account id when signed in
 **Region:** use the one closest to the Neon database, because each page makes several database calls.
 The region is in the database host name (`ep-….<region>.aws.neon.tech`). Amplify runs server-rendered
 apps in `us-east-1`, `us-east-2`, `us-west-2`, `ap-south-1`, `ap-southeast-2`, `ap-northeast-1`,
-`eu-west-1`, `eu-west-2` and `eu-north-1`. Set it with `aws configure set region <region>`.
+`eu-west-1`, `eu-west-2` and `eu-north-1`. Singapore (`ap-southeast-1`) isn't on the list: for a Neon
+database there, use Mumbai (`ap-south-1`). Set it with `aws configure set region <region>`.
 
 ## 2. Create the app
 
@@ -103,6 +104,9 @@ Check: home page in both languages, product photos, sign-in, add to bag, a test 
 in `/admin/products`. For Google or Facebook sign-in, add `<address>/api/auth/callback/google` (or
 `/facebook`) in their consoles. Runtime errors: `aws amplifygen3 logs get`.
 
+If the deploy fails while sending the code, the upload is too slow: the CLI gives up after about 10
+seconds, and the code is about 2.4 MB. Deploy from GitHub instead (see "Deploying on every push").
+
 The preview address is public. It uses test data and is hidden from search engines.
 
 ## 5. Production, when the preview is right
@@ -120,14 +124,18 @@ While Vercel still deploys, it runs the migrations, so leave `RUN_MIGRATIONS` un
 Vercel is switched off, set `RUN_MIGRATIONS=true` on `production` and, if `preview` deploys only the
 `development` branch, on `preview` too. An unmerged migration must never reach a shared database.
 
-### Deploying on every push (optional)
+### Deploying on every push
+
+Amplify fetches the code from GitHub itself. The first command gives a link to install the Amplify GitHub
+App: allow only this repository. Connecting turns on automatic deploys, so run all three together.
 
 ```powershell
 aws amplifygen3 app edit --git https://github.com/Uthrix-Digital/ecommerce-store --git-branch main
+aws amplifygen3 env edit --env production --deploy-on-push disable   # until production is set up
 aws amplifygen3 env edit --env preview --git-branch development --deploy-on-push enable --deploy-on-pull-request disable --deploy-on-fork-pull-request disable
 ```
 
-The second command matters: by default `preview` builds every branch and pull request, which uses up the
+The last command matters: by default `preview` builds every branch and pull request, which uses up the
 build allowance.
 
 ## Cost
