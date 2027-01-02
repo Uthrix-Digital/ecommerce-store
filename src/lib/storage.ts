@@ -9,7 +9,18 @@ import { neon } from 'files-sdk/neon';
 // Buckets branch with the database, so each Neon branch has its own files.
 export const BUCKET = 'uploads';
 
-export const files = new Files({ adapter: neon({ bucket: BUCKET }) });
+// On AWS hosting (Amplify) the server runtime sets AWS_ACCESS_KEY_ID,
+// AWS_SECRET_ACCESS_KEY and AWS_REGION to its own role's values, so the Neon
+// ones go under NEON_STORAGE_* there. Unset, the adapter reads AWS_* as above.
+export const files = new Files({
+  adapter: neon({
+    bucket: BUCKET,
+    endpoint: process.env.NEON_STORAGE_ENDPOINT || undefined,
+    region: process.env.NEON_STORAGE_REGION || undefined,
+    accessKeyId: process.env.NEON_STORAGE_ACCESS_KEY_ID || undefined,
+    secretAccessKey: process.env.NEON_STORAGE_SECRET_ACCESS_KEY || undefined,
+  }),
+});
 
 // Files are served by app/api/files/[...key]/route.ts. The database stores
 // this app-relative path (not a bucket URL), so it works on every branch and

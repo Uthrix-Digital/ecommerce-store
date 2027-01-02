@@ -1,0 +1,15 @@
+{
+  // AWS Amplify (the new one, `aws amplifygen3`). Guide: docs/AMPLIFY.md.
+  // Variables and secrets never go here: use `aws amplifygen3 var set`.
+  "name": "kokokids",
+  "deploy": {
+    "install": "npm ci",
+    // Migrations are skipped unless the environment has RUN_MIGRATIONS=true
+    "build": "node scripts/migrate-on-deploy.mjs && npx @aws-amplifygen3/adapter-nextjs",
+    "output_directory": ".amplify"
+  },
+  "env": {
+    "production": {},
+    "preview": {}
+  }
+}

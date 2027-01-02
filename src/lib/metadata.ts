@@ -43,10 +43,12 @@ export const noIndexFollow = {
 
 // Only the production deployment may be indexed: preview (dev.) and local
 // copies of the store would compete with it in search results. robots.txt
-// and the root layout's robots meta both follow this.
+// and the root layout's robots meta both follow this. Vercel sets VERCEL_ENV;
+// on any other host set DEPLOY_ENV=production on the live store only.
 export const isIndexableDeploy =
-  (process.env.VERCEL_ENV ?? process.env.NEXT_PUBLIC_VERCEL_ENV) ===
-  'production';
+  (process.env.DEPLOY_ENV ||
+    process.env.VERCEL_ENV ||
+    process.env.NEXT_PUBLIC_VERCEL_ENV) === 'production';
 
 // Absolute URL on this site, for sitemaps, JSON-LD and llms.txt
 export function absoluteUrl(path: string) {

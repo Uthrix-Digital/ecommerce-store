@@ -116,6 +116,8 @@ prisma/                   schema.prisma, migrations/
 - Migrations must work with the code that is currently live (they run before the new code is), so make breaking changes in two steps. CI (`.github/workflows/ci.yml`) fails on schema changes that have no migration.
 - `schema.prisma` has `directUrl = DATABASE_URL_UNPOOLED`; migrations need it, and `vercel-build` fails without it wherever migrations run. Database vars use the same names in every Vercel environment: Production → Neon `production`, Preview (all branches) and Development → Neon `development`.
 
+- **AWS Amplify** (optional second host, guide: `docs/AMPLIFY.md`): the new Amplify (`aws amplifygen3`, `amplify.jsonc`), not classic Amplify Hosting. `AWS_*` names are reserved there, so storage reads `NEON_STORAGE_*` first (`lib/storage.ts`); `DEPLOY_ENV=production` makes the live site indexable; migrations run only with `RUN_MIGRATIONS=true`. Cookies that `proxy.ts` sets are not visible to `cookies()` in the same request there (they are on Vercel), so a page must work without `sessionCartId` on a first visit.
+
 ## File storage
 - Uploads go to Neon Object Storage: the private `uploads` bucket declared in `neon.ts`. Buckets branch with the database, and `neon deploy` writes the branch's `AWS_*` vars into `.env`. Use the Files SDK client from `@/lib/storage`.
 - Product images: `uploadProductImage` (admin) stores `products/<uuid>.<ext>` and returns `/api/files/<key>`, which is what Product.images/banner and OrderItem.image hold. `api/files/[...key]` serves only keys under `PUBLIC_PREFIXES`. Put private files under any other prefix and serve them via `files.url()` (presigned) after an auth check.

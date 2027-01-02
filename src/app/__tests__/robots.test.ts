@@ -26,6 +26,19 @@ describe('robots.txt', () => {
     expect(robotsFor(undefined).sitemap).toBeUndefined();
   });
 
+  it('follows DEPLOY_ENV on hosts other than Vercel', () => {
+    const saved = process.env.DEPLOY_ENV;
+    try {
+      process.env.DEPLOY_ENV = 'production';
+      expect(robotsFor(undefined).sitemap).toMatch(/\/sitemap\.xml$/);
+      process.env.DEPLOY_ENV = 'staging';
+      expect(robotsFor(undefined).sitemap).toBeUndefined();
+    } finally {
+      if (saved === undefined) delete process.env.DEPLOY_ENV;
+      else process.env.DEPLOY_ENV = saved;
+    }
+  });
+
   it('opens the store and its images in production, but not the admin or API', () => {
     const robots = robotsFor('production');
     expect(rulesFor(robots, '*')).toMatchObject({
