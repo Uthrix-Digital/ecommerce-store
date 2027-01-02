@@ -1,6 +1,9 @@
 generator client {
   provider        = "prisma-client-js"
   previewFeatures = ["driverAdapters"]
+  // Besides this machine's engine, the one for Amazon Linux 2023: AWS Amplify's
+  // Node.js 24 runtime. Needed when the build runs on another Linux.
+  binaryTargets   = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
